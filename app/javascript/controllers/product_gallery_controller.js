@@ -27,9 +27,29 @@ export default class extends Controller {
   zoomIn(event) {
     if (!this.hasLensTarget || !this.hasMainTarget || !this.canHover) return
 
-    this.lensTarget.style.backgroundImage = `url("${this.mainTarget.dataset.zoomUrl}")`
+    const url = this.mainTarget.dataset.zoomUrl
+    this.lensTarget.style.backgroundImage = `url("${url}")`
+    this.lensTarget.style.backgroundSize = ""
     this.lensTarget.classList.remove("hidden")
     this.zoomMove(event)
+    this.#showAtFullDetail(url)
+  }
+
+  // The lens starts at 2x the stage (its inline background-size). Once the
+  // zoom image's real size is known, it grows to one image pixel per screen
+  // pixel when that is bigger — otherwise a 2200px photo drawn 1200px wide
+  // would throw most of its detail away on an ordinary screen. Never shrinks
+  // below 2x: a small photo still magnifies, just softer.
+  #showAtFullDetail(url) {
+    const image = new Image()
+    image.onload = () => {
+      if (this.mainTarget.dataset.zoomUrl !== url) return
+
+      const nativeWidth = image.naturalWidth / window.devicePixelRatio
+      const doubleWidth = this.stageTarget.getBoundingClientRect().width * 2
+      if (nativeWidth > doubleWidth) this.lensTarget.style.backgroundSize = `${nativeWidth}px auto`
+    }
+    image.src = url
   }
 
   zoomMove(event) {

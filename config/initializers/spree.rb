@@ -28,8 +28,9 @@ Spree.config do |config|
   # aspect ratio kept, nothing cropped ("WxH" = resize_to_fit, see
   # app/overrides/fit_product_image_styles.rb). A portrait card comes out 600px
   # tall and proportionally narrower; the square containers around images show
-  # their light background in the leftover space. Display sizes all fit 600; the
-  # two thumbnail sizes fit smaller boxes. The owner's rule (2026-11-20) —
+  # their light background in the leftover space. Display sizes all fit 600
+  # (gallery is shown at 600 too, see below); the two thumbnail sizes fit
+  # smaller boxes. The owner's rule (2026-11-20) —
   # an earlier version center-cropped to fill the square, which cut the top and
   # bottom off cards.
   #
@@ -48,9 +49,16 @@ Spree.config do |config|
     large: "600x600",
     big: "600x600",
     full: "600x600",
-    # Only for the product page's hover magnifier, drawn at 2x over the 600px
-    # image — never shown at its own size.
-    zoom: "1200x1200"
+    # The product page's main image: shown at up to 600px, made at 1200 so it
+    # stays sharp on high-density screens (phones, Macs), where 600px would be
+    # blown up — the photo is the buyer's only look at a single's condition.
+    # Listing and home cards keep :product, many of them on a page.
+    gallery: "1200x1200",
+    # Only for the product page's hover magnifier, which paints it at its own
+    # resolution (product_gallery_controller.js) — never shown whole. Up to
+    # the photo's full detail (a card cut out of a 50 MP photo is ~2230px
+    # tall); ">" never enlarges, so a smaller photo isn't blown up into blur.
+    zoom: "2200x2200>"
   }
 
   # Uncomment to recalculate cart prices when the cart changes

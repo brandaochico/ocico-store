@@ -34,10 +34,26 @@ RSpec.describe "Product image variants" do
     end
   end
 
-  it "makes a version fitted inside 1200x1200 for the hover magnifier" do
-    file = variant_file(:zoom)
+  it "makes the product page's main image fitted inside 1200x1200, for high-density screens" do
+    file = variant_file(:gallery)
 
     expect([ file.width, file.height ]).to eq([ 800, 1200 ])
+  end
+
+  describe "the hover magnifier's version" do
+    it "keeps a big photo's detail, up to 2200px" do
+      Vips::Image.black(2000, 3000, bands: 4).write_to_file(png_path.to_s)
+
+      file = variant_file(:zoom)
+
+      expect([ file.width, file.height ]).to eq([ 1467, 2200 ])
+    end
+
+    it "never enlarges a small photo" do
+      file = variant_file(:zoom)
+
+      expect([ file.width, file.height ]).to eq([ 200, 300 ])
+    end
   end
 
   it "keeps a PNG's transparency" do

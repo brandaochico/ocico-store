@@ -8,8 +8,10 @@
   condition (NM/LP/...) doesn't get photos of its own here. Thumbnails only
   show up when there is more than one image.
 
-  The magnifier paints the 1200px "zoom" variant at 2x behind the cursor, so
-  it is sharp where the 600px display image would just be blown up.
+  The main image is the 1200px "gallery" variant shown at up to 600px, sharp
+  on high-density screens. The magnifier paints the "zoom" variant (up to
+  2200px, the photo's full detail) at its own resolution behind the cursor —
+  for a card, enough to see whitening on its edges.
 %>
 <% images = product.gallery.images.to_a %>
 
@@ -26,7 +28,7 @@
                     aria-current="<%= index.zero? %>"
                     data-product-gallery-target="thumbnail"
                     data-action="product-gallery#select"
-                    data-url="<%= image.url(:product) %>"
+                    data-url="<%= image.url(:gallery) %>"
                     data-zoom-url="<%= image.url(:zoom) %>"
                     data-alt="<%= image.alt %>">
               <%= image_tag image.url(:small), alt: "", class: "h-full w-full object-contain", loading: "lazy" %>
@@ -41,7 +43,7 @@
            data-product-gallery-target="stage"
            data-action="mouseenter->product-gallery#zoomIn mousemove->product-gallery#zoomMove mouseleave->product-gallery#zoomOut">
         <% if (image = images.first) %>
-          <%= image_tag image.url(:product),
+          <%= image_tag image.url(:gallery),
                 alt: image.alt,
                 itemprop: "image",
                 class: "h-full w-full object-contain",

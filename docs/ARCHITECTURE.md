@@ -689,8 +689,15 @@ Still to do before go-live: live payment and freight credentials.
   `product_gallery_controller.js`): the selected image at up to 600px, every
   image of the product as a thumbnail — a column on its left from lg up, a row
   below on phones, none at all for a single image — and a hover magnifier
-  that paints the `zoom` variant (1200x1200, same crop, never shown at its own
-  size) at 2x under the cursor, for mouse users only. It replaced the starter
+  for mouse users only. The main image is its own `gallery` variant, made at
+  1200px though shown at 600, so it stays sharp on high-density screens
+  (phones have no magnifier: this is all they see of a card's condition). The
+  magnifier paints the `zoom` variant — up to 2200px, never enlarged (`>`),
+  about a card's full detail from a 50 MP photo — at one image pixel per
+  screen pixel, or at 2x the stage when that is bigger. Owner's call
+  (2026-12-08), after checking that a card's edge whitening, plain in the
+  photo, was lost at the old 600/1200 sizes. Listing and home cards stay on
+  the 600px `product` variant: many per page. It replaced the starter
   theme's `product.js` thumbnail code, which bound on `DOMContentLoaded` and
   died after Turbo navigations; `product.js` now only updates variant prices.
 - **Image links never expire** (`app/overrides/permanent_image_urls.rb`).
