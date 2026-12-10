@@ -1,35 +1,74 @@
 <%#
-  Home banner: the product's photo beside its text, never under it. The photo
-  is stacked like the logo's badge — two copies behind it, 13px apart, each
-  with its own soft shadow (.photo-stack in application.tailwind.css). Side by
-  side from md up, the photo above the text on phones.
-%>
-<% image = product.gallery.images.first %>
+  Home banner: the products the owner marked "Show on banner" (up to three,
+  HomeController), one at a time, with arrows to step between them
+  (banner_carousel_controller.js). Each slide: the product's photo beside its
+  text, never under it — side by side from md up, the photo above the text on
+  phones. The photo is stacked like the logo's badge: two copies behind it,
+  13px apart, each with its own soft shadow (.photo-stack in
+  application.tailwind.css).
 
-<section class="my-4 w-full bg-primary lg:my-12">
-  <div class="wrapper flex flex-col items-center gap-8 px-5 py-12 md:flex-row md:justify-center md:gap-16 md:py-16">
-    <%= link_to product_path(product), class: "block w-full max-w-[360px] shrink-0 md:w-1/2 md:max-w-[480px]", tabindex: -1, "aria-hidden": true do %>
-      <div class="photo-stack aspect-square w-full">
-        <% if image %>
-          <% 3.times do %>
-            <%= render(ImageComponent.new(
-              image: image,
-              size: :full,
-              class: "photo-stack__layer",
-              alt: "" # the link is hidden from assistive tech; the name is in the heading
-            )) %>
+  All slides share one grid cell, so the banner is as tall as its tallest
+  slide and doesn't jump when the arrows switch between them. Hidden slides
+  are invisible and inert (out of the tab order and screen readers).
+%>
+<% many = products.size > 1 %>
+
+<section class="my-4 w-full bg-primary lg:my-12"
+         aria-roledescription="carousel"
+         aria-label="<%= t("storefront.home.banner.label") %>"
+         <% if many %>data-controller="banner-carousel"<% end %>>
+  <div class="wrapper relative px-5 py-12 md:px-20 md:py-16">
+    <div class="grid">
+      <% products.each_with_index do |product, index| %>
+        <% image = product.gallery.images.first %>
+        <div class="col-start-1 row-start-1 flex flex-col items-center gap-8 transition-[opacity,visibility] duration-300 md:flex-row md:justify-center md:gap-16 <%= "invisible opacity-0" unless index.zero? %>"
+             role="group"
+             aria-roledescription="slide"
+             aria-label="<%= t("storefront.home.banner.slide", number: index + 1, total: products.size) %>"
+             <% unless index.zero? %>inert aria-hidden="true"<% end %>
+             <% if many %>data-banner-carousel-target="slide"<% end %>>
+          <%= link_to product_path(product), class: "block w-full max-w-[360px] shrink-0 md:w-1/2 md:max-w-[480px]", tabindex: -1, "aria-hidden": true do %>
+            <div class="photo-stack aspect-square w-full">
+              <% if image %>
+                <% 3.times do %>
+                  <%= render(ImageComponent.new(
+                    image: image,
+                    size: :full,
+                    class: "photo-stack__layer",
+                    alt: "" # the link is hidden from assistive tech; the name is in the heading
+                  )) %>
+                <% end %>
+              <% else %>
+                <div class="image-placeholder full h-full w-full"></div>
+              <% end %>
+            </div>
           <% end %>
-        <% else %>
-          <div class="image-placeholder full h-full w-full"></div>
+
+          <div class="flex flex-col items-center gap-4 text-center text-white md:max-w-md md:items-start md:text-left">
+            <span class="rounded-full bg-white px-3 py-1 text-sm text-black"><%= t("storefront.product.badge_new") %></span>
+            <h2 class="font-heading text-h5 md:text-h4"><%= product.name %></h2>
+            <span class="font-body text-body-lg price selling"><%= product.display_price %></span>
+            <%= render "shared/call_to_action", { label: t("storefront.product.shop_now"), type: 'secondary', url: product_path(product) } %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if many %>
+      <%# Below the slide on phones, at the banner's sides from md up (the row
+          dissolves with md:contents, so the buttons position against .wrapper). %>
+      <div class="mt-8 flex justify-center gap-4 md:mt-0 md:contents">
+        <% [ [ :previous, "ri-arrow-left-s-line", "md:left-5" ], [ :next, "ri-arrow-right-s-line", "md:right-5" ] ].each do |direction, icon, side| %>
+          <button type="button"
+                  class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md transition-colors duration-200 hover:bg-gray-200 md:absolute md:top-1/2 md:-translate-y-1/2 <%= side %>"
+                  aria-label="<%= t("storefront.home.banner.#{direction}") %>"
+                  data-action="banner-carousel#<%= direction %>">
+            <svg class="h-7 w-7 fill-current" aria-hidden="true">
+              <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#<%= icon %>"></use>
+            </svg>
+          </button>
         <% end %>
       </div>
     <% end %>
-
-    <div class="flex flex-col items-center gap-4 text-center text-white md:max-w-md md:items-start md:text-left">
-      <span class="rounded-full bg-white px-3 py-1 text-sm text-black"><%= t("storefront.product.badge_new") %></span>
-      <h2 class="font-heading text-h5 md:text-h4"><%= product.name %></h2>
-      <span class="font-body text-body-lg price selling"><%= product.display_price %></span>
-      <%= render "shared/call_to_action", { label: t("storefront.product.shop_now"), type: 'secondary', url: product_path(product) } %>
-    </div>
   </div>
 </section>

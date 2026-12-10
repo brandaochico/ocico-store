@@ -1,0 +1,9 @@
+<div data-hook="admin_product_form_show_on_banner">
+  <%= f.field_container :show_on_banner do %>
+    <label>
+      <%= f.check_box :show_on_banner %>
+      <%= Spree::Product.human_attribute_name(:show_on_banner) %>
+    </label>
+    <p class="field-hint"><%= t("admin.product.show_on_banner_hint") %></p>
+  <% end %>
+</div>

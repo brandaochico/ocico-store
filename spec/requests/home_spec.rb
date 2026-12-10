@@ -8,8 +8,8 @@ RSpec.describe 'Home page', type: :request do
   let(:tipo) { create(:taxonomy, name: "Tipo") }
   let!(:singles) { create(:taxon, name: "Cartas Avulsas", taxonomy: tipo, parent: tipo.root) }
 
-  def product(name, days_ago:, featured: false, single: false)
-    create(:product, name:, available_on: days_ago.days.ago, featured:).tap do |p|
+  def product(name, days_ago:, featured: false, single: false, banner: false)
+    create(:product, name:, available_on: days_ago.days.ago, featured:, show_on_banner: banner).tap do |p|
       p.taxons << singles if single
     end
   end
@@ -68,5 +68,45 @@ RSpec.describe 'Home page', type: :request do
     expect(names(:new_arrivals)).to eq([ "Carta 4" ])
     shown = %i[featured_products collection_products cta_collection_products new_arrivals].flat_map { names(it) }
     expect(shown).to eq(shown.uniq)
+  end
+
+  describe "banner" do
+    def banner = Nokogiri::HTML(response.body).at_css("section[aria-roledescription='carousel']")
+    def slides = banner.css("[aria-roledescription='slide']")
+
+    it "rotates through the products marked in the admin, most recently edited first, at most three" do
+      product("Comum", days_ago: 0)
+      older = product("Banner antigo", days_ago: 5, banner: true)
+      product("Banner novo", days_ago: 5, banner: true)
+      older.touch
+      2.times { |i| product("Outro banner #{i}", days_ago: 5, banner: true).update_columns(updated_at: 1.year.ago) }
+
+      get root_path
+
+      expect(names(:banner_products).first).to eq("Banner antigo")
+      expect(names(:banner_products)).to include("Banner novo")
+      expect(names(:banner_products)).not_to include("Comum")
+      expect(slides.size).to eq(3)
+      expect(slides.drop(1)).to all(satisfy { it.key?("inert") && it["aria-hidden"] == "true" })
+      expect(banner.css("button[data-action^='banner-carousel#']").size).to eq(2)
+    end
+
+    it "has no arrows for a single product" do
+      product("Banner", days_ago: 1, banner: true)
+
+      get root_path
+
+      expect(slides.size).to eq(1)
+      expect(slides.first.key?("inert")).to be(false)
+      expect(banner.css("button")).to be_empty
+    end
+
+    it "isn't shown when no product is marked" do
+      3.times { |i| product("Lacrado #{i}", days_ago: i) }
+
+      get root_path
+
+      expect(banner).to be_nil
+    end
   end
 end

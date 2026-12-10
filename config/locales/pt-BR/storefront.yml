@@ -8,6 +8,11 @@
       new_arrivals: "Chegaram Agora"
       cta_headline: "Direto do Japão e dos EUA para sua coleção."
       cta_label: "Ver Catálogo"
+      banner:
+        label: "Produtos em destaque"
+        previous: "Produto anterior"
+        next: "Próximo produto"
+        slide: "%{number} de %{total}"
       shop_all: "Ver Tudo"
     cart:
       total_without_shipping: "Total (sem frete)"

@@ -12,6 +12,11 @@ en:
       new_arrivals: "New Arrivals"
       cta_headline: "Straight from Japan and the US to your collection."
       cta_label: "Browse the catalog"
+      banner:
+        label: "Featured products"
+        previous: "Previous product"
+        next: "Next product"
+        slide: "%{number} of %{total}"
       shop_all: "See all"
     product:
       shop_now: "Buy now"

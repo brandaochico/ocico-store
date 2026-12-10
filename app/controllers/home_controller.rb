@@ -7,18 +7,22 @@
 #   Cartas em Destaque    the newest singles ("Cartas Avulsas")
 #   catalog call to action  the newest sealed products (anything else)
 #   Chegaram Agora        the newest products of all
+#   banner                products marked "Show on banner" in the admin, up to
+#                         three, stepped through with arrows
 #
 # "Newest" is by available_on — when the product went on sale. A product
 # shows up once: each block skips what an earlier block already shows, so a
 # small catalog doesn't repeat itself down the page (and a block with nothing
-# left simply isn't rendered).
+# left simply isn't rendered). The banner is the exception: the owner's own
+# pick, shown even if a card above has the same product.
 class HomeController < StoreController
   helper "spree/products"
   respond_to :html
 
   FEATURED_LIMIT = 4
   ROW_LIMIT = 4
-  CTA_LIMIT = 3 # the call-to-action block shows three; the banner reuses the third
+  CTA_LIMIT = 3
+  BANNER_LIMIT = 3
 
   def index
     shown = []
@@ -31,6 +35,7 @@ class HomeController < StoreController
     sealed = singles_ids ? available.where.not(id: singles_ids) : available
     @cta_collection_products = pick.(newest(sealed), CTA_LIMIT)
     @new_arrivals = pick.(newest(available), ROW_LIMIT)
+    @banner_products = available.on_banner.reorder(updated_at: :desc).limit(BANNER_LIMIT).to_a
   end
 
   private

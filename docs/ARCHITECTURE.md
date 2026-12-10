@@ -154,15 +154,20 @@ products in database order, split in fours):
 |---|---|
 | Destaques (square cards, two per row) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4 |
 | Cartas em Destaque | newest singles ("Cartas Avulsas"); "Ver tudo" links to that listing |
-| Catalog call to action (+ banner) | newest sealed products (everything not a single) |
+| Catalog call to action | newest sealed products (everything not a single) |
 | Chegaram Agora | newest products overall |
+| Banner (one at a time, arrows to step through) | marked **Show on banner** in the admin (`spree_products.show_on_banner`), most recently edited first, up to 3; none marked, no banner |
 
 "Newest" = `available_on`. A product appears once on the page — each block
-skips what an earlier one shows — and an empty block isn't rendered. The flag
-is a checkbox in both admins: solidus_admin through
-`OcicoAdmin::ProductShowComponent` (a copy of solidus_admin 0.4.0's product
-page plus the field — re-copy when bumping it), the classic admin through a
-Deface override (`app/overrides/admin_product_featured_field.rb`). Both admins
+skips what an earlier one shows — and an empty block isn't rendered. The
+banner is the exception: the owner's own pick, shown even when a card above
+has the same product (until 2026-12-10 it was simply the call-to-action
+block's third product, repeated). Both flags are checkboxes in both admins:
+solidus_admin through `OcicoAdmin::ProductShowComponent` (a copy of
+solidus_admin 0.4.0's product page plus the fields — re-copy when bumping
+it), the classic admin through Deface overrides
+(`app/overrides/admin_product_featured_field.rb`, `admin_product_banner_field.rb`
+— the latter hooks onto the former's field, hence its `sequence`). Both admins
 still run in English, so the label shown there comes from
 `config/locales/en/admin.yml`.
 

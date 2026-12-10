@@ -7,9 +7,11 @@
     attributes:
       spree/product:
         featured: "Destaque na home"
+        show_on_banner: "Mostrar no banner"
   admin:
     product:
       featured_hint: "Aparece nos destaques do topo da página inicial (até 4, os editados mais recentemente primeiro)."
+      show_on_banner_hint: "Aparece no banner da página inicial, que passa de um para o outro com setas (até 3, os editados mais recentemente primeiro). Nenhum marcado: sem banner."
     melhor_envio:
       calculator_description: "Melhor Envio (cotação por transportadora)"
       fallback_calculator_description: "Melhor Envio: frete reserva (quando a cotação falha)"

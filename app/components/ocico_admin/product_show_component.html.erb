@@ -140,6 +140,17 @@
             <span class="font-normal text-xs"><%= Spree::Product.human_attribute_name :featured %></span>
             <%= render component("ui/toggletip").new(text: t("admin.product.featured_hint")) %>
           </label>
+          <%# ocico: "Show on banner", same pattern. %>
+          <label class="flex gap-2 items-center">
+            <%= hidden_field_tag "#{f.object_name}[show_on_banner]", "0", id: nil %>
+            <%= render component("ui/forms/checkbox").new(
+              name: "#{f.object_name}[show_on_banner]",
+              value: "1",
+              checked: f.object.show_on_banner
+            ) %>
+            <span class="font-normal text-xs"><%= Spree::Product.human_attribute_name :show_on_banner %></span>
+            <%= render component("ui/toggletip").new(text: t("admin.product.show_on_banner_hint")) %>
+          </label>
         <% end %>
 
         <%= render component('ui/panel').new(title: "Product organization") do %>
