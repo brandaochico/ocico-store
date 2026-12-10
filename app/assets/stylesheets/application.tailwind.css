@@ -599,4 +599,32 @@
     top: 10px;
     left: 10px;
   }
+
+  /* The same motif for a product photo (the home banner), at the brand's
+     documented 13px: the photo, and two copies of it behind, each 13px further
+     right and down, each copy with a soft shadow of its own — as the logo's
+     badge is stacked. The box keeps 26px free on the right and bottom so the
+     copies fit inside it. drop-shadow (not box-shadow) follows a cut-out
+     PNG's own outline. The owner's spec, 2026-12-10. */
+  .photo-stack {
+    @apply relative;
+  }
+  .photo-stack__layer {
+    @apply absolute top-0 left-0 object-contain;
+    width: calc(100% - 26px);
+    height: calc(100% - 26px);
+  }
+  .photo-stack__layer:nth-child(1) {
+    z-index: 3;
+  }
+  .photo-stack__layer:nth-child(2) {
+    z-index: 2;
+    transform: translate(13px, 13px);
+    filter: drop-shadow(0 4px 8px rgb(21 20 19 / 0.22));
+  }
+  .photo-stack__layer:nth-child(3) {
+    z-index: 1;
+    transform: translate(26px, 26px);
+    filter: drop-shadow(0 4px 8px rgb(21 20 19 / 0.22));
+  }
 }

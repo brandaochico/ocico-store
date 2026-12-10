@@ -771,10 +771,12 @@ below).
   @Cactocoquetel. All defined as `@theme` vars in
   `app/assets/stylesheets/application.tailwind.css`.
 - **Brand graphic motif:** logo/banner elements always tripled and stacked,
-  offset by 13px on both X and Y axes. **No logo/banner assets exist yet** —
-  header currently uses a plain text wordmark. A separate tool to help
-  generate on-brand graphic assets is a deferred future idea, out of scope for
-  this project.
+  offset by 13px on both X and Y axes, the copies behind the original, each
+  with its own soft shadow. The header logo (`store-logo.png`) has it baked
+  into the artwork; in CSS it's `.photo-stack` (the home banner's product
+  photo, 13px, 2026-12-10) and `.sprite-stack` (the `/colecoes` sprites, tuned
+  down to 5px at their small size). A separate tool to help generate on-brand
+  graphic assets is a deferred future idea, out of scope for this project.
 
 ## Environment gotchas (don't "fix" these back to the obvious approach)
 

@@ -1,18 +1,35 @@
-<section class="relative my-4 w-full lg:my-12 bg-primary">
-  <div class="wrapper-mobile-fullwidth">
-    <%# Fixed-height stage: the square photo is contained in it, never cropped
-        or stretched past it, with the section's color around it. %>
-    <div class="aspect-square w-full md:aspect-auto md:h-[600px]">
-      <%= render(ImageComponent.new(
-        image: product.gallery.images.first,
-        size: :full,
-        class: 'h-full w-full object-contain'
-      )) %>
-    </div>
-    <div class="absolute bottom-0 left-0 right-0 text-center pb-14">
-      <span class="rounded-full px-3 py-1 bg-white text-sm text-black mb-2"><%= t("storefront.product.badge_new") %></span>
-      <div class="text-h3 font-heading mb-6 text-white md:mb-9 md:text-h2"><%= product.name %></div>
-      <%= render "shared/call_to_action", { label: t("storefront.product.shop_now"), type: 'secondary', url: product } %>
+<%#
+  Home banner: the product's photo beside its text, never under it. The photo
+  is stacked like the logo's badge — two copies behind it, 13px apart, each
+  with its own soft shadow (.photo-stack in application.tailwind.css). Side by
+  side from md up, the photo above the text on phones.
+%>
+<% image = product.gallery.images.first %>
+
+<section class="my-4 w-full bg-primary lg:my-12">
+  <div class="wrapper flex flex-col items-center gap-8 px-5 py-12 md:flex-row md:justify-center md:gap-16 md:py-16">
+    <%= link_to product_path(product), class: "block w-full max-w-[360px] shrink-0 md:w-1/2 md:max-w-[480px]", tabindex: -1, "aria-hidden": true do %>
+      <div class="photo-stack aspect-square w-full">
+        <% if image %>
+          <% 3.times do %>
+            <%= render(ImageComponent.new(
+              image: image,
+              size: :full,
+              class: "photo-stack__layer",
+              alt: "" # the link is hidden from assistive tech; the name is in the heading
+            )) %>
+          <% end %>
+        <% else %>
+          <div class="image-placeholder full h-full w-full"></div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="flex flex-col items-center gap-4 text-center text-white md:max-w-md md:items-start md:text-left">
+      <span class="rounded-full bg-white px-3 py-1 text-sm text-black"><%= t("storefront.product.badge_new") %></span>
+      <h2 class="font-heading text-h5 md:text-h4"><%= product.name %></h2>
+      <span class="font-body text-body-lg price selling"><%= product.display_price %></span>
+      <%= render "shared/call_to_action", { label: t("storefront.product.shop_now"), type: 'secondary', url: product_path(product) } %>
     </div>
   </div>
 </section>
