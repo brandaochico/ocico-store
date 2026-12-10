@@ -667,10 +667,11 @@ Still to do before go-live: live payment and freight credentials.
   a plain "WxH" means `resize_to_fit` via
   `app/overrides/fit_product_image_styles.rb` — Solidus alone only knows
   crop-to-fill "^" and never-enlarge limit). Display sizes fit 600x600 (a
-  portrait card comes out 429x600), thumbnails fit 300 and 120, the
-  magnifier's `zoom` fits 1200. The owner's rule (2026-11-20); an earlier
-  version center-cropped to a full square, which cut the top and bottom off
-  cards. Cards, the product page and the home banners show the 600 version;
+  portrait card comes out 429x600), thumbnails fit 300 and 120, the product
+  page's `gallery` fits 1200 (shown at 600) and the magnifier's `zoom` goes up
+  to 2200, never enlarged. The owner's rule (2026-11-20); an earlier version
+  center-cropped to a full square, which cut the top and bottom off cards.
+  Cards and the home banners show the 600 version;
   `small`/`mini` are for the gallery strip, cart and checkout. Home cards and
   the banner show a product's *first* (main) image — the starter theme used
   the second or last.
@@ -729,6 +730,17 @@ Still to do before go-live: live payment and freight credentials.
   production (they regenerate on demand; originals are untouched) and bust the
   fragment caches: `ActiveStorage::VariantRecord.find_each(&:destroy)` then
   `Spree::Product.find_each(&:touch)` — done once on 2026-11-20.
+
+- **Photos arrive already cut out; the store never processes them.** The
+  owner cuts each product out of its photo on their own machine (a
+  background-removal model for sealed products, a colour-and-geometry script
+  for cards on the green paper) and uploads the transparent PNG. Processing at
+  upload was built and tried (2026-12-10) and deliberately dropped before
+  reaching production — the owner's call: every result needs a human look
+  first (the model sometimes drops whole white areas), and it kept a 170 MB
+  model, an ONNX runtime and a 2 GB job out of the server. The tools live
+  outside this repository. Upload PNGs, so transparency survives (variants
+  keep the file's format).
 
 ## i18n
 
