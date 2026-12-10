@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Puts back what script/workstation/pack packed, on a new work machine, after
+# `git clone`. Run from the clone:
+#
+#   script/workstation/unpack ~/ocico-workstation-YYYY-MM-DD.tar.gpg
+#
+# Never overwrites: a file already in place is kept and reported, so running it
+# twice, or on a machine that has some of it, is safe.
+#   repo files      -> this clone (config/master.key, .env, fonts, sprites)
+#   ssh key         -> ~/.ssh/ocico_deploy, and its "Host ocico" block appended
+#                      to ~/.ssh/config unless that already has a Host ocico
+#   ocico-photos/   -> next to this clone
+#   Claude memory   -> ~/.claude/projects/<this clone's path>/memory
+# Decrypted only into RAM (tmpfs). OCICO_PASSPHRASE_FILE=path for a
+# non-interactive run.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+repo=$PWD
+
+archive=${1:?"usage: script/workstation/unpack ARCHIVE.tar.gpg"}
+stage_root=${XDG_RUNTIME_DIR:-/dev/shm}
+stage=$(mktemp -d "$stage_root/ocico-workstation.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+chmod 700 "$stage"
+
+gpg_args=(--decrypt --quiet)
+if [[ -n ${OCICO_PASSPHRASE_FILE:-} ]]; then
+  gpg_args=(--batch --pinentry-mode loopback --passphrase-file "$OCICO_PASSPHRASE_FILE" "${gpg_args[@]}")
+fi
+gpg "${gpg_args[@]}" "$archive" | tar -C "$stage" -xf -
+
+placed=() kept=()
+place() { # source, destination, mode
+  if [[ -e "$2" ]]; then
+    kept+=("$2")
+  else
+    install -D -m "$3" "$1" "$2"
+    placed+=("$2")
+  fi
+}
+
+if [[ -d "$stage/repo" ]]; then
+  while IFS= read -r -d '' file; do
+    relative=${file#"$stage/repo/"}
+    mode=644
+    [[ $relative == config/master.key || $relative == .env ]] && mode=600
+    place "$file" "$repo/$relative" "$mode"
+  done < <(find "$stage/repo" -type f -print0)
+fi
+
+if [[ -f "$stage/ssh/ocico_deploy" ]]; then
+  mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+  place "$stage/ssh/ocico_deploy" "$HOME/.ssh/ocico_deploy" 600
+  [[ -f "$stage/ssh/ocico_deploy.pub" ]] && place "$stage/ssh/ocico_deploy.pub" "$HOME/.ssh/ocico_deploy.pub" 644
+  if [[ -s "$stage/ssh/config-ocico" ]]; then
+    if grep -qE '^Host[ \t].*[ \t]?ocico([ \t]|$)' "$HOME/.ssh/config" 2>/dev/null; then
+      kept+=("$HOME/.ssh/config (already has Host ocico)")
+    else
+      { [[ -s "$HOME/.ssh/config" ]] && echo; cat "$stage/ssh/config-ocico"; } >> "$HOME/.ssh/config"
+      chmod 600 "$HOME/.ssh/config"
+      placed+=("$HOME/.ssh/config (Host ocico appended)")
+    fi
+  fi
+fi
+
+if [[ -d "$stage/ocico-photos" ]]; then
+  photos="$(dirname "$repo")/ocico-photos"
+  if [[ -e "$photos" ]]; then
+    kept+=("$photos")
+  else
+    cp -a "$stage/ocico-photos" "$photos"
+    placed+=("$photos")
+  fi
+fi
+
+if [[ -d "$stage/claude-memory" ]]; then
+  memory="$HOME/.claude/projects/$(echo "$repo" | tr '/' '-')/memory"
+  while IFS= read -r -d '' file; do
+    place "$file" "$memory/${file#"$stage/claude-memory/"}" 644
+  done < <(find "$stage/claude-memory" -type f -print0)
+fi
+
+echo "Placed:"; printf '  %s\n' "${placed[@]:-(nothing)}"
+if ((${#kept[@]})); then echo "Already there, kept as is:"; printf '  %s\n' "${kept[@]}"; fi
+cat <<'NEXT'
+
+Next:
+  docker compose up -d && bin/setup --skip-server && bin/rails db:seed
+  ssh ocico true                                   # the deploy key works
+  (cd ../ocico-photos && bundle install && bin/install-model)
+NEXT

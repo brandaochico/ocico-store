@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Packs everything a new work machine needs that git doesn't carry into one
+# passphrase-encrypted file (gpg, AES-256). On the new machine, after
+# `git clone`, script/workstation/unpack puts it all back in place.
+#
+#   script/workstation/pack [OUTPUT]       # default ~/ocico-workstation-YYYY-MM-DD.tar.gpg
+#
+# Inside:
+#   config/master.key                      opens the credentials: without it, no deploy
+#   .env                                   sandbox keys for development
+#   app/assets/fonts/vintage/*.ttf         git-ignored for licence reasons, but ship:
+#   app/assets/images/collections/*.png      a deploy without them breaks /colecoes
+#   ~/.ssh/ocico_deploy(.pub) + its "Host ocico" block from ~/.ssh/config
+#   ../ocico-photos/                       the photo cut-out tools (no gems, no model:
+#                                          `bundle install` and bin/install-model redo them)
+#   Claude Code's memory for this project  optional, notes about the work
+#
+# The files are staged in RAM (tmpfs) only, never on disk unencrypted. gpg
+# asks for the passphrase (twice); keep it in a password manager. For a
+# non-interactive run, OCICO_PASSPHRASE_FILE=path.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+repo=$PWD
+
+output=${1:-"$HOME/ocico-workstation-$(date +%F).tar.gpg"}
+photos="$(dirname "$repo")/ocico-photos"
+memory="$HOME/.claude/projects/$(echo "$repo" | tr '/' '-')/memory"
+
+stage_root=${XDG_RUNTIME_DIR:-/dev/shm}
+stage=$(mktemp -d "$stage_root/ocico-workstation.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+chmod 700 "$stage"
+
+missing=()
+copy_repo_file() { # path relative to the repo
+  if [[ -f "$repo/$1" ]]; then
+    install -D -m 600 "$repo/$1" "$stage/repo/$1"
+  else
+    missing+=("$1")
+  fi
+}
+
+copy_repo_file config/master.key
+copy_repo_file .env
+shopt -s nullglob
+for file in app/assets/fonts/vintage/*.ttf app/assets/images/collections/*.png; do
+  copy_repo_file "$file"
+done
+shopt -u nullglob
+[[ -n $(compgen -G "$stage/repo/app/assets/fonts/vintage/*.ttf") ]] || missing+=("app/assets/fonts/vintage/*.ttf")
+[[ -n $(compgen -G "$stage/repo/app/assets/images/collections/*.png") ]] || missing+=("app/assets/images/collections/*.png")
+
+if [[ -f "$HOME/.ssh/ocico_deploy" ]]; then
+  install -D -m 600 "$HOME/.ssh/ocico_deploy" "$stage/ssh/ocico_deploy"
+  [[ -f "$HOME/.ssh/ocico_deploy.pub" ]] && install -m 644 "$HOME/.ssh/ocico_deploy.pub" "$stage/ssh/"
+  # The "Host ocico" block: from its Host line to the next Host/Match line.
+  awk '/^(Host|Match)[ \t]/ { keep = ($1 == "Host" && $0 ~ /[ \t]ocico([ \t]|$)/) } keep' \
+    "$HOME/.ssh/config" > "$stage/ssh/config-ocico" 2>/dev/null || true
+  [[ -s "$stage/ssh/config-ocico" ]] || missing+=("~/.ssh/config: Host ocico")
+else
+  missing+=("~/.ssh/ocico_deploy")
+fi
+
+if [[ -d "$photos" ]]; then
+  tar -C "$(dirname "$photos")" -cf - \
+    --exclude='ocico-photos/vendor' --exclude='ocico-photos/.bundle' \
+    --exclude='ocico-photos/models/*.onnx' --exclude='*/bg-removed' \
+    ocico-photos | tar -C "$stage" -xf -
+else
+  missing+=("$photos")
+fi
+
+if [[ -d "$memory" ]]; then
+  mkdir -p "$stage/claude-memory"
+  cp -a "$memory/." "$stage/claude-memory/"
+fi
+
+if ((${#missing[@]})); then
+  echo "Not found, left out:" >&2
+  printf '  %s\n' "${missing[@]}" >&2
+  [[ " ${missing[*]} " == *" config/master.key "* ]] && { echo "master.key is essential; nothing written." >&2; exit 1; }
+fi
+
+gpg_args=(--symmetric --cipher-algo AES256 --output "$output" --yes)
+if [[ -n ${OCICO_PASSPHRASE_FILE:-} ]]; then
+  gpg_args=(--batch --pinentry-mode loopback --passphrase-file "$OCICO_PASSPHRASE_FILE" "${gpg_args[@]}")
+fi
+tar -C "$stage" -cf - . | gpg "${gpg_args[@]}"
+chmod 600 "$output"
+
+echo "Written: $output ($(du -h "$output" | cut -f1))"
+echo "Contents:"
+(cd "$stage" && find . -type f | sed 's|^\./|  |' | sort)

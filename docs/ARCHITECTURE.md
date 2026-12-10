@@ -659,6 +659,28 @@ Nightly, off the server and off Oracle, set up 2026-11-18 (`script/backup/`):
   server itself (OS, Docker, `/etc/ocico-backup`) quickly; the B2 dumps stay
   the source of truth for data, being nightly and off Oracle.
 
+### A new work machine
+
+The production server can't stand in for a work machine: its image has no
+git history, no `config/master.key` file (the key is an environment
+variable there), no `.env`, no Kamal config and no development gems. A new
+machine starts from `git clone` plus what git doesn't carry, packed on the
+current one into a single passphrase-encrypted file (gpg, AES-256):
+
+- `script/workstation/pack [OUTPUT]` packs `config/master.key`, `.env`, the
+  Vintage font and the collection sprites (git-ignored for licence reasons
+  but shipped — a deploy without them breaks `/colecoes`), the deploy ssh key
+  with its `Host ocico` block, the photo cut-out tools (`../ocico-photos`,
+  without gems or model) and Claude Code's notes for the project. It aborts
+  without `master.key`.
+- `script/workstation/unpack ARCHIVE` (from the new clone) puts each back
+  and never overwrites what's already there.
+
+Both stage files in RAM only (tmpfs), never on disk unencrypted. Keep the
+passphrase in the password manager next to the backup one. Tested
+2026-12-10 by packing, unpacking into a fresh clone with an empty home, and
+comparing every file.
+
 Still to do before go-live: live payment and freight credentials.
 
 ## Product images
