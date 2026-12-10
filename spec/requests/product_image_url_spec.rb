@@ -3,7 +3,7 @@
 require "solidus_starter_frontend_spec_helper"
 
 # The link a page embeds keeps working long after the page was cached
-# (app/overrides/permanent_image_urls.rb).
+# (app/overrides/permanent_image_urls.rb, self_healing_image_variants.rb).
 RSpec.describe "Product image links", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -28,5 +28,30 @@ RSpec.describe "Product image links", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq("image/png")
     expect(response.headers["Cache-Control"]).to include("public")
+  end
+
+  # Generating it while rendering broke inside the API's transactions.
+  it "makes the image only when the link is first fetched, not when it is built" do
+    url = image.url(:zoom)
+    expect(ActiveStorage::VariantRecord.count).to eq(0)
+
+    get url
+    follow_redirect! while response.redirect?
+
+    expect(response).to have_http_status(:ok)
+    expect(ActiveStorage::VariantRecord.count).to eq(1)
+  end
+
+  it "makes the image again when its file has gone missing" do
+    url = image.url(:product)
+    get url
+    variant_blob = ActiveStorage::VariantRecord.last.image.blob
+    variant_blob.service.delete(variant_blob.key)
+
+    get url
+    follow_redirect! while response.redirect?
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("image/png")
   end
 end

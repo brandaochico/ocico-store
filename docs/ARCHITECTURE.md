@@ -683,8 +683,9 @@ Still to do before go-live: live payment and freight credentials.
   (`app/overrides/self_healing_image_variants.rb`). Active Storage records a
   variant before uploading its file; a generation cut short (a big phone photo
   resized while a deploy stops the container) left a record with no file and
-  a URL that 404'd forever. Now such a variant is dropped and regenerated on
-  next render.
+  a URL that 404'd forever. Now such a variant is dropped and regenerated
+  when its link is next fetched (the hook is on `VariantWithRecord#processed`,
+  which the proxy route runs).
 - **Product page gallery** (`products/_product_gallery`, Stimulus
   `product_gallery_controller.js`): the selected image at up to 600px, every
   image of the product as a thumbnail — a column on its left from lg up, a row
@@ -707,6 +708,14 @@ Still to do before go-live: live payment and freight credentials.
   route (`/rails/active_storage/representations/proxy/…`), served with a
   forever cache header; a changed image gets a new variant key, so caching
   forever is safe.
+- **Building an image link generates nothing**: the link is made from the
+  unprocessed variant and the proxy route generates the file on its first
+  request. Solidus generated it while rendering — and the API renders inside
+  database transactions, where Active Storage defers the file's upload to the
+  commit, by which time the generated file is closed. Changing the stock of a
+  product whose image sizes didn't exist yet 500'd (`IOError: closed stream`,
+  production 2026-12-10) — after the transaction had committed, so each
+  "failed" save had in fact applied. `spec/requests/admin_stock_update_spec.rb`.
 - **After changing a size**, old variants linger on disk. Purge them in
   production (they regenerate on demand; originals are untouched) and bust the
   fragment caches: `ActiveStorage::VariantRecord.find_each(&:destroy)` then
