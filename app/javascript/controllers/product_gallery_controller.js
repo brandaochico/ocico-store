@@ -5,8 +5,22 @@ import { Controller } from "@hotwired/stimulus"
 // under the cursor. Replaces the starter theme's product.js thumbnail code,
 // which bound on DOMContentLoaded and so stopped working after any Turbo
 // navigation.
+//
+// The magnifier only turns on once its image is fully downloaded and
+// decoded: it used to open on mouseenter and start loading then, and a big
+// zoom image (megabytes, and generated on its first request) left the lens
+// magnifying an empty background for seconds. Now the zoom image of the shown
+// photo is fetched as soon as it's shown — on mouse devices only, phones never
+// get a magnifier — and the zoom-in cursor appears with it. If the mouse is
+// already over the photo when it arrives, the lens opens right there.
 export default class extends Controller {
   static targets = ["main", "thumbnail", "stage", "lens"]
+
+  connect() {
+    this.zoomWidths = new Map() // zoom URL -> its natural width, once decoded
+    this.loading = new Set()
+    this.#prepareZoom()
+  }
 
   select(event) {
     const button = event.currentTarget
@@ -20,6 +34,9 @@ export default class extends Controller {
       thumbnail.classList.toggle("border-primary", selected)
       thumbnail.classList.toggle("border-transparent", !selected)
     })
+
+    this.zoomOut()
+    this.#prepareZoom()
   }
 
   // Only for a real mouse: on touch screens "hover" is a tap, and a magnifier
@@ -27,32 +44,12 @@ export default class extends Controller {
   zoomIn(event) {
     if (!this.hasLensTarget || !this.hasMainTarget || !this.canHover) return
 
-    const url = this.mainTarget.dataset.zoomUrl
-    this.lensTarget.style.backgroundImage = `url("${url}")`
-    this.lensTarget.style.backgroundSize = ""
-    this.lensTarget.classList.remove("hidden")
-    this.zoomMove(event)
-    this.#showAtFullDetail(url)
-  }
-
-  // The lens starts at 2x the stage (its inline background-size). Once the
-  // zoom image's real size is known, it grows to one image pixel per screen
-  // pixel when that is bigger — otherwise a 2200px photo drawn 1200px wide
-  // would throw most of its detail away on an ordinary screen. Never shrinks
-  // below 2x: a small photo still magnifies, just softer.
-  #showAtFullDetail(url) {
-    const image = new Image()
-    image.onload = () => {
-      if (this.mainTarget.dataset.zoomUrl !== url) return
-
-      const nativeWidth = image.naturalWidth / window.devicePixelRatio
-      const doubleWidth = this.stageTarget.getBoundingClientRect().width * 2
-      if (nativeWidth > doubleWidth) this.lensTarget.style.backgroundSize = `${nativeWidth}px auto`
-    }
-    image.src = url
+    this.lastPointer = event
+    if (this.zoomWidths.has(this.zoomUrl)) this.#openLens()
   }
 
   zoomMove(event) {
+    this.lastPointer = event
     if (!this.hasLensTarget || this.lensTarget.classList.contains("hidden")) return
 
     const box = this.stageTarget.getBoundingClientRect()
@@ -67,6 +64,56 @@ export default class extends Controller {
 
   get canHover() {
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  }
+
+  get zoomUrl() {
+    return this.hasMainTarget ? this.mainTarget.dataset.zoomUrl : undefined
+  }
+
+  // Fetches and decodes the shown photo's zoom image, then enables the zoom.
+  #prepareZoom() {
+    const url = this.zoomUrl
+    this.#showZoomCursor(this.zoomWidths.has(url))
+    if (!url || !this.hasLensTarget || !this.canHover || this.zoomWidths.has(url) || this.loading.has(url)) return
+
+    this.loading.add(url)
+    const image = new Image()
+    image.src = url
+    image.decode()
+      .then(() => {
+        this.zoomWidths.set(url, image.naturalWidth)
+        if (this.zoomUrl !== url) return
+
+        this.#showZoomCursor(true)
+        // Asked of the browser, not tracked: the mouse may have been over the
+        // photo since before this controller connected, with no mouseenter.
+        if (this.stageTarget.matches(":hover")) this.#openLens()
+      })
+      .catch(() => {}) // no zoom image, no magnifier: the photo itself still shows
+      .finally(() => this.loading.delete(url))
+  }
+
+  // The lens is 2x the stage at least (its inline background-size), and one
+  // image pixel per screen pixel when that is bigger — otherwise a 2200px
+  // photo drawn 1200px wide would throw most of its detail away on an
+  // ordinary screen. A small photo still magnifies, just softer.
+  #openLens() {
+    const url = this.zoomUrl
+    const nativeWidth = this.zoomWidths.get(url) / window.devicePixelRatio
+    const doubleWidth = this.stageTarget.getBoundingClientRect().width * 2
+
+    this.lensTarget.style.backgroundImage = `url("${url}")`
+    this.lensTarget.style.backgroundSize = nativeWidth > doubleWidth ? `${nativeWidth}px auto` : ""
+    this.lensTarget.classList.remove("hidden")
+    if (this.lastPointer) {
+      this.zoomMove(this.lastPointer)
+    } else {
+      this.lensTarget.style.backgroundPosition = "50% 50%" // until the mouse moves
+    }
+  }
+
+  #showZoomCursor(ready) {
+    if (this.hasStageTarget) this.stageTarget.classList.toggle("cursor-zoom-in", ready && this.canHover)
   }
 
   #percent(fraction) {

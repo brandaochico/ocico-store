@@ -12,6 +12,8 @@
   on high-density screens. The magnifier paints the "zoom" variant (up to
   2200px, the photo's full detail) at its own resolution behind the cursor —
   for a card, enough to see whitening on its edges.
+  It turns on (zoom-in cursor and all) only once that image is downloaded
+  and decoded — see product_gallery_controller.js.
 %>
 <% images = product.gallery.images.to_a %>
 
@@ -39,7 +41,7 @@
     <% end %>
 
     <div class="order-1 mx-auto w-full max-w-[600px] lg:order-2 lg:mx-0">
-      <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-50 md:rounded-xl lg:rounded-2xl <%= "[@media(hover:hover)]:cursor-zoom-in" if images.any? %>"
+      <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-50 md:rounded-xl lg:rounded-2xl"
            data-product-gallery-target="stage"
            data-action="mouseenter->product-gallery#zoomIn mousemove->product-gallery#zoomMove mouseleave->product-gallery#zoomOut">
         <% if (image = images.first) %>

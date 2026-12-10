@@ -703,7 +703,11 @@ Still to do before go-live: live payment and freight credentials.
   screen pixel, or at 2x the stage when that is bigger. Owner's call
   (2026-12-08), after checking that a card's edge whitening, plain in the
   photo, was lost at the old 600/1200 sizes. Listing and home cards stay on
-  the 600px `product` variant: many per page. It replaced the starter
+  the 600px `product` variant: many per page. The magnifier only turns on (zoom-in
+  cursor included) once its image is downloaded and decoded, fetched as soon
+  as the photo shows, on mouse devices only: it used to open on hover and
+  load then, magnifying an empty background for seconds (production,
+  2026-12-10). It replaced the starter
   theme's `product.js` thumbnail code, which bound on `DOMContentLoaded` and
   died after Turbo navigations; `product.js` now only updates variant prices.
 - **Image links never expire** (`app/overrides/permanent_image_urls.rb`).
