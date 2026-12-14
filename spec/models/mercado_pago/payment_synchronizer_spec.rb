@@ -45,11 +45,23 @@ RSpec.describe MercadoPago::PaymentSynchronizer do
       expect { sync }.to change { payment.capture_events.count }.by(1)
     end
 
+    it "emails the store that the order is paid" do
+      expect { sync }.to have_enqueued_mail(MerchantMailer, :order_paid_email).with(order)
+    end
+
     it "does nothing the second time (duplicate webhook delivery)" do
       described_class.new(payment).call
 
       expect { described_class.new(payment.reload).call }.not_to change { payment.capture_events.count }
       expect(a_request(:get, %r{/v1/orders/})).to have_been_made.once
+    end
+
+    it "emails the store only once when a concurrent sync lost the race" do
+      # Fetched as pending, completed by another process before the lock.
+      stale = Spree::Payment.find(payment.id)
+      described_class.new(payment).call
+
+      expect { described_class.new(stale).call }.not_to have_enqueued_mail(MerchantMailer, :order_paid_email)
     end
   end
 
@@ -83,6 +95,10 @@ RSpec.describe MercadoPago::PaymentSynchronizer do
         sync
 
         expect(payment.reload).to be_failed
+      end
+
+      it "doesn't email the store" do
+        expect { sync }.not_to have_enqueued_mail(MerchantMailer, :order_paid_email)
       end
 
       it "tells an open order page to refresh" do

@@ -1,0 +1,23 @@
+<%= t(".paid", number: @order.number, total: @order.display_total) %>
+<% if @payment %>
+<%= t(".payment_method", method: @payment.payment_method.name) %>
+<% if @payment.pending? %>
+<%= t(".capture_reminder") %>
+<% end %>
+<% end %>
+
+<%= t(".customer") %>: <%= [ @address&.name, @order.email, @address&.phone ].compact_blank.join(" · ") %>
+
+<%= t(".items") %>:
+<% @order.line_items.each do |item| %>
+- <%= item.quantity %> × <%= item.variant.product.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>: <%= item.display_amount %>
+<% end %>
+
+<%= t(".shipping") %>: <%= @order.shipments.filter_map { _1.shipping_method&.name }.uniq.join(", ") %> (<%= @order.display_ship_total %>)
+<% if @address %>
+<%= [ @address.address1, @address.street_number ].compact_blank.join(", ") %><%= " — #{@address.address2}" if @address.address2.present? %>
+<%= [ @address.neighborhood, @address.city, @address.state_text ].compact_blank.join(" - ") %>
+<%= t(".zipcode") %> <%= @address.zipcode %>
+<% end %>
+
+<%= t(".view_in_admin") %>: <%= @admin_link %>

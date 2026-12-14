@@ -1,0 +1,37 @@
+<table>
+  <tr>
+    <td>
+      <p class="lede"><%= t(".paid", number: @order.number, total: @order.display_total) %></p>
+      <% if @payment %>
+        <p>
+          <%= t(".payment_method", method: @payment.payment_method.name) %>
+          <% if @payment.pending? %><br><strong><%= t(".capture_reminder") %></strong><% end %>
+        </p>
+      <% end %>
+      <p>
+        <strong><%= t(".customer") %>:</strong>
+        <%= [ @address&.name, @order.email, @address&.phone ].compact_blank.join(" · ") %>
+      </p>
+      <p><strong><%= t(".items") %>:</strong></p>
+      <ul>
+        <% @order.line_items.each do |item| %>
+          <li>
+            <%= item.quantity %> × <%= item.variant.product.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>:
+            <%= item.display_amount %>
+          </li>
+        <% end %>
+      </ul>
+      <p>
+        <strong><%= t(".shipping") %>:</strong>
+        <%= @order.shipments.filter_map { _1.shipping_method&.name }.uniq.join(", ") %> (<%= @order.display_ship_total %>)
+        <% if @address %>
+          <br><%= [ @address.address1, @address.street_number ].compact_blank.join(", ") %><%= " — #{@address.address2}" if @address.address2.present? %>
+          <br><%= [ @address.neighborhood, @address.city, @address.state_text ].compact_blank.join(" - ") %>
+          <br><%= t(".zipcode") %> <%= @address.zipcode %>
+        <% end %>
+      </p>
+      <p><%= link_to t(".view_in_admin"), @admin_link %></p>
+    </td>
+    <td class="expander"></td>
+  </tr>
+</table>

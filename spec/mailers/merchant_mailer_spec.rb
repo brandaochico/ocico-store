@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+require "solidus_starter_frontend_spec_helper"
+
+RSpec.describe MerchantMailer do
+  let!(:store) { create(:store, name: "ocico store", mail_from_address: "pedidos@ocico.store") }
+  let(:order) { create(:completed_order_with_totals, store:) }
+  let(:text) { mail.text_part.body.to_s }
+
+  subject(:mail) { described_class.order_paid_email(order) }
+
+  context "with a completed payment (Pix/Boleto)" do
+    before { create(:payment, order:, state: "completed", amount: order.total) }
+
+    it "goes to the store's inbox, from the store, with replies going to the customer" do
+      expect(mail.to).to eq([ "contato@ocico.store" ])
+      expect(mail[:from].to_s).to eq("ocico store <pedidos@ocico.store>")
+      expect(mail.reply_to).to eq([ order.email ])
+    end
+
+    it "says which order was paid and how much" do
+      expect(mail.subject).to eq("Pedido pago ##{order.number} (#{order.display_total})")
+      expect(text).to include("Pagamento aprovado no pedido ##{order.number}: #{order.display_total}.")
+    end
+
+    it "lists what to pack and where to send it" do
+      item = order.line_items.first
+
+      expect(text).to include("- #{item.quantity} × #{item.variant.product.name}", item.display_amount.to_s)
+      expect(text).to include(order.ship_address.address1, order.ship_address.city, order.ship_address.zipcode)
+      expect(text).to include(order.email)
+    end
+
+    it "links to the order in the admin" do
+      expect(text).to include("/admin/orders/#{order.number}/edit")
+    end
+
+    it "doesn't ask for a capture — the money is already in" do
+      expect(text).not_to include("capture o pagamento")
+    end
+  end
+
+  context "with an authorized card payment" do
+    before { create(:payment, order:, state: "pending", amount: order.total) }
+
+    it "reminds the store to capture it when shipping" do
+      expect(text).to include("Cartão autorizado, ainda não cobrado")
+    end
+  end
+end

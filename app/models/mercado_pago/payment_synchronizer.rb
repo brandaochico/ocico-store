@@ -33,6 +33,7 @@ module MercadoPago
       end
 
       refresh_open_order_pages if @payment.state != state_before
+      notify_store if @completed_here
     end
 
     private
@@ -50,6 +51,7 @@ module MercadoPago
 
       @payment.capture_events.create!(amount: @payment.amount)
       @payment.complete!
+      @completed_here = true
     end
 
     def fail_and_release_stock
@@ -70,6 +72,13 @@ module MercadoPago
     # After the lock's transaction, so the re-fetch already sees the new state.
     def refresh_open_order_pages
       Turbo::StreamsChannel.broadcast_refresh_to(@payment.order)
+    end
+
+    # Only when this call made the transition — `with_lock` reloads the
+    # payment, so a concurrent sync that lost the race also sees it completed,
+    # and must not email the store a second time.
+    def notify_store
+      MerchantMailer.order_paid_email(@payment.order).deliver_later
     end
 
     def client

@@ -357,6 +357,17 @@ the same four.
   order's cancellation, and refunds made in Stripe's dashboard (synced by
   `charge.refunded`). Not for a gateway-rejected refund, and not for a
   return's refund, which already gets Spree's reimbursement email.
+- **The store gets an email when an order's payment is approved**
+  (`MerchantMailer`, to `contato@ocico.store`, Reply-To the customer): what
+  to pack, where to send it, a link to the order in the admin. Once per
+  order, from one of two places: a card is authorized before Solidus
+  completes the order, so `MerchantOrderPaidMailerSubscriber` sends it on
+  `order_finalized`. For Pix/Boleto, completing the order only creates the
+  charge, so the subscriber skips them and `MercadoPago::PaymentSynchronizer`
+  sends it when it completes the payment. A card email reminds the store to
+  capture the payment in the admin, because `auto_capture` is off and
+  `auto_capture_on_dispatch` isn't set, so shipping doesn't capture it. A
+  Stripe authorization expires after 7 days.
 
 ## Freight (Fase 3 — Melhor Envio quotes in place)
 

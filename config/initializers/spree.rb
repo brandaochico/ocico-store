@@ -132,3 +132,7 @@ end
 Rails.application.config.to_prepare do
   Spree::Ability.register_ability(OrderOwnershipAbility)
 end
+
+# Emails the store's inbox when an order's payment is approved — see
+# app/subscribers/merchant_order_paid_mailer_subscriber.rb.
+Spree::Config.environment.subscribers << "MerchantOrderPaidMailerSubscriber"

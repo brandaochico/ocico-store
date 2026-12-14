@@ -23,3 +23,16 @@
       ticket: "Página de pagamento"
       open_ticket: "Abrir"
       not_created: "Cobrança ainda não criada."
+  # MerchantMailer (app/mailers/merchant_mailer.rb) — to the store's own inbox
+  # when an order's payment is approved.
+  merchant_mailer:
+    order_paid_email:
+      subject: "Pedido pago #%{number} (%{total})"
+      paid: "Pagamento aprovado no pedido #%{number}: %{total}."
+      payment_method: "Forma de pagamento: %{method}."
+      capture_reminder: "Cartão autorizado, ainda não cobrado: capture o pagamento no admin (aba Payments) ao enviar o pedido. A autorização expira em 7 dias."
+      customer: "Cliente"
+      items: "Itens"
+      shipping: "Entrega"
+      zipcode: "CEP"
+      view_in_admin: "Ver pedido no admin"
