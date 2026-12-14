@@ -3,11 +3,29 @@
 # strings actually shown there until the admin is translated.
 en:
   activerecord:
+    models:
+      shipping_profile:
+        one: "Shipping Profile"
+        other: "Shipping Profiles"
     attributes:
+      shipping_profile:
+        name: "Name"
+        weight: "Weight (kg)"
+        height: "Height (cm)"
+        width: "Width (cm)"
+        depth: "Depth (cm)"
       spree/product:
         featured: "Featured on the home page"
         show_on_banner: "Show on banner"
   admin:
+    shipping_profile:
+      new: "New Shipping Profile"
+      editing: "Editing Shipping Profile"
+      custom: "Custom measurements"
+      picker_hint: "Fills in Height, Width, Depth and Weight below; you can still adjust them. Changing a profile later doesn't change products that used it."
+      manage: "Manage shipping profiles"
+      index_hint: "Package measurements, packaging included, to pick from on the product and variant forms. Freight is quoted from each product's own measurements, so editing or deleting a profile changes no product."
+      form_hint: "Weight in kg and measurements in cm, of the package as shipped (packaging included)."
     product:
       featured_hint: "Shown among the featured products at the top of the home page (up to 4, most recently edited first)."
       show_on_banner_hint: "Shown in the home page banner, which steps through them with arrows (up to 3, most recently edited first). None checked: no banner."

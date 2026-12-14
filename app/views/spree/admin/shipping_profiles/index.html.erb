@@ -1,0 +1,58 @@
+<%= render 'spree/admin/shared/shipping_tabs' %>
+
+<% admin_breadcrumb(t('spree.settings')) %>
+<% admin_breadcrumb(t('spree.admin.tab.shipping')) %>
+<% admin_breadcrumb(plural_resource_name(ShippingProfile)) %>
+
+<% content_for :page_actions do %>
+  <% if can?(:create, ShippingProfile) %>
+    <li>
+      <%= link_to t('admin.shipping_profile.new'), new_object_url, class: 'btn btn-primary' %>
+    </li>
+  <% end %>
+<% end %>
+
+<p class="field-hint"><%= t('admin.shipping_profile.index_hint') %></p>
+
+<% if @shipping_profiles.any? %>
+<table class="index">
+  <colgroup>
+    <col style="width: 35%">
+    <% ShippingProfile::DIMENSIONS.each do %><col style="width: 13%"><% end %>
+    <col style="width: 13%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th><%= ShippingProfile.human_attribute_name(:name) %></th>
+      <% ShippingProfile::DIMENSIONS.each do |dimension| %>
+        <th><%= ShippingProfile.human_attribute_name(dimension) %></th>
+      <% end %>
+      <th class="actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @shipping_profiles.each do |shipping_profile| %>
+    <tr id="<%= spree_dom_id shipping_profile %>">
+      <td><%= shipping_profile.name %></td>
+      <% ShippingProfile::DIMENSIONS.each do |dimension| %>
+        <td><%= number_with_precision(shipping_profile.public_send(dimension), precision: 2) %></td>
+      <% end %>
+      <td class="actions">
+        <% if can?(:update, shipping_profile) %>
+          <%= link_to_edit shipping_profile, no_text: true %>
+        <% end %>
+        <% if can?(:destroy, shipping_profile) %>
+          <%= link_to_delete shipping_profile, no_text: true %>
+        <% end %>
+      </td>
+    </tr>
+    <% end %>
+  </tbody>
+</table>
+<% else %>
+  <div class="no-objects-found">
+    <%= render 'spree/admin/shared/no_objects_found',
+                 resource: ShippingProfile,
+                 new_resource_url: new_object_url %>
+  </div>
+<% end %>

@@ -1,0 +1,59 @@
+<%# Not a form field (no name): only fills the measurement inputs whose ids
+    start with `prefix`. See app/overrides/admin_shipping_profile_picker.rb. %>
+<% profiles = ShippingProfile.ordered.to_a %>
+<div class="field" data-hook="shipping_profile">
+  <label for="<%= prefix %>_shipping_profile"><%= ShippingProfile.model_name.human %></label>
+  <%= content_tag :select, id: "#{prefix}_shipping_profile", class: "custom-select fullwidth",
+        data: { shipping_profile_prefix: prefix } do %>
+    <%= options_for_select(
+          [ [ t("admin.shipping_profile.custom"), "" ] ] +
+            profiles.map { |profile| [ profile.name, profile.id, { data: profile.slice(*ShippingProfile::DIMENSIONS).transform_values(&:to_s) } ] },
+          profiles.find { |profile| profile.matches?(record) }&.id
+        ) %>
+  <% end %>
+  <p class="field-hint">
+    <%= t("admin.shipping_profile.picker_hint") %>
+    <% if can?(:manage, ShippingProfile) %>
+      <%= link_to t("admin.shipping_profile.manage"), spree.admin_shipping_profiles_path %>
+    <% end %>
+  </p>
+</div>
+<script>
+  (function () {
+    if (window.ocicoShippingProfilePicker) return;
+    window.ocicoShippingProfilePicker = true;
+
+    var DIMENSIONS = ["weight", "height", "width", "depth"];
+
+    function inputFor(select, dimension) {
+      return document.getElementById(select.dataset.shippingProfilePrefix + "_" + dimension);
+    }
+
+    // Picking a profile copies its measurements into the form.
+    document.addEventListener("change", function (event) {
+      var select = event.target.closest("select[data-shipping-profile-prefix]");
+      var option = select && select.selectedOptions[0];
+      if (!option || !option.value) return;
+
+      DIMENSIONS.forEach(function (dimension) {
+        var input = inputFor(select, dimension);
+        if (input) input.value = Number(option.dataset[dimension]).toFixed(2);
+      });
+    });
+
+    // Typing a measurement by hand shows which profile (if any) still matches.
+    document.addEventListener("input", function (event) {
+      document.querySelectorAll("select[data-shipping-profile-prefix]").forEach(function (select) {
+        if (!DIMENSIONS.some(function (dimension) { return inputFor(select, dimension) === event.target; })) return;
+
+        var match = Array.prototype.find.call(select.options, function (option) {
+          return option.value && DIMENSIONS.every(function (dimension) {
+            var input = inputFor(select, dimension);
+            return input && parseFloat(input.value) === parseFloat(option.dataset[dimension]);
+          });
+        });
+        select.value = match ? match.value : "";
+      });
+    });
+  })();
+</script>

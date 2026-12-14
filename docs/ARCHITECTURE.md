@@ -417,6 +417,17 @@ doesn't dead-end checkout for that CEP for half an hour.
   "Tipo" taxon (a single card ships as a padded envelope at the Correios
   minimum, 16×11×2 cm/50 g; a booster box as 25×20×12 cm/1 kg). The defaults
   are estimates — weigh real products and enter them.
+- *Shipping profiles* make that typing quicker. A `ShippingProfile` is a
+  named weight/height/width/depth set, managed under Settings → Shipping →
+  Shipping Profiles (`Spree::Admin::ShippingProfilesController`, a classic
+  admin page). There is a tab for it in both admins: solidus_admin's through
+  `app/overrides/solidus_admin_shipping_profiles_tab.rb`, the classic one
+  through a Deface override. A dropdown above the measurement fields of the
+  classic product form (shown only while the product has no variants) and of
+  the variant form copies a profile's values in. The values are still saved on
+  the variant, and freight never reads profiles, so editing or deleting a
+  profile changes no product. `db/seeds/shipping.rb` creates the first set
+  from the estimates above, and only when there are no profiles at all.
 - *Declared value* (`insurance_value`): each item's price. It's what the
   carrier insures and what caps the services that can take it.
 

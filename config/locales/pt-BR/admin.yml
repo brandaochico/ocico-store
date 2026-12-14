@@ -4,11 +4,29 @@
 # only when we need to change gem-owned copy, not here.
 "pt-BR":
   activerecord:
+    models:
+      shipping_profile:
+        one: "Perfil de envio"
+        other: "Perfis de envio"
     attributes:
+      shipping_profile:
+        name: "Nome"
+        weight: "Peso (kg)"
+        height: "Altura (cm)"
+        width: "Largura (cm)"
+        depth: "Comprimento (cm)"
       spree/product:
         featured: "Destaque na home"
         show_on_banner: "Mostrar no banner"
   admin:
+    shipping_profile:
+      new: "Novo perfil de envio"
+      editing: "Editando perfil de envio"
+      custom: "Medidas personalizadas"
+      picker_hint: "Preenche Altura, Largura, Comprimento e Peso abaixo; ainda dá para ajustar. Mudar um perfil depois não altera os produtos que o usaram."
+      manage: "Gerenciar perfis de envio"
+      index_hint: "Medidas de pacote, com embalagem, para escolher nos formulários de produto e de variante. O frete é cotado pelas medidas de cada produto, então editar ou excluir um perfil não altera nenhum produto."
+      form_hint: "Peso em kg e medidas em cm, do pacote como é enviado (com embalagem)."
     product:
       featured_hint: "Aparece nos destaques do topo da página inicial (até 4, os editados mais recentemente primeiro)."
       show_on_banner_hint: "Aparece no banner da página inicial, que passa de um para o outro com setas (até 3, os editados mais recentemente primeiro). Nenhum marcado: sem banner."

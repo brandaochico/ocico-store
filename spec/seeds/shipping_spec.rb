@@ -65,4 +65,20 @@ RSpec.describe "db/seeds/shipping.rb" do
 
     expect { run_seed }.not_to change(Spree::ShippingMethod, :count)
   end
+
+  it "creates the starting shipping profiles from the freight quote's estimates" do
+    run_seed
+
+    expect(ShippingProfile.find_by!(name: "Cartas Avulsas"))
+      .to have_attributes(weight: 0.05, height: 2, width: 11, depth: 16)
+    expect(ShippingProfile.count).to eq(MelhorEnvio::PackageDimensions::DEFAULTS_BY_TYPE.size)
+  end
+
+  it "leaves the profiles alone once there are any, so deleted ones don't come back" do
+    ShippingProfile.create!(name: "Envelope", weight: 0.05, height: 2, width: 11, depth: 16)
+
+    run_seed
+
+    expect(ShippingProfile.pluck(:name)).to eq([ "Envelope" ])
+  end
 end

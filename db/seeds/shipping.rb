@@ -14,6 +14,8 @@
 # Canoas/RS (CEP 92020-300). The seed fills that in only while the stock
 # location has no CEP, so an address edited in the admin (Estoque → Locais de
 # estoque) is never overwritten. See "Freight" in docs/ARCHITECTURE.md.
+#
+# Also the admin's first shipping profiles (see #seed_shipping_profiles).
 module OcicoStore
   module ShippingSeed
     module_function
@@ -46,6 +48,22 @@ module OcicoStore
       end
       seed_fallback_method(zone:, categories:)
       seed_dispatch_origin
+      seed_shipping_profiles
+    end
+
+    # The admin's starting set of shipping profiles: the freight quote's
+    # estimated packages by "Tipo" (MelhorEnvio::PackageDimensions), to be
+    # corrected in the admin as real products are weighed. Only while there
+    # are none, so a profile deleted or renamed in the admin doesn't come back.
+    def seed_shipping_profiles
+      return if ShippingProfile.exists?
+
+      MelhorEnvio::PackageDimensions::DEFAULTS_BY_TYPE.each do |type, dimensions|
+        ShippingProfile.create!(
+          name: type, weight: dimensions.weight,
+          height: dimensions.height, width: dimensions.width, depth: dimensions.length
+        )
+      end
     end
 
     def dispatch_origin

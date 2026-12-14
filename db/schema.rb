@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_210000) do
     t.datetime "updated_at", null: false
     t.index ["mp_order_id"], name: "index_mercado_pago_payment_sources_on_mp_order_id", unique: true
     t.index ["payment_method_id"], name: "index_mercado_pago_payment_sources_on_payment_method_id"
+  end
+
+  create_table "shipping_profiles", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "weight", precision: 8, scale: 2, null: false
+    t.decimal "height", precision: 8, scale: 2, null: false
+    t.decimal "width", precision: 8, scale: 2, null: false
+    t.decimal "depth", precision: 8, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_shipping_profiles_on_lower_name", unique: true
   end
 
   create_table "solidus_stripe_customers", force: :cascade do |t|

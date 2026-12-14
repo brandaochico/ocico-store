@@ -19,6 +19,14 @@ Rails.application.routes.draw do
   # If you would like to change where this engine is mounted, simply change the :at option to something different.
   # We ask that you don't use the :as option here, as Solidus relies on it being the default of "spree"
   mount Spree::Core::Engine, at: "/"
+
+  # Classic-admin screens of our own, under Solidus's /admin (they reuse its
+  # ResourceController, layout and permissions, so they live in its engine).
+  Spree::Core::Engine.routes.draw do
+    namespace :admin do
+      resources :shipping_profiles, except: :show
+    end
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
