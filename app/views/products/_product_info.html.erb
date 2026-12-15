@@ -1,3 +1,14 @@
-<p class="font-body text-body" itemprop="description">
-  <%= product_description(product) rescue t('spree.product_has_no_description') %>
-</p>
+<%#
+  The description as the owner typed it in the admin: a blank line starts a
+  new paragraph and a single line break stays a line break (simple_format,
+  which also sanitizes it). Solidus's product_description helper only knew
+  paragraphs — a single Enter vanished into the paragraph's text — and printed
+  the text raw. A <div>, since simple_format writes the <p>s itself.
+%>
+<div class="font-body text-body space-y-4" itemprop="description">
+  <% if product.description.present? %>
+    <%= simple_format(product.description) %>
+  <% else %>
+    <p><%= t('spree.product_has_no_description') %></p>
+  <% end %>
+</div>
