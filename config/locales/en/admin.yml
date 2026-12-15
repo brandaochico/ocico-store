@@ -7,6 +7,13 @@ en:
       shipping_profile:
         one: "Shipping Profile"
         other: "Shipping Profiles"
+    errors:
+      models:
+        spree/taxon:
+          attributes:
+            sprite:
+              invalid_sprite_type: "must be a PNG, GIF or WebP"
+              sprite_too_large: "must be at most %{size} MB"
     attributes:
       shipping_profile:
         name: "Name"
@@ -14,10 +21,33 @@ en:
         height: "Height (cm)"
         width: "Width (cm)"
         depth: "Depth (cm)"
+      spree/taxon:
+        country_iso: "Country"
+        sprite: "Sprite"
+        sprite_credit_url: "Credit link"
       spree/product:
         featured: "Featured on the home page"
         show_on_banner: "Show on banner"
   admin:
+    collection:
+      title: "Collections"
+      new: "New Collection"
+      editing: "Editing %{name}"
+      empty: "No collections yet."
+      index_hint: "The collections on the storefront's /colecoes page and in its Coleções menu (the seven most recently released). Deleting a collection takes it off the products that were in it, but doesn't delete the products."
+      confirm_delete: "Delete the collection %{name}? Its products stay in the catalog, they just stop being in this collection."
+      international: "Internacional"
+      country_hint: "Where the set was released; its flag is shown next to the set code. Internacional (the English and Portuguese release) shows the Brazilian and US flags."
+      remove_sprite: "Remove sprite"
+      sprite_hint: "PNG, GIF or WebP up to 2 MB, white outline already added (script/collections/add_sprite_outline.py). Shown scaled up without smoothing, so it can be small."
+      fields:
+        name: "Name"
+        code: "Set code"
+        released_on: "Release date"
+        country: "Country of origin"
+        sprite: "Sprite"
+        sprite_credit_name: "Sprite credit"
+        sprite_credit_url: "Credit link"
     shipping_profile:
       new: "New Shipping Profile"
       editing: "Editing Shipping Profile"
@@ -29,3 +59,11 @@ en:
     product:
       featured_hint: "Shown among the featured products at the top of the home page (up to 4, most recently edited first)."
       show_on_banner_hint: "Shown in the home page banner, which steps through them with arrows (up to 3, most recently edited first). None checked: no banner."
+  # The "Collections" entry under Products, in both admins.
+  spree:
+    admin:
+      tab:
+        collections: "Collections"
+  solidus_admin:
+    menu_item:
+      collections: "Collections"

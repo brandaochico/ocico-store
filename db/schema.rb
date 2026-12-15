@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1166,6 +1166,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
     t.string "meta_keywords"
     t.integer "depth"
     t.date "released_on"
+    t.string "country_iso", limit: 2
+    t.string "sprite_credit_name"
+    t.string "sprite_credit_url"
     t.index ["lft"], name: "index_spree_taxons_on_lft"
     t.index ["parent_id"], name: "index_taxons_on_parent_id"
     t.index ["permalink"], name: "index_taxons_on_permalink"

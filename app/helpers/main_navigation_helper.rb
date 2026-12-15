@@ -26,7 +26,7 @@ module MainNavigationHelper
   # Newest first. NULLS LAST keeps a collection with no release date out of the
   # front of the menu, where it would otherwise sort above everything.
   def nav_collection_taxons
-    @nav_collection_taxons ||= nav_taxons("Coleções", order: Arel.sql("released_on DESC NULLS LAST"))
+    @nav_collection_taxons ||= nav_taxons(Collections::TAXONOMY_NAME, order: Arel.sql("released_on DESC NULLS LAST"))
   end
 
   def nav_recent_collections(limit: 7)

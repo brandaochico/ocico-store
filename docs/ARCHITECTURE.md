@@ -78,6 +78,27 @@ only a manual position, and the header needs "the seven most recent
 collections" to mean something real. It is meaningless for the Origem and Tipo
 taxonomies, hence nullable.
 
+Collections are managed in the admin under **Products → Coleções**
+(`Spree::Admin::CollectionsController`, a classic-admin screen reachable from
+both admins' menus): name, set code (kept in the taxon's `description`),
+release date, country and sprite. Solidus's taxonomy tree can't edit those, and
+a collection is always a flat child of the taxonomy root, so it gets its own
+list/form instead. The extra fields (`app/overrides/collection_taxon.rb`):
+
+- `country_iso` — where the set was released; its flag (built from the ISO code,
+  no table) sits right of the set code on `/colecoes`. NULL is "Internacional",
+  the English/Portuguese release, shown with the Brazilian and US flags.
+- `sprite` (Active Storage, PNG/GIF/WebP ≤ 2 MB, served through the permanent
+  proxy route like product images) plus `sprite_credit_name`/`_url`.
+
+The sprites used to be loose files in `app/assets/images/collections` matched
+to collections by slug in code; `bin/rails collections:import_sprites` attaches
+those files once (it skips any collection that already has a sprite). After
+that the folder is only the source those uploads came from.
+
+Re-running the seed creates missing collections but no longer overwrites an
+existing one's code or date — those are the admin's now.
+
 Stock: native `Spree::StockLocation`/`Spree::StockItem` are enough for a
 single-warehouse operation.
 

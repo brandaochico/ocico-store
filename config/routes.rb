@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   Spree::Core::Engine.routes.draw do
     namespace :admin do
       resources :shipping_profiles, except: :show
+      resources :collections, except: :show
     end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

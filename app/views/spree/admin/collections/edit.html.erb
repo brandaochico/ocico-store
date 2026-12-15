@@ -1,0 +1,17 @@
+<% admin_breadcrumb(link_to plural_resource_name(Spree::Product), spree.admin_products_path) %>
+<% admin_breadcrumb(link_to t('admin.collection.title'), spree.admin_collections_path) %>
+<% admin_breadcrumb(t('admin.collection.editing', name: @collection.name_was)) %>
+
+<% content_for :page_actions do %>
+<% end %>
+
+<%= render partial: 'spree/shared/error_messages', locals: { target: @collection } %>
+
+<%= form_with model: @collection, scope: :collection,
+      url: @collection.persisted? ? spree.admin_collection_path(@collection.id) : spree.admin_collections_path,
+      method: @collection.persisted? ? :patch : :post, multipart: true do |f| %>
+  <fieldset class="no-border-top">
+    <%= render partial: 'form', locals: { f: f } %>
+    <%= render partial: 'spree/admin/shared/edit_resource_links' %>
+  </fieldset>
+<% end %>

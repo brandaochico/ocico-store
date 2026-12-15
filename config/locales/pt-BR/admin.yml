@@ -8,6 +8,13 @@
       shipping_profile:
         one: "Perfil de envio"
         other: "Perfis de envio"
+    errors:
+      models:
+        spree/taxon:
+          attributes:
+            sprite:
+              invalid_sprite_type: "precisa ser PNG, GIF ou WebP"
+              sprite_too_large: "precisa ter no máximo %{size} MB"
     attributes:
       shipping_profile:
         name: "Nome"
@@ -15,10 +22,33 @@
         height: "Altura (cm)"
         width: "Largura (cm)"
         depth: "Comprimento (cm)"
+      spree/taxon:
+        country_iso: "País"
+        sprite: "Sprite"
+        sprite_credit_url: "Link do crédito"
       spree/product:
         featured: "Destaque na home"
         show_on_banner: "Mostrar no banner"
   admin:
+    collection:
+      title: "Coleções"
+      new: "Nova coleção"
+      editing: "Editando %{name}"
+      empty: "Nenhuma coleção cadastrada."
+      index_hint: "As coleções da página /colecoes e do menu Coleções do site (as sete lançadas mais recentemente). Excluir uma coleção tira ela dos produtos que estavam nela, mas não exclui os produtos."
+      confirm_delete: "Excluir a coleção %{name}? Os produtos dela continuam no catálogo, só deixam de estar nesta coleção."
+      international: "Internacional"
+      country_hint: "Onde a coleção foi lançada; a bandeira aparece ao lado da sigla. Internacional (lançamento em inglês e português) mostra as bandeiras do Brasil e dos EUA."
+      remove_sprite: "Remover sprite"
+      sprite_hint: "PNG, GIF ou WebP de até 2 MB, já com o contorno branco (script/collections/add_sprite_outline.py). É mostrado ampliado e sem suavização, então pode ser pequeno."
+      fields:
+        name: "Nome"
+        code: "Sigla"
+        released_on: "Data de lançamento"
+        country: "País de origem"
+        sprite: "Sprite"
+        sprite_credit_name: "Crédito do sprite"
+        sprite_credit_url: "Link do crédito"
     shipping_profile:
       new: "Novo perfil de envio"
       editing: "Editando perfil de envio"
@@ -54,3 +84,11 @@
       shipping: "Entrega"
       zipcode: "CEP"
       view_in_admin: "Ver pedido no admin"
+  # The "Coleções" entry under Products, in both admins.
+  spree:
+    admin:
+      tab:
+        collections: "Coleções"
+  solidus_admin:
+    menu_item:
+      collections: "Coleções"

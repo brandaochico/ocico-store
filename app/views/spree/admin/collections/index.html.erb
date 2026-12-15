@@ -1,0 +1,65 @@
+<% admin_breadcrumb(link_to plural_resource_name(Spree::Product), spree.admin_products_path) %>
+<% admin_breadcrumb(t('admin.collection.title')) %>
+
+<% content_for :page_actions do %>
+  <% if can?(:create, Spree::Taxon) %>
+    <li>
+      <%= link_to t('admin.collection.new'), spree.new_admin_collection_path, class: 'btn btn-primary' %>
+    </li>
+  <% end %>
+<% end %>
+
+<p class="field-hint"><%= t('admin.collection.index_hint') %></p>
+
+<% if @collections.any? %>
+<table class="index">
+  <colgroup>
+    <col style="width: 10%">
+    <col style="width: 30%">
+    <col style="width: 18%">
+    <col style="width: 15%">
+    <col style="width: 17%">
+    <col style="width: 10%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th><%= t('admin.collection.fields.sprite') %></th>
+      <th><%= t('admin.collection.fields.name') %></th>
+      <th><%= t('admin.collection.fields.code') %></th>
+      <th><%= t('admin.collection.fields.released_on') %></th>
+      <th><%= t('admin.collection.fields.country') %></th>
+      <th class="actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @collections.each do |collection| %>
+    <tr id="<%= spree_dom_id collection %>">
+      <td>
+        <% if collection.sprite.attached? %>
+          <%= image_tag main_app.rails_storage_proxy_path(collection.sprite), alt: '',
+                style: 'width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated' %>
+        <% end %>
+      </td>
+      <td><%= collection.name %></td>
+      <td><%= collection.description %> <%= collection.country_flags.join(' ') %></td>
+      <td><%= l(collection.released_on) if collection.released_on %></td>
+      <td><%= collection_country_name(collection) %></td>
+      <td class="actions">
+        <% if can?(:update, collection) %>
+          <%= link_to_edit_url spree.edit_admin_collection_path(collection.id), no_text: true %>
+        <% end %>
+        <% if can?(:destroy, collection) %>
+          <%= link_to_delete collection, url: spree.admin_collection_path(collection.id), no_text: true,
+                confirm: t('admin.collection.confirm_delete', name: collection.name) %>
+        <% end %>
+      </td>
+    </tr>
+    <% end %>
+  </tbody>
+</table>
+<% else %>
+  <div class="no-objects-found">
+    <%= t('admin.collection.empty') %>
+    <%= link_to t('admin.collection.new'), spree.new_admin_collection_path %>
+  </div>
+<% end %>

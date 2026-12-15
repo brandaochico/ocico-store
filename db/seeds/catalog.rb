@@ -187,9 +187,15 @@ module OcicoStore
       taxonomy = Spree::Taxonomy.find_by(name: "Set") || Spree::Taxonomy.find_or_create_by!(name: "Coleções")
       taxonomy.update!(name: "Coleções") unless taxonomy.name == "Coleções"
 
+      # Only a collection's creation sets its code and date: after that it is
+      # edited in the admin (Products → Collections), and a re-seed must not
+      # overwrite those edits. Looked up by name, so one renamed in the admin
+      # comes back here as a new collection — delete it from this list then.
       collections.to_h do |name, code, released_on|
-        taxon = Spree::Taxon.find_or_create_by!(taxonomy:, parent: taxonomy.root, name:)
-        taxon.update!(description: code, released_on: Date.parse(released_on))
+        taxon = Spree::Taxon.find_or_create_by!(taxonomy:, parent: taxonomy.root, name:) do |new_taxon|
+          new_taxon.description = code
+          new_taxon.released_on = Date.parse(released_on)
+        end
         [ name, taxon ]
       end
     end

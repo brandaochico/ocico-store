@@ -13,6 +13,19 @@ SolidusAdmin::Config.configure do |config|
   # If you want to avoid defining menu_item customizations twice while migrating to SolidusAdmin
   # you can import menu_items from the backend by uncommenting the following line,
   # but you will need to
+  #
+  # Our own entries therefore go on the classic admin's menu, and before this
+  # import — solidus_admin copies the list once, here (spree.rb loads after
+  # this file, too late).
+  #
+  # Products → Collections (Spree::Admin::CollectionsController). With no url,
+  # both admins resolve the label to spree.admin_collections_path.
+  Spree::Backend::Config.menu_items.find { |item| item.label == :products }.children <<
+    Spree::BackendConfiguration::MenuItem.new(
+      label: :collections,
+      condition: -> { can?(:admin, Spree::Taxon) },
+      match_path: "/collections"
+    )
   config.import_menu_items_from_backend!
 
   # Address form with street number and neighbourhood (Brazilian addresses).
