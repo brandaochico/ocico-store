@@ -6,15 +6,17 @@
   <% else %>
     <ul class="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <% @collections.each do |collection| %>
-        <% sprite = collection_sprite_for(collection) %>
         <li>
           <div class="relative rounded-xl border border-gray-mid p-5 transition-colors duration-150 hover:border-primary dark:border-gray-600">
             <%= link_to taxon_seo_url(collection), class: "flex flex-col gap-y-1 pr-32" do %>
               <span class="font-heading text-h6"><%= collection.name %></span>
-              <%# description holds the set code (CBB6C, M6, ...) — see db/seeds/catalog.rb %>
-              <% if collection.description.present? %>
-                <span class="font-ui text-body-xs text-gray-500 dark:text-sand"><%= collection.description %></span>
-              <% end %>
+              <%# description holds the set code (CBB6C, M6, ...); the flags are
+                  its country, or Brazil + US for an international set — see
+                  app/overrides/collection_taxon.rb %>
+              <span class="font-ui text-body-xs text-gray-500 dark:text-sand">
+                <% if collection.description.present? %><%= collection.description %><% end %>
+                <span title="<%= collection_country_name(collection) %>" aria-label="<%= collection_country_name(collection) %>"><%= collection.country_flags.join(" ") %></span>
+              </span>
               <% if collection.released_on %>
                 <span class="font-body text-body-sm"><%= l(collection.released_on, format: :long) %></span>
               <% end %>
@@ -28,22 +30,22 @@
                 text alone, and a sprite taller/wider than the available space
                 is meant to overflow past the card's edge rather than being
                 shrunk or forcing the card taller to fit it. %>
-            <% if sprite %>
+            <% if collection.sprite.attached? %>
               <div class="sprite-stack top-1/2 right-5 -translate-y-1/2 w-24 h-24" aria-hidden="true">
                 <% 3.times do %>
-                  <%= image_tag "collections/#{sprite[:file]}", class: "sprite-stack__layer", alt: "" %>
+                  <%= image_tag main_app.rails_storage_proxy_path(collection.sprite), class: "sprite-stack__layer", alt: "" %>
                 <% end %>
               </div>
             <% end %>
           </div>
 
-          <% if sprite %>
+          <% if collection.sprite.attached? && collection.sprite_credit_name %>
             <p class="mt-1.5 px-1 text-body-xs text-gray-500 dark:text-sand">
               <%= t("storefront.collections.sprite_credit") %>
-              <% if sprite[:credit_url] %>
-                <%= link_to sprite[:credit_name], sprite[:credit_url], class: "text-accent-blue cursor-pointer hover:underline", target: "_blank", rel: "noopener" %>
+              <% if collection.sprite_credit_url %>
+                <%= link_to collection.sprite_credit_name, collection.sprite_credit_url, class: "text-accent-blue cursor-pointer hover:underline", target: "_blank", rel: "noopener" %>
               <% else %>
-                <%= sprite[:credit_name] %>
+                <%= collection.sprite_credit_name %>
               <% end %>
             </p>
           <% end %>

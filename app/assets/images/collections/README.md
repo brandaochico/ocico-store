@@ -1,7 +1,10 @@
 # Collection sprites
 
-Per-collection Pokémon/character art shown on `/colecoes` (`collections#index`,
-via `CollectionSpritesHelper`). **This directory's contents are not
+Source files for the per-collection Pokémon/character art shown on `/colecoes`.
+**The page no longer reads this directory**: each collection's sprite is an
+upload on the collection (admin → Products → Coleções), and these files were
+attached once by `bin/rails collections:import_sprites`. New sprites go
+straight through the admin; this folder just keeps the originals. **Its contents are not
 committed** — same reasoning as `app/assets/fonts/vintage`: these are Pokémon
 franchise (Nintendo/Creatures/Game Freak) sprites, official or fan-made, with
 no redistribution licence, and this repo is public. Each machine needs these
@@ -9,13 +12,13 @@ files placed here by hand.
 
 Processing: every file here has already had a 1px white outline baked in via
 `script/collections/add_sprite_outline.py` (run against the raw source), and
-is displayed by `CollectionSpritesHelper` at its original resolution scaled up
+is displayed at its original resolution scaled up
 with `image-rendering: pixelated` — never re-touch a file in place; regenerate
 it from its source with that script instead.
 
 ## Sources, one per file
 
-Filenames match the collection taxon's slug (`CollectionSpritesHelper::SPRITES`).
+Filenames match the collection taxon's slug (what `collections:import_sprites` matches on).
 "GSC pack" is the owner's local Gen 1-8 Gold/Silver/Crystal-style sprite
 collection (Downloads folder, not itself in this repo) — filenames below are
 that pack's own numbering.
