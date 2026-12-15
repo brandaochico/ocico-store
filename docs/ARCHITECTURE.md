@@ -707,7 +707,7 @@ Still to do before go-live: live payment and freight credentials.
 
 ## Product images
 
-- **Always whole, fitted inside a square box** (`config.product_image_styles`;
+- **Variants are always whole, fitted inside a square box** (`config.product_image_styles`;
   a plain "WxH" means `resize_to_fit` via
   `app/overrides/fit_product_image_styles.rb` — Solidus alone only knows
   crop-to-fill "^" and never-enlarge limit). Display sizes fit 600x600 (a
@@ -722,13 +722,27 @@ Still to do before go-live: live payment and freight credentials.
 - **Home cards are a column**: the photo in the space above, the white
   name/button band below it — never laid over the photo, which would hide its
   bottom.
-- **Format is kept**, so transparent PNGs stay transparent: product photos are
-  shot with the background removed. Containers behind images are light
+- **Format is kept**, so transparent PNGs stay transparent (and stay
+  cut-outs, see below). Containers behind images are light
   (`bg-gray-50`, or the banner's color), never black — the featured card's old
   `bg-black` is what made a transparent PNG look black.
-- **Containers are squares and images are `object-contain`** inside them, the
-  leftover space showing the container's light background; the product page's
-  photo is capped at 600px (its own size — never upscaled).
+- **Every image sits in a square frame, and how depends on its kind**
+  (`app/overrides/image_frame_fit.rb`): a PNG is a cut-out and is shown whole
+  (`object-contain`, with room around it on listing cards); anything else —
+  a JPEG straight from the camera — is a photo with its own background and
+  fills the frame edge to edge (`object-cover`). The owner's call
+  (2026-12-15), when photos on a white background replaced cut-outs: that
+  background is never pure white, and letterboxed it read as a grey photo
+  framed inside a light square. Photos are to be shot 1:1, so filling
+  crops nothing; a 3:4 one loses a little top and bottom. The frames are
+  squares of their own — listing and home cards used to be square overall,
+  which left the photo area wider than tall, and the name band now sits
+  below the square. The gallery tells each thumbnail its image's fit
+  (`data-fit`), so switching between kinds switches the main image's; the
+  banner's stacked copies of a photo are rounded squares. Singles must be
+  uploaded as PNG (the card cut-out tool makes them): a card as a JPEG would
+  have its top and bottom cut off. Cart and checkout thumbnails, small and
+  padded, are unchanged.
 - **Missing variant files heal themselves**
   (`app/overrides/self_healing_image_variants.rb`). Active Storage records a
   variant before uploading its file; a generation cut short (a big phone photo

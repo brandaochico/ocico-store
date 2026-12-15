@@ -614,6 +614,11 @@
     width: calc(100% - 26px);
     height: calc(100% - 26px);
   }
+  /* A photo (JPEG, not a cut-out) fills its square, corners rounded like the
+     cards: three stacked prints (Spree::Image#cutout?). */
+  .photo-stack__layer--fill {
+    @apply object-cover rounded-xl;
+  }
   .photo-stack__layer:nth-child(1) {
     z-index: 3;
   }

@@ -34,7 +34,7 @@
                   <%= render(ImageComponent.new(
                     image: image,
                     size: :full,
-                    class: "photo-stack__layer",
+                    class: "photo-stack__layer #{"photo-stack__layer--fill" unless image.cutout?}",
                     alt: "" # the link is hidden from assistive tech; the name is in the heading
                   )) %>
                 <% end %>

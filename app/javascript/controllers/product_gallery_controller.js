@@ -27,6 +27,9 @@ export default class extends Controller {
     this.mainTarget.src = button.dataset.url
     this.mainTarget.alt = button.dataset.alt || ""
     this.mainTarget.dataset.zoomUrl = button.dataset.zoomUrl
+    // A photo fills the square, a cut-out sits whole in it (data-fit).
+    this.mainTarget.classList.remove("object-contain", "object-cover")
+    this.mainTarget.classList.add(...(button.dataset.fit || "object-contain").split(" "))
 
     this.thumbnailTargets.forEach((thumbnail) => {
       const selected = thumbnail === button

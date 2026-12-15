@@ -14,11 +14,13 @@
         <%# A column: the photo, whole, in the space above; the white band with
             the name and price below it — beside it, never over it, so no part of
             the photo is hidden. %>
-        <div class="flex aspect-square flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:rounded-2xl">
-          <div class="relative min-h-0 flex-1">
+        <div class="flex flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:rounded-2xl">
+          <%# A square of its own: a photo (JPEG) fills it, a cut-out (PNG) sits
+              whole in it (Spree::Image#frame_fit_classes). %>
+          <div class="relative aspect-square w-full">
             <%= render(ImageComponent.new(
               image: product_image,
-              class: 'absolute inset-0 h-full w-full object-contain',
+              class: "absolute inset-0 h-full w-full #{product_image&.frame_fit_classes}",
               size: :full,
             )) %>
           </div>

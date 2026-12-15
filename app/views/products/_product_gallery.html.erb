@@ -14,6 +14,10 @@
   for a card, enough to see whitening on its edges.
   It turns on (zoom-in cursor and all) only once that image is downloaded
   and decoded — see product_gallery_controller.js.
+
+  A photo (JPEG) fills the square, a cut-out (PNG) sits whole in it
+  (Spree::Image#frame_fit_classes); each thumbnail carries its image's fit in
+  data-fit, so switching between the two kinds switches the main image's.
 %>
 <% images = product.gallery.images.to_a %>
 
@@ -32,8 +36,9 @@
                     data-action="product-gallery#select"
                     data-url="<%= image.url(:gallery) %>"
                     data-zoom-url="<%= image.url(:zoom) %>"
-                    data-alt="<%= image.alt %>">
-              <%= image_tag image.url(:small), alt: "", class: "h-full w-full object-contain", loading: "lazy" %>
+                    data-alt="<%= image.alt %>"
+                    data-fit="<%= image.frame_fit_classes %>">
+              <%= image_tag image.url(:small), alt: "", class: "h-full w-full #{image.frame_fit_classes}", loading: "lazy" %>
             </button>
           </li>
         <% end %>
@@ -48,7 +53,7 @@
           <%= image_tag image.url(:gallery),
                 alt: image.alt,
                 itemprop: "image",
-                class: "h-full w-full object-contain",
+                class: "h-full w-full #{image.frame_fit_classes}",
                 data: { product_gallery_target: "main", zoom_url: image.url(:zoom) } %>
           <div class="pointer-events-none absolute inset-0 hidden bg-gray-50 bg-no-repeat"
                style="background-size: 200%;"

@@ -1,15 +1,17 @@
-<%# Light, square card: product photos are transparent PNGs, so whatever sits
-    behind the image shows through (it used to be bg-black). The text is
-    black in both themes because its band stays white in both. %>
+<%# Light card: a cut-out (transparent PNG) shows whatever sits behind it (it
+    used to be bg-black). The text is black in both themes because its band
+    stays white in both. %>
 <%# A column: the photo, whole, in the space above; the white band with the
     name and button below it — not over it, so no part of the photo is hidden. %>
-<div class="flex aspect-square flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:rounded-2xl">
+<%# The photo has a square of its own above the band: a photo (JPEG) fills it,
+    a cut-out (PNG) sits whole in it (Spree::Image#frame_fit_classes). %>
+<div class="flex flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:rounded-2xl">
   <% image = product.gallery.images.first %>
-  <div class="relative min-h-0 flex-1">
+  <div class="relative aspect-square w-full">
     <%= render(ImageComponent.new(
       image: image,
       size: size,
-      class: 'absolute inset-0 h-full w-full object-contain'
+      class: "absolute inset-0 h-full w-full #{image&.frame_fit_classes}"
     )) %>
   </div>
   <%# White footer band behind the name and the button, rounded like the card's
