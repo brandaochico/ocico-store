@@ -784,6 +784,14 @@ Still to do before go-live: live payment and freight credentials.
   product whose image sizes didn't exist yet 500'd (`IOError: closed stream`,
   production 2026-12-10) — after the transaction had committed, so each
   "failed" save had in fact applied. `spec/requests/admin_stock_update_spec.rb`.
+- **Product card caches carry the card's code digest**
+  (`ProductCardComponent.cache_version`, in the keys of the products grid's
+  and the home rows' fragment caches). Rails digests the views a template
+  renders with `render "partial"`, not ViewComponent templates, so a changed
+  card kept being served from cache: on 2026-12-15 the old markup outlived
+  the CSS classes it relied on and every listing card showed up empty in
+  production until `Rails.cache.clear`. A cache wrapped around another
+  component needs the same treatment.
 - **After changing a size**, old variants linger on disk. Purge them in
   production (they regenerate on demand; originals are untouched) and bust the
   fragment caches: `ActiveStorage::VariantRecord.find_each(&:destroy)` then
