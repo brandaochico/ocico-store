@@ -1,0 +1,6 @@
+<% if page.current? %>
+  <span class="pagination__page pagination__page--current" aria-current="page"><%= page %></span>
+<% else %>
+  <%= link_to page, url, remote: remote, rel: page.rel, class: "pagination__page",
+        aria: { label: t('views.pagination.page', page: page) } %>
+<% end %>

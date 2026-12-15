@@ -85,3 +85,12 @@
       timing: "O prazo para o valor aparecer depende do seu banco ou da operadora do cartão."
       view_order: "Ver pedido"
       questions: "Dúvidas? É só responder este e-mail."
+
+  # Kaminari's pagination (app/views/kaminari) — its own keys, outside storefront:.
+  views:
+    pagination:
+      label: "Paginação"
+      page: "Página %{page}"
+      previous: "Anterior"
+      next: "Próxima"
+      truncate: "…"

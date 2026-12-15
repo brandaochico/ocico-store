@@ -578,6 +578,28 @@
      from stretching; image-rendering:pixelated keeps pixel art crisp when
      the browser scales these sprites up from their tiny native size instead
      of blurring them. */
+  /* Product listing pagination (app/views/kaminari). Page numbers are round
+     chips in the heading font; the current one is filled in the brand pink.
+     "Anterior"/"Próxima" are the same chip, widened by their text. */
+  .pagination {
+    @apply col-span-full mt-10 flex flex-wrap items-center justify-center gap-2 font-heading text-body-lg;
+  }
+  .pagination__page {
+    @apply inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-gray-mid px-3 leading-none transition-colors duration-150 dark:border-gray-600;
+  }
+  a.pagination__page {
+    @apply cursor-pointer hover:border-primary hover:text-primary;
+  }
+  .pagination__page--current {
+    @apply border-primary bg-primary text-white;
+  }
+  .pagination__step {
+    @apply px-4;
+  }
+  .pagination__gap {
+    @apply px-1 text-gray-500 dark:text-sand;
+  }
+
   .sprite-stack {
     @apply absolute pointer-events-none;
   }

@@ -42,3 +42,12 @@ en:
     collections:
       title: "All collections"
       empty: "No collections yet."
+
+  # Kaminari's pagination (app/views/kaminari) — its own keys, outside storefront:.
+  views:
+    pagination:
+      label: "Pagination"
+      page: "Page %{page}"
+      previous: "Previous"
+      next: "Next"
+      truncate: "…"
