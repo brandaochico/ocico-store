@@ -55,6 +55,27 @@ RSpec.describe "Collections in the admin", type: :request do
     expect(collection).to have_attributes(description: "M2", released_on: Date.new(2025, 9, 26), country_iso: "JP",
       sprite_credit_name: "ocico", parent: taxonomy.root)
     expect(collection.sprite).to be_attached
+    # The 1x1 fixture, outlined: a PNG one pixel bigger on every side.
+    expect(collection.sprite.blob).to have_attributes(content_type: "image/png", filename: "sprite.png")
+    expect(Vips::Image.new_from_buffer(collection.sprite.download, "")).to have_attributes(width: 3, height: 3)
+  end
+
+  it "outlines a sprite that replaces another" do
+    symphonia.sprite.attach(io: file_fixture("sprite.png").open, filename: "old.png", content_type: "image/png")
+
+    patch spree.admin_collection_path(symphonia.id),
+      params: { collection: { sprite: fixture_file_upload("sprite.png", "image/png") } }
+
+    expect(Vips::Image.new_from_buffer(symphonia.reload.sprite.download, "").width).to eq(3)
+  end
+
+  it "rejects a file that claims to be a PNG but isn't an image" do
+    upload = Rack::Test::UploadedFile.new(StringIO.new("not an image"), "image/png", original_filename: "fake.png")
+
+    patch spree.admin_collection_path(symphonia.id), params: { collection: { sprite: upload } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(symphonia.reload.sprite).not_to be_attached
   end
 
   it "makes one international by picking Internacional" do

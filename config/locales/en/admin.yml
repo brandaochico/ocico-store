@@ -14,6 +14,7 @@ en:
             sprite:
               invalid_sprite_type: "must be a PNG, GIF or WebP"
               sprite_too_large: "must be at most %{size} MB"
+              unreadable_sprite: "couldn't be read as an image"
     attributes:
       shipping_profile:
         name: "Name"
@@ -39,7 +40,7 @@ en:
       international: "Internacional"
       country_hint: "Where the set was released; its flag is shown next to the set code. Internacional (the English and Portuguese release) shows the Brazilian and US flags."
       remove_sprite: "Remove sprite"
-      sprite_hint: "PNG, GIF or WebP up to 2 MB, white outline already added (script/collections/add_sprite_outline.py). Shown scaled up without smoothing, so it can be small."
+      sprite_hint: "PNG, GIF or WebP up to 2 MB. Upload the original, without an outline: the 1px white outline is added on save. Shown scaled up without smoothing, so it can be small."
       fields:
         name: "Name"
         code: "Set code"

@@ -89,7 +89,13 @@ list/form instead. The extra fields (`app/overrides/collection_taxon.rb`):
   no table) sits right of the set code on `/colecoes`. NULL is "Internacional",
   the English/Portuguese release, shown with the Brazilian and US flags.
 - `sprite` (Active Storage, PNG/GIF/WebP ≤ 2 MB, served through the permanent
-  proxy route like product images) plus `sprite_credit_name`/`_url`.
+  proxy route like product images) plus `sprite_credit_name`/`_url`. The admin
+  adds the sprites' 1px white outline on upload (`Collections::SpriteOutline`,
+  libvips — pixel-identical to `script/collections/add_sprite_outline.py`, but
+  growing the canvas so an edge-touching sprite is outlined all round) and
+  stores the result as PNG, so the original is what gets uploaded. Unlike
+  product photos (processed outside the store, see the photo toolkit), this is
+  a fixed, deterministic filter with nothing to review by eye.
 
 The sprites used to be loose files in `app/assets/images/collections` matched
 to collections by slug in code; `bin/rails collections:import_sprites` attaches

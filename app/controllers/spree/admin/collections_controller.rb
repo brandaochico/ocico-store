@@ -73,23 +73,48 @@ module Spree
       end
 
       def save_collection(failure_template, success_message)
-        sprite = collection_params[:sprite].presence
-        @collection.assign_attributes(collection_params.except(:remove_sprite))
-        @collection.sprite = nil if collection_params[:remove_sprite] == "1" && sprite.nil?
+        upload = collection_params[:sprite].presence
+        sprite = upload && sprite_attachable(upload)
+        @collection.assign_attributes(collection_params.except(:remove_sprite, :sprite))
+        @collection.sprite = sprite.call if sprite
+        @collection.sprite = nil if collection_params[:remove_sprite] == "1" && upload.nil?
 
-        if @collection.save
+        if upload && sprite.nil?
+          @collection.validate
+          @collection.errors.add(:sprite, :unreadable_sprite)
+          render failure_template, status: :unprocessable_content
+        elsif @collection.save
           # Creating a taxon, acts_as_nested_set reloads it inside its own
           # after_save (to place it under its parent), and a reload discards
           # the attachment Active Storage was about to save. So a new
           # collection gets its sprite in a second step; the validation
           # already ran on it above.
-          @collection.sprite.attach(sprite) if sprite && !@collection.sprite.attached?
+          @collection.sprite.attach(sprite.call) if sprite && !@collection.sprite.attached?
 
           flash[:success] = flash_message_for(@collection, success_message)
           redirect_to spree.admin_collections_path
         else
           render failure_template, status: :unprocessable_content
         end
+      end
+
+      # A builder for what to attach (called once per attach, since a second
+      # attach needs a fresh IO): the upload with its white outline added
+      # (Collections::SpriteOutline), as a PNG. A file that isn't an allowed
+      # type or is too big goes through untouched for the model's validation
+      # to reject with its own message. nil when an allowed type can't be
+      # read as an image.
+      def sprite_attachable(upload)
+        unless ::Collections::SPRITE_CONTENT_TYPES.include?(upload.content_type) &&
+            upload.size <= ::Collections::SPRITE_MAX_SIZE
+          return -> { upload }
+        end
+
+        png = ::Collections::SpriteOutline.call(upload.read)
+        filename = "#{File.basename(upload.original_filename, ".*")}.png"
+        -> { { io: StringIO.new(png), filename:, content_type: "image/png" } }
+      rescue Vips::Error
+        nil
       end
 
       def collection_params

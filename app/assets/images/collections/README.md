@@ -4,7 +4,9 @@ Source files for the per-collection Pokémon/character art shown on `/colecoes`.
 **The page no longer reads this directory**: each collection's sprite is an
 upload on the collection (admin → Products → Coleções), and these files were
 attached once by `bin/rails collections:import_sprites`. New sprites go
-straight through the admin; this folder just keeps the originals. **Its contents are not
+straight through the admin, uploaded *without* an outline — the admin adds it
+(`Collections::SpriteOutline`). This folder only keeps the (already outlined)
+files the first uploads came from. **Its contents are not
 committed** — same reasoning as `app/assets/fonts/vintage`: these are Pokémon
 franchise (Nintendo/Creatures/Game Freak) sprites, official or fan-made, with
 no redistribution licence, and this repo is public. Each machine needs these
