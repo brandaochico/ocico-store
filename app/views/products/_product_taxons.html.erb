@@ -3,7 +3,10 @@
     <span class="text-gray-500"><%= t('spree.look_for_similar_items') %>:</span>
 
     <ul class="product-taxons__list inline-flex gap-x-2">
-      <% product.taxons.each do |taxon| %>
+      <% product.taxons.each_with_index do |taxon, index| %>
+        <% if index > 0 %>
+          <li class="text-gray-500" aria-hidden="true">•</li>
+        <% end %>
         <li>
           <%= link_to taxon.name, taxon_seo_url(taxon), class: "text-primary hover:underline" %>
         </li>
