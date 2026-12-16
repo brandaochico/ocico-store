@@ -24,6 +24,9 @@ module SolidusStarterFrontend
         create(:custom_product, name: 'Solidus dark tee', price: '15.99', taxons: [ clothing_taxon ])
         create(:custom_product, name: 'Solidus canvas tote bag', price: '15.99', taxons: [ accessories_taxon ])
         create(:custom_product, name: 'Solidus cap', price: '24.00', taxons: [ clothing_taxon ])
+
+        # Units on hand: without them the product page has nothing to add.
+        Spree::StockItem.update_all(count_on_hand: 10)
       end
 
       #

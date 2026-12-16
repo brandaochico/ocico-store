@@ -351,6 +351,24 @@
     @apply text-primary;
   }
 
+  /* Quantity counter (shared/_quantity_stepper): "− n +" with the number in
+     the heading font, in a white pill like the form fields. The value only
+     changes through the buttons; each is disabled at its limit. */
+  .quantity-stepper {
+    @apply inline-flex items-center gap-x-1 rounded-full border border-gray-mid bg-white p-1 text-black;
+    @apply dark:bg-gray-800 dark:border-gray-600 dark:text-sand;
+  }
+
+  .quantity-stepper__button {
+    @apply flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-150;
+    @apply hover:bg-sand dark:hover:bg-gray-700;
+    @apply disabled:opacity-30 disabled:hover:bg-transparent;
+  }
+
+  .quantity-stepper__value {
+    @apply min-w-10 text-center font-heading text-h6 leading-none select-none;
+  }
+
   /* Inputs */
   /* Store rule: form fields are white, with a visible border, in light mode. */
   .text-input input {

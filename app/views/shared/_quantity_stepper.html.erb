@@ -1,0 +1,24 @@
+<%#
+  The "− n +" counter. Needs a `quantity-stepper` controller on an ancestor
+  (which sets min/max); `input` is the hidden field that carries the value.
+  Locals: input (hidden field HTML), value, min, max (nil = no cap).
+%>
+<% at_min = value <= min %>
+<% at_max = !max.nil? && value >= max %>
+
+<div class="quantity-stepper" role="group" aria-label="<%= t('storefront.quantity_stepper.label') %>">
+  <button type="button" class="quantity-stepper__button"
+          aria-label="<%= t('storefront.quantity_stepper.decrease') %>"
+          data-quantity-stepper-target="decrement" data-action="quantity-stepper#decrement"
+          <%= 'disabled' if at_min %>>
+    <svg class="w-5 h-5 fill-current" aria-hidden="true"><use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-subtract-line"></use></svg>
+  </button>
+  <span class="quantity-stepper__value" data-quantity-stepper-target="display" aria-live="polite"><%= value %></span>
+  <button type="button" class="quantity-stepper__button"
+          aria-label="<%= t('storefront.quantity_stepper.increase') %>"
+          data-quantity-stepper-target="increment" data-action="quantity-stepper#increment"
+          <%= 'disabled' if at_max %>>
+    <svg class="w-5 h-5 fill-current" aria-hidden="true"><use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-add-line"></use></svg>
+  </button>
+  <%= input %>
+</div>

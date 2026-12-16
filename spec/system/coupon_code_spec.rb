@@ -191,8 +191,8 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
           fill_in "coupon_code", with: "onetwo"
           click_button I18n.t("spree.apply_code")
 
-          fill_in "order_line_items_attributes_0_quantity", with: 2
-          fill_in "order_line_items_attributes_1_quantity", with: 2
+          set_quantity "order_line_items_attributes_0_quantity", 2
+          set_quantity "order_line_items_attributes_1_quantity", 2
           click_button I18n.t("spree.update")
 
           within '#cart_adjustments' do
@@ -247,8 +247,8 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
             expect(page).to have_content(Spree::Money.new(0).to_s)
           end
 
-          fill_in "order_line_items_attributes_0_quantity", with: 2
-          fill_in "order_line_items_attributes_1_quantity", with: 2
+          set_quantity "order_line_items_attributes_0_quantity", 2
+          set_quantity "order_line_items_attributes_1_quantity", 2
           click_button I18n.t("spree.update")
 
           within '#cart_adjustments' do

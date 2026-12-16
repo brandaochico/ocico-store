@@ -424,7 +424,7 @@ RSpec.describe 'Checkout', :js, type: :system do
 
   # regression for https://github.com/spree/spree/issues/2921
   context "goes back from payment to add another item", js: true do
-    let!(:bag) { create(:product, name: "RoR Bag") }
+    let!(:bag) { create(:product_in_stock, name: "RoR Bag") }
 
     it "transit nicely through checkout steps again" do
       add_mug_to_cart
@@ -469,7 +469,7 @@ RSpec.describe 'Checkout', :js, type: :system do
         stock_location.stock_items.update_all(count_on_hand: 5)
         visit cart_path
         within '.cart-item__quantity' do
-          fill_in "order_line_items_attributes_0_quantity", with: 3
+          set_quantity "order_line_items_attributes_0_quantity", 3
         end
 
         click_on I18n.t("spree.update")
@@ -490,7 +490,7 @@ RSpec.describe 'Checkout', :js, type: :system do
     end
 
     context "and adds new product to cart and try to reach payment page" do
-      let!(:bag) { create(:product, name: "RoR Bag") }
+      let!(:bag) { create(:product_in_stock, name: "RoR Bag") }
 
       before do
         visit products_path

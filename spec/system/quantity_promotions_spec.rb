@@ -45,19 +45,19 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
 
     # Reduce quantity by 1, making promotion not apply.
 
-    fill_in "order_line_items_attributes_0_quantity", with: 1
+    set_quantity "order_line_items_attributes_0_quantity", 1
     click_button I18n.t("spree.update")
     expect(page).to_not have_content("#cart_adjustments")
 
     # Bump quantity to 3, making promotion apply "once."
-    fill_in "order_line_items_attributes_0_quantity", with: 3
+    set_quantity "order_line_items_attributes_0_quantity", 3
     click_button I18n.t("spree.update")
     within("#cart_adjustments") do
       expect(page).to have_content(Spree::Money.new(-10).to_s)
     end
 
     # Bump quantity to 4, making promotion apply "twice."
-    fill_in "order_line_items_attributes_0_quantity", with: 4
+    set_quantity "order_line_items_attributes_0_quantity", 4
     click_button I18n.t("spree.update")
     within("#cart_adjustments") do
       expect(page).to have_content(Spree::Money.new(-20).to_s)
@@ -67,7 +67,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
   # Catches an earlier issue with quantity calculation.
   it 'adding odd numbers of items to the cart' do
     # Bump quantity to 3
-    fill_in "order_line_items_attributes_0_quantity", with: 3
+    set_quantity "order_line_items_attributes_0_quantity", 3
     click_button I18n.t("spree.update")
 
     # Apply the promo code and see a $10 discount (for 2 of the 3 items)
@@ -81,7 +81,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
     # Add a different product to our cart with quantity of 2.
     visit products_path
     click_link "E-11"
-    fill_in "quantity", with: 2
+    set_quantity "quantity", 2
     click_button I18n.t("spree.add_to_cart")
 
     # We now have 5 items total, so discount should increase.
@@ -98,10 +98,10 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
       )
     end
 
-    before { FactoryBot.create(:product, name: 'DC-15A') }
+    before { FactoryBot.create(:product_in_stock, name: 'DC-15A') }
 
     it 'odd number of changes to quantities' do
-      fill_in "order_line_items_attributes_0_quantity", with: 3
+      set_quantity "order_line_items_attributes_0_quantity", 3
       click_button I18n.t("spree.update")
 
       # Apply the promo code and see a $15 discount
@@ -121,7 +121,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
       end
 
       # Reduce quantity of first item to 2
-      fill_in "order_line_items_attributes_0_quantity", with: 2
+      set_quantity "order_line_items_attributes_0_quantity", 2
       click_button I18n.t("spree.update")
       within("#cart_adjustments") do
         expect(page).to have_content(Spree::Money.new(-15).to_s)

@@ -13,7 +13,7 @@ RSpec.describe 'Cart', type: :system do
   end
 
   it "prevents double clicking the remove button on cart", js: true do
-    @product = create(:product, name: "Solidus mug set")
+    @product = create(:product_in_stock, name: "Solidus mug set")
 
     visit products_path
     click_link "Solidus mug set"
@@ -28,7 +28,7 @@ RSpec.describe 'Cart', type: :system do
   end
 
   it 'allows you to remove an item from the cart', js: true do
-    create(:product, name: "Solidus mug set")
+    create(:product_in_stock, name: "Solidus mug set")
     visit products_path
     click_link "Solidus mug set"
     click_button "add-to-cart-button"
@@ -43,7 +43,7 @@ RSpec.describe 'Cart', type: :system do
   end
 
   skip 'allows you to empty the cart', js: true do
-    create(:product, name: "Solidus mug set")
+    create(:product_in_stock, name: "Solidus mug set")
     visit products_path
     click_link "Solidus mug set"
     click_button "add-to-cart-button"
@@ -62,7 +62,10 @@ RSpec.describe 'Cart', type: :system do
     let(:variant) { create(:variant) }
     let(:product) { variant.product }
 
-    before { variant.option_values.destroy_all }
+    before do
+      variant.option_values.destroy_all
+      Spree::StockItem.update_all(count_on_hand: 10)
+    end
 
     it "still adds product to cart" do
       visit product_path(product)

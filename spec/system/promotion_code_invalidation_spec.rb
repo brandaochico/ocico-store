@@ -38,8 +38,8 @@ RSpec.describe 'Promotion Code Invalidation', type: :system, js: true do
 
     # Remove an item
 
-    fill_in "order_line_items_attributes_0_quantity", with: 0
-    click_button I18n.t("spree.update")
+    # Reaching 0 on the counter submits the cart by itself.
+    set_quantity "order_line_items_attributes_0_quantity", 0
     within("#cart_adjustments") do
       expect(page).to have_content(Spree::Money.new(-5).to_s)
     end

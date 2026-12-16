@@ -1,14 +1,36 @@
+<%
+  # Server-side state for the variant selected on load; quantity-stepper
+  # re-syncs from the selected radio's data-stock whenever it changes.
+  default_variant = product.variants_and_option_values_for(current_pricing_options).first || product.master
+  max = addable_quantity(default_variant)
+  unavailable = !max.nil? && max < 1
+  sold_out = stock_limit(default_variant)&.zero?
+%>
+
 <div class="product-submit">
   <%= render 'cart_line_items/product_availability', product: product %>
 
   <%# Quantity on one line, the button on its own below at the column's full
       width: side by side, the button's unbreakable label ("Adicionar ao
       carrinho — R$ 899,90") ran past the narrow column and the page. %>
-  <div class="flex flex-col items-stretch gap-4">
-    <div class="text-input w-32">
-      <%= number_field_tag "quantity", 1, step: 1, class: 'min-w-[100px]', :onchange => "addToCartButtonPriceChangeHandler('#{product.price}')" %>
+  <div class="flex flex-col items-stretch gap-4"
+       data-controller="quantity-stepper"
+       data-quantity-stepper-min-value="1"
+       <% unless max.nil? %>data-quantity-stepper-max-value="<%= max %>"<% end %>
+       data-action="change@document->quantity-stepper#syncVariant">
+    <div data-quantity-stepper-target="counter" <%= 'hidden' if unavailable %>>
+      <%= render 'shared/quantity_stepper',
+        value: 1, min: 1, max: max,
+        input: hidden_field_tag('quantity', 1, data: { quantity_stepper_target: 'input' }) %>
     </div>
+    <p class="text-body" data-quantity-stepper-target="soldOut" <%= 'hidden' unless unavailable && sold_out %>>
+      <%= t('storefront.quantity_stepper.unavailable') %>
+    </p>
+    <p class="text-body" data-quantity-stepper-target="allInCart" <%= 'hidden' unless unavailable && !sold_out %>>
+      <%= t('storefront.quantity_stepper.all_in_cart') %>
+    </p>
+
     <% cta_label = content_tag(:span, "#{t('spree.add_to_cart')} — ") + content_tag(:span, display_price(product), id: 'cta_price') %>
-    <%= render partial: "shared/call_to_action", :locals => { :label => cta_label, :id => 'add-to-cart-button', :url => nil, :additional_classes => 'w-full! whitespace-normal! text-center cursor-pointer' } %>
+    <%= render partial: "shared/call_to_action", :locals => { :label => cta_label, :id => 'add-to-cart-button', :url => nil, :additional_classes => 'w-full! whitespace-normal! text-center cursor-pointer disabled:opacity-50 disabled:hover:bg-primary', :disabled => unavailable, :data => { quantity_stepper_target: 'submit' } } %>
   </div>
 </div>

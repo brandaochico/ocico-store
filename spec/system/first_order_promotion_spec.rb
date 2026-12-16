@@ -16,7 +16,7 @@ RSpec.describe 'First Order promotion', type: :system do
 
   before do
     create(:store)
-    product = FactoryBot.create(:product)
+    product = FactoryBot.create(:product_in_stock)
     visit products_path
     click_link product.name
     click_button I18n.t("spree.add_to_cart")

@@ -10,5 +10,6 @@ RSpec.shared_context "featured products" do
     variant = create(:variant, images: [ image, image ])
 
     create(:custom_product, name: 'Solidus hoodie', price: '29.99', taxons: [ clothing_taxon ], variants: [ variant ])
+    Spree::StockItem.update_all(count_on_hand: 10)
   end
 end

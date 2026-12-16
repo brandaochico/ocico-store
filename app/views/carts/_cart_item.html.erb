@@ -26,9 +26,25 @@
 
     <div class="flex flex-row-reverse justify-between col-span-full sm:col-span-4 sm:flex-col">
       <div class="flex items-center justify-between w-full">
-        <div class="cart-item__quantity text-input mr-4">
-          <%= item_form.number_field :quantity %>
-        </div>
+        <%# Min 0: reaching it submits the cart, which removes the item. With
+            nothing on hand the counter gives way to a notice; the hidden field
+            stays so updating the cart keeps the line as it is. %>
+        <% max = stock_limit(variant) %>
+        <% quantity_input = item_form.hidden_field(:quantity, data: { quantity_stepper_target: 'input' }) %>
+        <% if max&.zero? %>
+          <div class="cart-item__quantity mr-4">
+            <p class="text-body-sm"><%= t('storefront.quantity_stepper.unavailable') %></p>
+            <%= quantity_input %>
+          </div>
+        <% else %>
+          <div class="cart-item__quantity mr-4"
+               data-controller="quantity-stepper"
+               data-quantity-stepper-min-value="0"
+               <% unless max.nil? %>data-quantity-stepper-max-value="<%= max %>"<% end %>
+               data-quantity-stepper-submit-on-zero-value="true">
+            <%= render 'shared/quantity_stepper', value: line_item.quantity, min: 0, max: max, input: quantity_input %>
+          </div>
+        <% end %>
 
         <div class="cart-item__price hidden md:block col-span-2">
           <p class="font-sans-md"><%= line_item.display_amount.to_html unless line_item.quantity.nil? %></p>

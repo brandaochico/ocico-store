@@ -17,7 +17,7 @@ RSpec.describe 'Free shipping promotions', type: :system, js: true do
   end
 
   let!(:payment_method) { create(:check_payment_method) }
-  let!(:product) { create(:product, name: "Solidus mug set", price: 20) }
+  let!(:product) { create(:product_in_stock, name: "Solidus mug set", price: 20) }
   let!(:promotion) do
     create(
       :promotion,

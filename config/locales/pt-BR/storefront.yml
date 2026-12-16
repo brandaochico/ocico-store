@@ -17,6 +17,12 @@
     cart:
       total_without_shipping: "Total (sem frete)"
       remove: "Remover"
+    quantity_stepper:
+      label: "Quantidade"
+      decrease: "Diminuir quantidade"
+      increase: "Aumentar quantidade"
+      unavailable: "Este produto não está disponível no momento."
+      all_in_cart: "Todas as unidades disponíveis já estão no seu carrinho."
     order:
       confirmed: "Confirmado"
       refunded: "Reembolsado"

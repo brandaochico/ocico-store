@@ -6,7 +6,7 @@ RSpec.describe 'Address', type: :system do
   include SolidusStarterFrontend::System::CheckoutHelpers
   include_context 'featured products'
 
-  let!(:product) { create(:product, name: "Solidus mug set") }
+  let!(:product) { create(:product_in_stock, name: "Solidus mug set") }
   let!(:order) { create(:order_with_totals, state: 'cart') }
 
   before do
