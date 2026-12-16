@@ -16,8 +16,9 @@ module CatalogOptions
   ].freeze
 
   # Every language Pokémon TCG cards have officially been printed in, coded
-  # ISO 639-2 — except Chinese, split by script into ZHT (Traditional) and ZHS
-  # (Simplified), since those are two separate print runs.
+  # ISO 639-2 — except Chinese, split into two separate print runs: ZHT
+  # (Traditional) and CHN (Simplified, the mainland China release; the owner's
+  # code, 2026-12-16).
   LANGUAGES = [
     [ "eng", "Inglês" ],
     [ "jpn", "Japonês" ],
@@ -28,7 +29,7 @@ module CatalogOptions
     [ "ita", "Italiano" ],
     [ "kor", "Coreano" ],
     [ "zht", "Chinês Tradicional" ],
-    [ "zhs", "Chinês Simplificado" ],
+    [ "chn", "Chinês Simplificado" ],
     [ "ind", "Indonésio" ],
     [ "tha", "Tailandês" ],
     [ "nld", "Holandês" ],

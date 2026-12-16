@@ -73,7 +73,7 @@ code the storefront's variant tabs show, uppercased (`nm` → "NM", `jpn` →
 lists live in `CatalogOptions` (`app/models/catalog_options.rb`), shared by
 the seed and by the migration that brought them to existing databases
 (production seeds only once). Languages use ISO 639-2 codes, except Chinese,
-split by script into ZHT and ZHS. LP was renamed SP (Slightly Played) and DMG
+split into ZHT (Traditional) and CHN (Simplified; was ZHS until 2026-12-16, renamed in place). LP was renamed SP (Slightly Played) and DMG
 became D on 2026-12-16 (owner's call), in place, so variants kept their value;
 SKUs that spell the old code were left alone.
 
