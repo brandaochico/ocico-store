@@ -45,6 +45,7 @@ module CatalogOptions
     [ "cf", "CF — Cosmos Foil" ],
     [ "ci", "CI — Cracked Ice" ],
     [ "pb", "PB — Poké Ball Reverse" ],
-    [ "mb", "MB — Master Ball Reverse" ]
+    [ "mb", "MB — Master Ball Reverse" ],
+    [ "er", "ER — Energy Reverse" ]
   ].freeze
 end

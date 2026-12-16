@@ -59,7 +59,7 @@ an agent is less likely to get a well-known API wrong than a bespoke schema.
 | Artist (illustrator) | Our own `Artist` table (not a taxonomy: it isn't a way to file products, only a property value and a filter), managed under Products → Artists in the admin. Only the owner's favourite illustrators, started from `FavoriteArtists`; names kept exactly as typed (case included) and always listed alphabetically ignoring case. Renaming an artist renames the property values too |
 | Condition (NM/SP/MP/HP/D) | `Spree::OptionType` "condition" — a real variant axis (distinct SKU/price/stock/photos) |
 | **Idioma** (ENG/JPN/POR/…) | `Spree::OptionType` "language" — a variant axis too, one value per language Pokémon cards were officially printed in |
-| Holo (F/RF/SF/CF/CI/PB/MB) | `Spree::OptionType` "holo" — the holofoil pattern (Foil, Reverse Foil, Shattered Foil, Cosmos Foil, Cracked Ice, Poké Ball Reverse, Master Ball Reverse), a variant axis since a Reverse Foil and a Foil of one card are separate stock (`CatalogOptions::HOLOS`) |
+| Holo (F/RF/SF/CF/CI/PB/MB/ER) | `Spree::OptionType` "holo" — the holofoil pattern (Foil, Reverse Foil, Shattered Foil, Cosmos Foil, Cracked Ice, Poké Ball Reverse, Master Ball Reverse, Energy Reverse), a variant axis since a Reverse Foil and a Foil of one card are separate stock (`CatalogOptions::HOLOS`) |
 | Grading (future: PSA/BGS) | `Spree::OptionType` "grading" — modeled since Fase 1, not yet used on any product |
 | SKU | `Spree::Variant#sku` |
 | Country of origin (import duty) | `country_of_origin` column on `spree_products`, **derived from the Origem taxon** — product-level, not variant-level |
