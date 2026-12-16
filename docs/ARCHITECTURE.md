@@ -842,7 +842,9 @@ Still to do before go-live: live payment and freight credentials.
   load then, magnifying an empty background for seconds (production,
   2026-12-10). It replaced the starter
   theme's `product.js` thumbnail code, which bound on `DOMContentLoaded` and
-  died after Turbo navigations; `product.js` now only updates variant prices.
+  died after Turbo navigations. `product.js` itself is gone: the variant price
+  (under the name and on the add-to-cart button) follows the picked tab through
+  `variant_price_controller.js` (2026-12-16).
   The cursor maps over the photo itself (a cut-out's box inside the stage, not
   the stage with its empty bands) with 20% slack at each edge
   (`ZOOM_SLACK`): the lens reaches a card's corner while the cursor is still

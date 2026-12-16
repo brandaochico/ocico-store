@@ -88,4 +88,20 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
     expect(page).to have_css(".variant-summary", text: "Origem: Japão 🇯🇵")
     expect(page).to have_content("Japão 🇯🇵")
   end
+
+  it "shows the picked variant's price, under the name and on the button" do
+    nm_eng.default_price.update!(amount: 40)
+    sp_jpn.default_price.update!(amount: 25)
+
+    visit products_path # then in through a link, as a Turbo visit
+    click_link product.name, match: :first
+
+    expect(page).to have_css("#product-price", text: "40,00")
+    expect(page).to have_css("#cta_price", text: "40,00")
+
+    click_button "SP / JPN"
+
+    expect(page).to have_css("#product-price", text: "25,00")
+    expect(page).to have_css("#cta_price", text: "25,00")
+  end
 end

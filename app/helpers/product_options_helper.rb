@@ -5,6 +5,13 @@ module ProductOptionsHelper
     product.variants_and_option_values_for(current_pricing_options)
   end
 
+  # The variant selected when the product page loads (the first tab), or the
+  # master for a product without variants: its price is the one shown until
+  # another tab is picked (variant_price_controller.js).
+  def default_variant(product)
+    product_variants_with_options(product).first || product.master
+  end
+
   # Option type name => the value's full name ("condition" => "NM — Near
   # Mint"), in option type order, plus "origin" => the country its language
   # maps to (LanguageOrigins), when it does: the variant summary under the

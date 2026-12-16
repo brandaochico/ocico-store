@@ -3,7 +3,10 @@
 <%# The cart's quantities are in the key: the quantity counter's limit
     subtracts them (QuantityStepperHelper#cart_quantities_cache_key). %>
 <% cache [I18n.locale, current_pricing_options, @product, cart_quantities_cache_key(@product)] do %>
-  <section itemscope itemtype="http://schema.org/Product">
+  <%# variant-price: the header's and the button's price follow the picked tab. %>
+  <section itemscope itemtype="http://schema.org/Product"
+           data-controller="variant-price"
+           data-action="change@document->variant-price#update">
     <div class="wrapper grid-container py-4 lg:pb-12">
       <%= render 'product_gallery', product: @product %>
 

@@ -9,4 +9,3 @@
 
 //= require utils
 //= require checkout
-//= require product
