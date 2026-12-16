@@ -53,4 +53,24 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
       expect(page).to have_content("Idioma: Japonês")
     end
   end
+
+  it "hides the options the selected variant doesn't have" do
+    grading = create(:option_type, name: "grading", presentation: "Grading", position: 3)
+    psa10 = create(:option_value, option_type: grading, name: "psa10", presentation: "PSA 10")
+    product.option_types << grading
+    nm_eng.option_values << psa10
+
+    visit product_path(product)
+    expect(page).to have_css(".variant-summary", text: "Grading: PSA 10")
+
+    click_button "SP / JPN"
+
+    within(".variant-summary") do
+      expect(page).to have_content("Condição: SP — Levemente Jogada")
+      expect(page).not_to have_content("Grading")
+    end
+
+    click_button "NM / ENG / PSA10"
+    expect(page).to have_css(".variant-summary", text: "Grading: PSA 10")
+  end
 end

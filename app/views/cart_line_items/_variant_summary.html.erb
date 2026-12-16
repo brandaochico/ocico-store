@@ -4,17 +4,26 @@
   the gallery (products/_product_gallery), which show only the codes; this is
   where they're explained. Kept current by variant_summary_controller.js from
   the selected variant radio's data-option-presentations.
+
+  One line per option type any variant has, hidden when the selected variant
+  has no value for it: variants don't all carry the same options (an "NM /
+  PSA 10" next to a plain "SP"), and a line kept from the previous variant
+  would describe a card that isn't the one being bought.
 %>
-<% variant = product_variants_with_options(product).first %>
+<% variants = product_variants_with_options(product) %>
+<% variant = variants.first %>
 
 <% if variant %>
+  <% selected = variant_option_presentations(variant) %>
+  <% option_types = variants.flat_map { |v| v.option_values.map(&:option_type) }.uniq.sort_by(&:position) %>
   <div class="variant-summary mb-8 flex flex-col gap-1"
        data-controller="variant-summary"
        data-action="change@document->variant-summary#update">
-    <% variant.option_values.sort_by { |value| value.option_type.position }.each do |value| %>
-      <p class="font-sans-md">
-        <%= value.option_type.presentation %>:
-        <span data-variant-summary-target="value" data-option-type="<%= value.option_type.name %>"><%= value.presentation %></span>
+    <% option_types.each do |option_type| %>
+      <p class="font-sans-md" data-variant-summary-target="line" data-option-type="<%= option_type.name %>"
+         <%= "hidden" unless selected.key?(option_type.name) %>>
+        <%= option_type.presentation %>:
+        <span data-variant-summary-target="value"><%= selected[option_type.name] %></span>
       </p>
     <% end %>
   </div>
