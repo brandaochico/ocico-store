@@ -496,6 +496,9 @@ RSpec.describe 'Checkout', :js, type: :system do
         visit products_path
         click_link bag.name
         click_button "add-to-cart-button"
+        # Wait for the add to land: visiting the next page right away races
+        # the form's own redirect to the cart.
+        expect(page).to have_css(".cart-item", count: 2)
       end
 
       it "redirects user back to address step" do
