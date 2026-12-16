@@ -364,6 +364,9 @@
     @apply shrink-0 rounded-t-xl px-5 pt-2.5 pb-2 min-w-20 font-heading text-body-md leading-none whitespace-nowrap transition-colors duration-150;
     @apply bg-gray-mid text-black/60 hover:text-black;
     @apply dark:bg-gray-800 dark:text-sand/60 dark:hover:text-sand;
+    /* Focus ring for keyboard users only: a click left the browser's black
+       outline around the selected tab. */
+    @apply outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary;
   }
 
   .variant-tabs__tab[aria-selected="true"] {
