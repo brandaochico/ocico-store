@@ -40,6 +40,7 @@ RSpec.describe 'Quantity counter', type: :system, js: true do
       visit product_path(product)
       stepper_button("increment").click
       click_button "add-to-cart-button"
+      expect(page).to have_css(".cart-item") # let the add land before leaving
 
       visit product_path(product)
       expect(page).not_to have_css(".quantity-stepper")

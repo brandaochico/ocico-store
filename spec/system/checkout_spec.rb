@@ -110,6 +110,9 @@ RSpec.describe 'Checkout', :js, type: :system do
 
         add_mug_to_cart
         click_button I18n.t("spree.checkout")
+        # Let the checkout request land before visiting again: the click
+        # returns first, and the two requests raced.
+        expect(page).to have_current_path(checkout_state_path(:address))
         # We need an order reload here to get newly associated addresses.
         # Then we go back to address where we are supposed to be redirected.
         order.reload
@@ -473,6 +476,8 @@ RSpec.describe 'Checkout', :js, type: :system do
         end
 
         click_on I18n.t("spree.update")
+        # Wait for the update to land before the examples visit another page.
+        expect(page).to have_css(".cart-item__price", text: Spree::Money.new(mug.price * 3).to_s)
       end
 
       it "redirects user back to address step" do
