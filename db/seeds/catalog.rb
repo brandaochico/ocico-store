@@ -34,7 +34,6 @@ module OcicoStore
         seed_products(option_types:, origins:, types:, collections:)
         feature_sample_products
       end
-      retire_language_option_type
       retire_demo_products
     end
 
@@ -54,13 +53,8 @@ module OcicoStore
     end
 
     def seed_option_types
-      condition = find_or_create_option_type("condition", "Condição", [
-        [ "nm", "NM — Near Mint" ],
-        [ "lp", "LP — Levemente Jogada" ],
-        [ "mp", "MP — Moderadamente Jogada" ],
-        [ "hp", "HP — Muito Jogada" ],
-        [ "dmg", "DMG — Danificada" ]
-      ])
+      condition = find_or_create_option_type("condition", "Condição", CatalogOptions::CONDITIONS)
+      find_or_create_option_type("language", "Idioma", CatalogOptions::LANGUAGES)
 
       # Modeled now, not used on any sample product yet — ready for when
       # graded card inventory becomes a real SKU line (see Fase 6+).
@@ -206,7 +200,7 @@ module OcicoStore
 
       condition = option_types[:condition]
       nm = condition.option_values.find_by!(name: "nm")
-      lp = condition.option_values.find_by!(name: "lp")
+      sp = condition.option_values.find_by!(name: "sp")
       mp = condition.option_values.find_by!(name: "mp")
 
       singles_taxon = types.fetch("Cartas Avulsas")
@@ -216,32 +210,32 @@ module OcicoStore
         {
           name: "Charizard ex (Illustration Rare)", sku_prefix: "OBF-125", price: 899.90,
           collection: "Obsidian Flames", origin: "US", rarity: "Illustration Rare",
-          card_number: "125/197", option_types: [ condition ], variants: [ [ nm ], [ lp ], [ mp ] ]
+          card_number: "125/197", option_types: [ condition ], variants: [ [ nm ], [ sp ], [ mp ] ]
         },
         {
           name: "Arcanine ex (Double Rare)", sku_prefix: "OBF-084", price: 129.90,
           collection: "Obsidian Flames", origin: "US", rarity: "Double Rare",
-          card_number: "084/197", option_types: [ condition ], variants: [ [ nm ], [ lp ] ]
+          card_number: "084/197", option_types: [ condition ], variants: [ [ nm ], [ sp ] ]
         },
         {
           name: "Mew ex (Special Art Rare)", sku_prefix: "MEW-205", price: 1299.90,
           collection: "151", origin: "JP", rarity: "Special Art Rare",
-          card_number: "205/165", option_types: [ condition ], variants: [ [ nm ], [ lp ] ]
+          card_number: "205/165", option_types: [ condition ], variants: [ [ nm ], [ sp ] ]
         },
         {
           name: "Pikachu (Rare)", sku_prefix: "MEW-137", price: 79.90,
           collection: "151", origin: "JP", rarity: "Rare",
-          card_number: "137/165", option_types: [ condition ], variants: [ [ nm ], [ lp ], [ mp ] ]
+          card_number: "137/165", option_types: [ condition ], variants: [ [ nm ], [ sp ], [ mp ] ]
         },
         {
           name: "Iron Valiant ex (Ultra Rare)", sku_prefix: "PAL-089", price: 149.90,
           collection: "Paldea Evolved", origin: "US", rarity: "Ultra Rare",
-          card_number: "089/193", option_types: [ condition ], variants: [ [ nm ], [ lp ] ]
+          card_number: "089/193", option_types: [ condition ], variants: [ [ nm ], [ sp ] ]
         },
         {
           name: "Tinkaton ex (Double Rare)", sku_prefix: "PAL-136", price: 99.90,
           collection: "Paldea Evolved", origin: "US", rarity: "Double Rare",
-          card_number: "136/193", option_types: [ condition ], variants: [ [ nm ], [ lp ] ]
+          card_number: "136/193", option_types: [ condition ], variants: [ [ nm ], [ sp ] ]
         }
       ]
 
@@ -269,27 +263,6 @@ module OcicoStore
           taxons: [ collections.fetch(attrs[:collection]), origins.fetch(attrs[:origin]), booster_box_taxon ]
         )
       end
-    end
-
-    # The `language` option type is superseded by the Origem taxonomy: in the
-    # TCG the printing origin decides the language, so keeping both meant two
-    # places to get the same fact wrong. Variants that used it are rebuilt above
-    # as condition-only, which leaves stale language-suffixed SKUs behind — those
-    # are removed here so the option type can go.
-    def retire_language_option_type
-      option_type = Spree::OptionType.find_by(name: "language")
-      return unless option_type
-
-      stale = Spree::Variant.joins(:option_values)
-                            .where(spree_option_values: { option_type_id: option_type.id })
-      stale.find_each { |variant| variant.destroy! }
-
-      Spree::Product.joins(:option_types)
-                    .where(spree_option_types: { id: option_type.id })
-                    .find_each { |product| product.option_types.delete(option_type) }
-
-      option_type.option_values.destroy_all
-      option_type.destroy!
     end
 
     # `solidus:install`'s sample-data step (spree_sample:load) seeded a dozen
@@ -339,8 +312,11 @@ module OcicoStore
       product.set_property("card_number", attrs[:card_number])
 
       attrs[:variants].each do |option_values|
+        # By option values, not SKU: a variant seeded before a code was renamed
+        # (LP → SP) keeps its old SKU but already is this variant.
+        next if product.variants.any? { |variant| variant.option_values.sort == option_values.sort }
+
         sku = "#{attrs[:sku_prefix]}-#{option_values.map(&:name).join('-').upcase}"
-        next if Spree::Variant.exists?(sku:)
 
         variant = product.variants.create!(sku:, price: attrs[:price], option_values:)
         variant.stock_items.each { |item| item.set_count_on_hand(5) }
