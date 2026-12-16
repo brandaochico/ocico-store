@@ -20,6 +20,13 @@ RSpec.describe RefundMailer do
     expect(mail.text_part.body.to_s).not_to include("Total reembolsado")
   end
 
+  it "is in Portuguese even when triggered from the admin, which runs in English" do
+    mail = I18n.with_locale(:en) { described_class.refund_email(refund_of(order.total)).tap(&:message) }
+
+    expect(mail.subject).to eq("Reembolso do pedido ##{order.number}")
+    expect(mail.text_part.body.to_s).not_to include("translation missing")
+  end
+
   it "says how much of the order a partial refund covers" do
     mail = described_class.refund_email(refund_of(5))
 
