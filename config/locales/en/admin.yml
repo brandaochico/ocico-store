@@ -60,6 +60,12 @@ en:
     product:
       featured_hint: "Shown among the featured products at the top of the home page (up to 4, most recently edited first)."
       show_on_banner_hint: "Shown in the home page banner, which steps through them with arrows (up to 3, most recently edited first). None checked: no banner."
+    variant:
+      photos: "Variant photos"
+      add_photos: "Add photos"
+      remove_photo: "Remove on save"
+      photos_hint: "Shown in this variant's tab on the product page. You can pick several at once."
+      first_variant_hint: "This is the first variant: the product's photos (Images tab) also show in its tab, before the ones uploaded here."
   # The "Collections" entry under Products, in both admins.
   spree:
     admin:

@@ -351,6 +351,31 @@
     @apply text-primary;
   }
 
+  /* Variant tabs over the product gallery (products/_product_gallery): folder
+     tabs. The selected one is the panel's own white and taller, so it reads
+     as the front folder's tab; the others sit a step back in a darker tone.
+     The panel's top-left corner stays square, under the first tab. */
+  .variant-tabs {
+    @apply flex items-end gap-1 overflow-x-auto;
+    scrollbar-width: none;
+  }
+
+  .variant-tabs__tab {
+    @apply shrink-0 rounded-t-xl px-5 pt-2.5 pb-2 min-w-20 font-heading text-body-md leading-none whitespace-nowrap transition-colors duration-150;
+    @apply bg-gray-mid text-black/60 hover:text-black;
+    @apply dark:bg-gray-800 dark:text-sand/60 dark:hover:text-sand;
+  }
+
+  .variant-tabs__tab[aria-selected="true"] {
+    @apply bg-white text-black pt-3.5;
+    @apply dark:bg-light-black dark:text-sand;
+  }
+
+  .variant-tabs__panel {
+    @apply rounded-b-2xl rounded-tr-2xl bg-white p-4 md:p-6;
+    @apply dark:bg-light-black;
+  }
+
   /* Quantity counter (shared/_quantity_stepper): "− n +" with the number in
      the heading font, in a white pill like the form fields. The value only
      changes through the buttons; each is disabled at its limit. */

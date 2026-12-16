@@ -44,6 +44,8 @@
       gallery:
         thumbnails: "Imagens do produto"
         show_image: "Mostrar imagem %{number}"
+        variants: "Variantes do produto"
+        illustrative: "Fotos ilustrativas: esta variante ainda não tem fotos próprias."
     search:
       see_all_results: "Ver todos os resultados"
       no_results: "Nenhum resultado"

@@ -61,6 +61,12 @@
     product:
       featured_hint: "Aparece nos destaques do topo da página inicial (até 4, os editados mais recentemente primeiro)."
       show_on_banner_hint: "Aparece no banner da página inicial, que passa de um para o outro com setas (até 3, os editados mais recentemente primeiro). Nenhum marcado: sem banner."
+    variant:
+      photos: "Fotos da variante"
+      add_photos: "Adicionar fotos"
+      remove_photo: "Remover ao salvar"
+      photos_hint: "Aparecem na aba desta variante na página do produto. Dá para escolher várias de uma vez."
+      first_variant_hint: "Esta é a primeira variante: as fotos do produto (aba Imagens) também aparecem na aba dela, antes das fotos enviadas aqui."
     melhor_envio:
       calculator_description: "Melhor Envio (cotação por transportadora)"
       fallback_calculator_description: "Melhor Envio: frete reserva (quando a cotação falha)"

@@ -1,12 +1,19 @@
 <%#
-  Product gallery: the selected image large, every image of the product as a
-  clickable thumbnail beside it (a column on the left from lg up, a row below
-  on phones), and a hover magnifier. Behaviour in
-  app/javascript/controllers/product_gallery_controller.js.
+  Product gallery. A product with two or more variants gets one folder-style
+  tab per variant (variant_tabs_controller.js), each with its own gallery of
+  that variant's photos: the product's own photos belong to the first variant,
+  every other variant shows only its own (Spree::Variant#storefront_photos,
+  app/overrides/variant_photos.rb). A variant with no photos yet shows the
+  first variant's, marked as illustrative. Tabs and the purchase options are
+  kept in step both ways: picking a tab selects that variant to buy, picking
+  options switches the tab.
 
-  All of the product's images are listed — master and variants alike: a
-  condition (NM/LP/...) doesn't get photos of its own here. Thumbnails only
-  show up when there is more than one image.
+  A product with one variant or none shows a single gallery, no tabs.
+
+  Each gallery (products/_gallery_panel, product_gallery_controller.js): the
+  selected image large, every image as a clickable thumbnail beside it (a
+  column on the left from lg up, a row below on phones), and a hover
+  magnifier. Thumbnails only show up when there is more than one image.
 
   The main image is the 1200px "gallery" variant shown at up to 600px, sharp
   on high-density screens. The magnifier paints the "zoom" variant (up to
@@ -19,50 +26,49 @@
   (Spree::Image#frame_fit_classes); each thumbnail carries its image's fit in
   data-fit, so switching between the two kinds switches the main image's.
 %>
-<% images = product.gallery.images.to_a %>
+<% variants = product_variants_with_options(product).to_a %>
 
-<div class="col-span-full lg:col-span-8" data-controller="product-gallery">
-  <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-    <% if images.size > 1 %>
-      <ul class="order-2 flex shrink-0 gap-3 overflow-x-auto no-scrollbar lg:order-1 lg:max-h-[600px] lg:flex-col lg:overflow-y-auto"
-          aria-label="<%= t("storefront.product.gallery.thumbnails") %>">
-        <% images.each_with_index do |image, index| %>
-          <li class="shrink-0">
-            <button type="button"
-                    class="block h-20 w-20 cursor-pointer overflow-hidden rounded-lg border-2 bg-gray-50 transition-colors duration-150 hover:border-gray-mid lg:h-24 lg:w-24 <%= index.zero? ? "border-primary" : "border-transparent" %>"
-                    aria-label="<%= t("storefront.product.gallery.show_image", number: index + 1) %>"
-                    aria-current="<%= index.zero? %>"
-                    data-product-gallery-target="thumbnail"
-                    data-action="product-gallery#select"
-                    data-url="<%= image.url(:gallery) %>"
-                    data-zoom-url="<%= image.url(:zoom) %>"
-                    data-alt="<%= image.alt %>"
-                    data-fit="<%= image.frame_fit_classes %>">
-              <%= image_tag image.url(:small), alt: "", class: "h-full w-full #{image.frame_fit_classes}", loading: "lazy" %>
-            </button>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
-
-    <div class="order-1 mx-auto w-full max-w-[600px] lg:order-2 lg:mx-0">
-      <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-50 md:rounded-xl lg:rounded-2xl"
-           data-product-gallery-target="stage"
-           data-action="mouseenter->product-gallery#zoomIn mousemove->product-gallery#zoomMove mouseleave->product-gallery#zoomOut">
-        <% if (image = images.first) %>
-          <%= image_tag image.url(:gallery),
-                alt: image.alt,
-                itemprop: "image",
-                class: "h-full w-full #{image.frame_fit_classes}",
-                data: { product_gallery_target: "main", zoom_url: image.url(:zoom) } %>
-          <div class="pointer-events-none absolute inset-0 hidden bg-gray-50 bg-no-repeat"
-               style="background-size: 200%;"
-               aria-hidden="true"
-               data-product-gallery-target="lens"></div>
-        <% else %>
-          <div class="image-placeholder product h-full w-full"></div>
-        <% end %>
-      </div>
+<% if variants.size > 1 %>
+  <% default_photos = variants.first.storefront_photos %>
+  <div class="col-span-full lg:col-span-8"
+       data-controller="variant-tabs"
+       data-action="change@document->variant-tabs#syncFromVariant">
+    <div class="variant-tabs" role="tablist" aria-label="<%= t("storefront.product.gallery.variants") %>">
+      <% variants.each_with_index do |variant, index| %>
+        <button type="button"
+                role="tab"
+                class="variant-tabs__tab"
+                id="variant-tab-<%= variant.id %>"
+                aria-controls="variant-panel-<%= variant.id %>"
+                aria-selected="<%= index.zero? %>"
+                tabindex="<%= index.zero? ? 0 : -1 %>"
+                data-variant-tabs-target="tab"
+                data-variant-id="<%= variant.id %>"
+                data-variant-tabs-option-values="<%= sorted_option_values(variant).to_json %>"
+                data-action="variant-tabs#select keydown->variant-tabs#navigate">
+          <%= variant.tab_label %>
+        </button>
+      <% end %>
     </div>
+
+    <% variants.each_with_index do |variant, index| %>
+      <% photos = variant.storefront_photos %>
+      <div class="variant-tabs__panel"
+           role="tabpanel"
+           id="variant-panel-<%= variant.id %>"
+           aria-labelledby="variant-tab-<%= variant.id %>"
+           data-variant-tabs-target="panel"
+           <%= "hidden" unless index.zero? %>>
+        <%= render "products/gallery_panel",
+              images: photos.presence || default_photos,
+              illustrative: photos.empty?,
+              itemprop: index.zero? %>
+      </div>
+    <% end %>
   </div>
-</div>
+<% else %>
+  <% images = variants.first&.storefront_photos.presence || product.gallery.images.to_a %>
+  <div class="col-span-full lg:col-span-8">
+    <%= render "products/gallery_panel", images: images %>
+  </div>
+<% end %>

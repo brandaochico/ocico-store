@@ -1,0 +1,36 @@
+<%# Photos of this variant, shown in its tab on the storefront's product page
+    (app/overrides/variant_photos.rb). Upload several at once; tick a photo
+    to remove it on save. The product's own photos (Images tab) belong to the
+    first variant, so they're listed there too, read-only. %>
+<% variant = f.object %>
+<div data-hook="admin_variant_form_photos">
+  <fieldset class="no-border-bottom">
+    <legend><%= t("admin.variant.photos") %></legend>
+
+    <% if variant.first_variant? %>
+      <div class="alert alert-info"><%= t("admin.variant.first_variant_hint") %></div>
+    <% end %>
+
+    <% if variant.persisted? && variant.images.any? %>
+      <div class="row">
+        <% variant.images.each do |image| %>
+          <div class="col-3">
+            <div class="field">
+              <%= image_tag image.url(:small), alt: image.alt.to_s, style: "width: 100%; aspect-ratio: 1; object-fit: contain; background: #f4f4f4; border-radius: 4px;" %>
+              <label>
+                <%= check_box_tag "variant[remove_image_ids][]", image.id, false, id: "remove_image_#{image.id}" %>
+                <%= t("admin.variant.remove_photo") %>
+              </label>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :new_images, t("admin.variant.add_photos") %>
+      <%= f.file_field :new_images, multiple: true, accept: "image/*", class: "fullwidth" %>
+      <p class="field-hint"><%= t("admin.variant.photos_hint") %></p>
+    </div>
+  </fieldset>
+</div>

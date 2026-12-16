@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+require 'solidus_starter_frontend_spec_helper'
+
+# The variant tabs over the product gallery stay in step with the purchase
+# options (variant_tabs_controller.js), so what's in the cart is the variant
+# whose photos were on screen.
+RSpec.describe 'Variant tabs', type: :system, js: true do
+  let!(:store) { create(:store) }
+  let(:condition) { create(:option_type, name: "condition", presentation: "Condição", position: 1) }
+  let(:language) { create(:option_type, name: "language", presentation: "Idioma", position: 2) }
+  let(:nm) { create(:option_value, option_type: condition, name: "nm", presentation: "NM — Near Mint") }
+  let(:sp) { create(:option_value, option_type: condition, name: "sp", presentation: "SP — Levemente Jogada") }
+  let(:eng) { create(:option_value, option_type: language, name: "eng", presentation: "Inglês") }
+  let(:jpn) { create(:option_value, option_type: language, name: "jpn", presentation: "Japonês") }
+  let(:product) { create(:product, name: "Charizard ex", option_types: [ condition, language ]) }
+  let!(:nm_eng) { create(:variant, product:, option_values: [ nm, eng ]) }
+  let!(:sp_jpn) { create(:variant, product:, option_values: [ sp, jpn ]) }
+
+  before { Spree::StockItem.update_all(count_on_hand: 5) }
+
+  def selected_tab = find("[role=tab][aria-selected=true]").text
+
+  it "selects a tab's variant for purchase when the tab is picked" do
+    visit product_path(product)
+    expect(selected_tab).to eq("NM / ENG")
+
+    click_button "SP / JPN"
+
+    expect(selected_tab).to eq("SP / JPN")
+    expect(page).to have_css("#variant-panel-#{sp_jpn.id}:not([hidden])")
+    expect(page).to have_css("#variant-panel-#{nm_eng.id}[hidden]", visible: :hidden)
+    expect(find("#variant_id_#{sp_jpn.id}", visible: :hidden)).to be_checked
+
+    click_button "add-to-cart-button"
+    expect(page).to have_content("SP — Levemente Jogada")
+    expect(Spree::Order.last.line_items.map(&:variant)).to eq([ sp_jpn ])
+  end
+
+  it "switches the tab when the purchase options pick another variant" do
+    visit product_path(product)
+
+    find("label.selection-items", text: "SP — Levemente Jogada").click
+    find("label.selection-items", text: "Japonês").click
+
+    expect(selected_tab).to eq("SP / JPN")
+  end
+end
