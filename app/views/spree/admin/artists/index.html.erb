@@ -1,0 +1,46 @@
+<% admin_breadcrumb(link_to plural_resource_name(Spree::Product), spree.admin_products_path) %>
+<% admin_breadcrumb(plural_resource_name(Artist)) %>
+
+<% content_for :page_actions do %>
+  <% if can?(:create, Artist) %>
+    <li>
+      <%= link_to t('admin.artist.new'), new_object_url, class: 'btn btn-primary' %>
+    </li>
+  <% end %>
+<% end %>
+
+<p class="field-hint"><%= t('admin.artist.index_hint') %></p>
+
+<% if @artists.any? %>
+<table class="index">
+  <colgroup>
+    <col style="width: 85%">
+    <col style="width: 15%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th><%= Artist.human_attribute_name(:name) %></th>
+      <th class="actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @artists.each do |artist| %>
+    <tr id="<%= spree_dom_id artist %>">
+      <td><%= artist.name %></td>
+      <td class="actions">
+        <% if can?(:update, artist) %>
+          <%= link_to_edit artist, no_text: true %>
+        <% end %>
+        <% if can?(:destroy, artist) %>
+          <%= link_to_delete artist, no_text: true, confirm: t('admin.artist.confirm_delete', name: artist.name) %>
+        <% end %>
+      </td>
+    </tr>
+    <% end %>
+  </tbody>
+</table>
+<% else %>
+  <div class="no-objects-found">
+    <%= render 'spree/admin/shared/no_objects_found', resource: Artist, new_resource_url: new_object_url %>
+  </div>
+<% end %>

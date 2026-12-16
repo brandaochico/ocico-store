@@ -18,8 +18,9 @@ module TaxonFiltersHelper
   # sealed_only: the all-products page while browsing, which lists no singles
   # (ProductsController#index) — so no "Cartas Avulsas" type to pick and no
   # condition filter, which only singles have.
-  def applicable_filters_for(_taxon, sealed_only: false)
+  def applicable_filters_for(taxon, sealed_only: false)
     filter_names = sealed_only ? SIDEBAR_FILTERS - %i[condition_filter] : SIDEBAR_FILTERS
+    filter_names += %i[artist_filter] if artist_filter_for?(taxon)
 
     filter_names.filter_map do |filter_name|
       next unless Spree::Core::ProductFilters.respond_to?(filter_name)
@@ -33,6 +34,17 @@ module TaxonFiltersHelper
   end
 
   private
+
+  # The artist filter (app/overrides/artist_product_filter.rb), always last,
+  # only on the singles page and on a collection's page: the listings of
+  # cards, where an illustrator means something.
+  def artist_filter_for?(taxon)
+    return false unless taxon
+
+    singles = SinglesCatalog.taxon
+    (singles && taxon.is_or_is_descendant_of?(singles)) ||
+      (taxon.taxonomy.name == Collections::TAXONOMY_NAME && !taxon.root?)
+  end
 
   def without_singles(filter)
     singles = MainNavigationHelper::SINGLES_TAXON_NAME

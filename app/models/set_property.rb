@@ -2,7 +2,7 @@
 
 # The "set" product property: the name of the collection (a taxon of the
 # "Coleções" taxonomy) the product belongs to. See
-# app/overrides/admin_set_property_select.rb for how it's picked.
+# app/overrides/admin_property_value_select.rb for how it's picked.
 module SetProperty
   NAME = "set"
 

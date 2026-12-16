@@ -55,7 +55,8 @@ an agent is less likely to get a well-known API wrong than a bespoke schema.
 | **Origem** (country of origin) | `Spree::Taxonomy` "Origem" + one taxon per country, flag emoji after the name |
 | **Tipo** (Booster Box, ETB, …, Cartas Avulsas) | `Spree::Taxonomy` "Tipo" + one taxon per format |
 | **Coleções** (the set) | `Spree::Taxonomy` "Coleções" + one taxon per set, ordered by `released_on` |
-| Rarity, card number, set | `Spree::Property` + `Spree::ProductProperty` (`rarity`, `card_number`, `set`). `set` ("Coleção") holds a collection's name: the classic admin offers a select of the "Coleções" taxons instead of a text field (`app/overrides/admin_set_property_select.rb`), and the product page links it to the collection (`SetProperty.collection`); a name matching no collection shows as plain text |
+| Rarity, card number, set, artist | `Spree::Property` + `Spree::ProductProperty` (`rarity`, `card_number`, `set`, `artist`). `set` ("Coleção") and `artist` ("Artista") are picked from a list in the classic admin instead of typed (`PropertyChoices`, `app/overrides/admin_property_value_select.rb`) and linked on the product page (`ProductPropertiesHelper`): `set` holds a collection's name and links to it; `artist` holds a name from the `artists` table and links to Cartas Avulsas filtered by that artist. A value naming nothing current shows as plain text |
+| Artist (illustrator) | Our own `Artist` table (not a taxonomy: it isn't a way to file products, only a property value and a filter), managed under Products → Artists in the admin. Only the owner's favourite illustrators, started from `FavoriteArtists`; names kept exactly as typed (case included) and always listed alphabetically ignoring case. Renaming an artist renames the property values too |
 | Condition (NM/SP/MP/HP/D) | `Spree::OptionType` "condition" — a real variant axis (distinct SKU/price/stock/photos) |
 | **Idioma** (ENG/JPN/POR/…) | `Spree::OptionType` "language" — a variant axis too, one value per language Pokémon cards were officially printed in |
 | Grading (future: PSA/BGS) | `Spree::OptionType` "grading" — modeled since Fase 1, not yet used on any product |
@@ -169,6 +170,10 @@ dimensions as combinable checkbox filters:
   pointer away would close a menu the user deliberately clicked open.
 - **Cartas Avulsas** is a plain link and closes the row: it is a product type
   like the others in the data, but a single destination rather than a group.
+- The filter box has one more group, **Artista**, last, on the Cartas Avulsas
+  page and each collection's page only — the listings of cards
+  (`TaxonFiltersHelper#artist_filter_for?`, `app/overrides/artist_product_filter.rb`).
+  A product page's artist links to Cartas Avulsas with it ticked.
 - **Coleções** lists the seven most recent by `released_on` and ends in "Ver
   todas as coleções...", which goes to `/colecoes` — a page about the
   collections themselves, routed outside the taxon glob for that reason.

@@ -26,6 +26,13 @@ SolidusAdmin::Config.configure do |config|
       condition: -> { can?(:admin, Spree::Taxon) },
       match_path: "/collections"
     )
+  # Products → Artists (Spree::Admin::ArtistsController), same way.
+  Spree::Backend::Config.menu_items.find { |item| item.label == :products }.children <<
+    Spree::BackendConfiguration::MenuItem.new(
+      label: :artists,
+      condition: -> { can?(:admin, Artist) },
+      match_path: "/artists"
+    )
   config.import_menu_items_from_backend!
 
   # Address form with street number and neighbourhood (Brazilian addresses).

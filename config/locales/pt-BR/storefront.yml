@@ -52,6 +52,7 @@
     filters:
       title: "Filtros"
       clear: "Limpar Filtros"
+      artist: "Artista"
     navigation:
       open_menu: "Abrir menu principal"
       close_menu: "Fechar menu principal"

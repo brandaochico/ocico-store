@@ -26,6 +26,7 @@ Rails.application.routes.draw do
     namespace :admin do
       resources :shipping_profiles, except: :show
       resources :collections, except: :show
+      resources :artists, except: :show
     end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -88,6 +88,8 @@ module OcicoStore
       Spree::Property.find_or_create_by!(name: "rarity") { |p| p.presentation = "Raridade" }
       Spree::Property.find_or_create_by!(name: "card_number") { |p| p.presentation = "Número da Carta" }
       Spree::Property.find_or_create_by!(name: "set") { |p| p.presentation = "Coleção" }
+      Spree::Property.find_or_create_by!(name: Artist::PROPERTY_NAME) { |p| p.presentation = "Artista" }
+      FavoriteArtists::NAMES.each { |name| Artist.find_or_create_by!(name:) }
     end
 
     # Where the product was printed. The flag goes after the name because that's

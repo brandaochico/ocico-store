@@ -5,6 +5,9 @@
 "pt-BR":
   activerecord:
     models:
+      artist:
+        one: "Artista"
+        other: "Artistas"
       shipping_profile:
         one: "Perfil de envio"
         other: "Perfis de envio"
@@ -17,6 +20,8 @@
               sprite_too_large: "precisa ter no máximo %{size} MB"
               unreadable_sprite: "não pôde ser lida como imagem"
     attributes:
+      artist:
+        name: "Nome"
       shipping_profile:
         name: "Nome"
         weight: "Peso (kg)"
@@ -50,6 +55,12 @@
         sprite: "Sprite"
         sprite_credit_name: "Crédito do sprite"
         sprite_credit_url: "Link do crédito"
+    artist:
+      new: "Novo artista"
+      editing: "Editando %{name}"
+      index_hint: "Os ilustradores oferecidos na propriedade artista, na tela de propriedades do produto, e no filtro de artista das páginas de Cartas Avulsas e de cada coleção, sempre em ordem alfabética. Renomear um artista renomeia também nos produtos. Excluir deixa o nome nos produtos como texto, sem link."
+      confirm_delete: "Excluir o artista %{name}? Os produtos com esse nome o mantêm como texto, e o nome sai do filtro de artista."
+      name_hint: "Escrito exatamente como deve aparecer na loja: maiúsculas e minúsculas são mantidas como digitadas."
     shipping_profile:
       new: "Novo perfil de envio"
       editing: "Editando perfil de envio"
@@ -96,6 +107,8 @@
     admin:
       tab:
         collections: "Coleções"
+        artists: "Artistas"
   solidus_admin:
     menu_item:
       collections: "Coleções"
+      artists: "Artistas"

@@ -4,6 +4,9 @@
 en:
   activerecord:
     models:
+      artist:
+        one: "Artist"
+        other: "Artists"
       shipping_profile:
         one: "Shipping Profile"
         other: "Shipping Profiles"
@@ -16,6 +19,8 @@ en:
               sprite_too_large: "must be at most %{size} MB"
               unreadable_sprite: "couldn't be read as an image"
     attributes:
+      artist:
+        name: "Name"
       shipping_profile:
         name: "Name"
         weight: "Weight (kg)"
@@ -49,6 +54,12 @@ en:
         sprite: "Sprite"
         sprite_credit_name: "Sprite credit"
         sprite_credit_url: "Credit link"
+    artist:
+      new: "New Artist"
+      editing: "Editing %{name}"
+      index_hint: "The illustrators offered for the artist property on the product properties screen, and in the artist filter on the Cartas Avulsas and collection pages, always alphabetically. Renaming an artist renames it on the products too. Deleting one leaves its name on the products as plain text, no longer linked."
+      confirm_delete: "Delete the artist %{name}? Products credited to them keep the name as plain text, and it leaves the artist filter."
+      name_hint: "Spelled exactly as it should appear on the store: capitals and lowercase are kept as typed."
     shipping_profile:
       new: "New Shipping Profile"
       editing: "Editing Shipping Profile"
@@ -71,6 +82,8 @@ en:
     admin:
       tab:
         collections: "Collections"
+        artists: "Artists"
   solidus_admin:
     menu_item:
       collections: "Collections"
+      artists: "Artists"

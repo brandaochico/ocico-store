@@ -1,16 +1,20 @@
 <%#
-  A product property's value: a text field, or for the "set" property a select
-  of the collections (app/overrides/admin_set_property_select.rb). Both are
-  rendered and the one not in use is hidden and disabled, so only one is sent.
-  A value naming no current collection (one renamed since) stays selectable
-  rather than being silently dropped on the next save.
+  A product property's value: a text field, or for a property listed in
+  PropertyChoices ("set", "artist") a select of its choices
+  (app/overrides/admin_property_value_select.rb). All are rendered and the
+  ones not in use are hidden and disabled, so only one is sent. A value naming
+  nothing current (a collection or artist renamed or removed since) stays
+  selectable rather than being silently dropped on the next save.
 %>
-<% set = f.object.property_name == SetProperty::NAME %>
-<% names = SetProperty.collection_names %>
-<% names += [ f.object.value ] if set && f.object.value.present? && names.exclude?(f.object.value) %>
+<% @property_choices ||= PropertyChoices.all %>
+<% picked = @property_choices.key?(f.object.property_name) ? f.object.property_name : nil %>
 
-<%= f.text_field :value, disabled: set, style: ("display: none" if set),
+<%= f.text_field :value, disabled: picked.present?, style: ("display: none" if picked),
       data: { property_value: "text" } %>
-<%= f.select :value, names, { include_blank: true },
-      id: "#{f.field_id(:value)}_set", class: "custom-select fullwidth", disabled: !set,
-      style: ("display: none" unless set), data: { property_value: SetProperty::NAME } %>
+<% @property_choices.each do |property_name, choices| %>
+  <% current = property_name == picked %>
+  <% choices += [ f.object.value ] if current && f.object.value.present? && choices.exclude?(f.object.value) %>
+  <%= f.select :value, choices, { include_blank: true },
+        id: "#{f.field_id(:value)}_#{property_name}", class: "custom-select fullwidth", disabled: !current,
+        style: ("display: none" unless current), data: { property_value: property_name } %>
+<% end %>
