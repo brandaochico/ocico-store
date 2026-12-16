@@ -827,6 +827,11 @@ Still to do before go-live: live payment and freight credentials.
   2026-12-10). It replaced the starter
   theme's `product.js` thumbnail code, which bound on `DOMContentLoaded` and
   died after Turbo navigations; `product.js` now only updates variant prices.
+  The cursor maps over the photo itself (a cut-out's box inside the stage, not
+  the stage with its empty bands) with 20% slack at each edge
+  (`ZOOM_SLACK`): the lens reaches a card's corner while the cursor is still
+  well inside it. Mapping edge to edge over the stage took millimetre aim to
+  see a corner (owner, 2026-12-16).
 - **Image links never expire** (`app/overrides/permanent_image_urls.rb`).
   Solidus returned the Disk service's signed URL, valid five minutes, and
   pages are fragment-cached with those links inside — so images on any cached

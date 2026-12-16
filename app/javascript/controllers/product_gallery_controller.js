@@ -13,6 +13,8 @@ import { Controller } from "@hotwired/stimulus"
 // photo is fetched as soon as it's shown — on mouse devices only, phones never
 // get a magnifier — and the zoom-in cursor appears with it. If the mouse is
 // already over the photo when it arrives, the lens opens right there.
+const ZOOM_SLACK = 0.2
+
 export default class extends Controller {
   static targets = ["main", "thumbnail", "stage", "lens"]
 
@@ -55,9 +57,9 @@ export default class extends Controller {
     this.lastPointer = event
     if (!this.hasLensTarget || this.lensTarget.classList.contains("hidden")) return
 
-    const box = this.stageTarget.getBoundingClientRect()
-    const x = this.#percent((event.clientX - box.left) / box.width)
-    const y = this.#percent((event.clientY - box.top) / box.height)
+    const box = this.#imageBox()
+    const x = this.#reach((event.clientX - box.left) / box.width)
+    const y = this.#reach((event.clientY - box.top) / box.height)
     this.lensTarget.style.backgroundPosition = `${x}% ${y}%`
   }
 
@@ -120,6 +122,33 @@ export default class extends Controller {
 
   #showZoomCursor(ready) {
     if (this.hasStageTarget) this.stageTarget.classList.toggle("cursor-zoom-in", ready && this.canHover)
+  }
+
+  // Where the photo actually sits on screen. A cut-out (object-contain) is
+  // narrower than the stage, with empty bands beside it; mapping the cursor
+  // over the whole stage put the card's own edges well inside the range, out
+  // of reach. A photo that fills the stage (object-cover) maps over the stage.
+  #imageBox() {
+    const stage = this.stageTarget.getBoundingClientRect()
+    const image = this.mainTarget
+    if (!image.classList.contains("object-contain") || !image.naturalWidth) return stage
+
+    const scale = Math.min(stage.width / image.naturalWidth, stage.height / image.naturalHeight)
+    const width = image.naturalWidth * scale
+    const height = image.naturalHeight * scale
+    return {
+      left: stage.left + (stage.width - width) / 2,
+      top: stage.top + (stage.height - height) / 2,
+      width,
+      height
+    }
+  }
+
+  // Slack at the edges: the lens reaches the photo's edge while the cursor is
+  // still ZOOM_SLACK (a fraction of the photo) inside it, instead of only at
+  // its last pixel — reaching a card's corner used to take millimetre aim.
+  #reach(fraction) {
+    return this.#percent((fraction - ZOOM_SLACK) / (1 - 2 * ZOOM_SLACK))
   }
 
   #percent(fraction) {
