@@ -34,6 +34,9 @@ RSpec.describe 'Checkout', :js, type: :system do
       before do
         add_mug_to_cart
         click_button I18n.t("spree.checkout")
+        # A guest lands on the "checkout as guest" page; the order is moved
+        # to the address state before that page is served.
+        expect(page).to have_css("#guest_checkout")
       end
 
       it 'goes to address state', js: true do
@@ -440,7 +443,7 @@ RSpec.describe 'Checkout', :js, type: :system do
 
       visit products_path
       click_link bag.name
-      click_button "add-to-cart-button"
+      add_to_cart
 
       click_on I18n.t("spree.checkout")
       # edit an address field
@@ -500,10 +503,7 @@ RSpec.describe 'Checkout', :js, type: :system do
       before do
         visit products_path
         click_link bag.name
-        click_button "add-to-cart-button"
-        # Wait for the add to land: visiting the next page right away races
-        # the form's own redirect to the cart.
-        expect(page).to have_css(".cart-item", count: 2)
+        add_to_cart
       end
 
       it "redirects user back to address step" do
@@ -767,6 +767,6 @@ RSpec.describe 'Checkout', :js, type: :system do
   def add_mug_to_cart
     visit products_path
     click_link mug.name
-    click_button "add-to-cart-button"
+    add_to_cart
   end
 end

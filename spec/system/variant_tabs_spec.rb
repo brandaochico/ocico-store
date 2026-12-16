@@ -32,7 +32,7 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
     expect(page).to have_css("#variant-panel-#{nm_eng.id}[hidden]", visible: :hidden)
     expect(find("#variant_id_#{sp_jpn.id}", visible: :hidden)).to be_checked
 
-    click_button "add-to-cart-button"
+    add_to_cart
     expect(page).to have_content("SP — Levemente Jogada")
     expect(Spree::Order.last.line_items.map(&:variant)).to eq([ sp_jpn ])
   end

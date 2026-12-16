@@ -33,7 +33,7 @@ RSpec.describe 'Free shipping promotions', type: :system, js: true do
     before do
       visit products_path
       click_link "Solidus mug set"
-      click_button "add-to-cart-button"
+      add_to_cart
       checkout_as_guest
       fill_in "order_email", with: "spree@example.com"
       fill_in I18n.t("spree.name"), with: "John Smith"

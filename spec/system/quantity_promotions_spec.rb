@@ -21,7 +21,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
 
     visit products_path
     click_link "DL-44"
-    click_button I18n.t("spree.add_to_cart")
+    add_to_cart
   end
 
   it 'adding and removing items from the cart' do
@@ -33,7 +33,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
     # Add another item to our cart.
     visit products_path
     click_link "DL-44"
-    click_button I18n.t("spree.add_to_cart")
+    add_to_cart
 
     # Using the code should now succeed.
     fill_in "coupon_code", with: "PROMO"
@@ -82,7 +82,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
     visit products_path
     click_link "E-11"
     set_quantity "quantity", 2
-    click_button I18n.t("spree.add_to_cart")
+    add_to_cart
 
     # We now have 5 items total, so discount should increase.
     within("#cart_adjustments") do
@@ -115,7 +115,7 @@ RSpec.describe 'Quantity Promotions', type: :system, js: true do
       # Add two different products to our cart
       visit products_path
       click_link "E-11"
-      click_button I18n.t("spree.add_to_cart")
+      add_to_cart
       within("#cart_adjustments") do
         expect(page).to have_content(Spree::Money.new(-15).to_s)
       end

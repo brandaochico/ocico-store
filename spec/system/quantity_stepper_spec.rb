@@ -31,7 +31,7 @@ RSpec.describe 'Quantity counter', type: :system, js: true do
       expect(stepper_button("increment")).to be_disabled
       expect(page).not_to have_field("quantity", type: "number")
 
-      click_button "add-to-cart-button"
+      add_to_cart
       expect(page).to have_css("#order_line_items_attributes_0_quantity[value='2']", visible: :hidden)
     end
 
@@ -39,8 +39,7 @@ RSpec.describe 'Quantity counter', type: :system, js: true do
       stock!(2)
       visit product_path(product)
       stepper_button("increment").click
-      click_button "add-to-cart-button"
-      expect(page).to have_css(".cart-item") # let the add land before leaving
+      add_to_cart
 
       visit product_path(product)
       expect(page).not_to have_css(".quantity-stepper")
@@ -62,7 +61,7 @@ RSpec.describe 'Quantity counter', type: :system, js: true do
     before do
       stock!(3)
       visit product_path(product)
-      click_button "add-to-cart-button"
+      add_to_cart
       expect(page).to have_css(".cart-item")
     end
 

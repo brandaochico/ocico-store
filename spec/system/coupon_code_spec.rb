@@ -41,7 +41,7 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
         before do
           visit products_path
           click_link "Solidus mug set"
-          click_button "add-to-cart-button"
+          add_to_cart
           checkout_as_guest
           fill_addresses_fields_with(address)
 
@@ -96,7 +96,7 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
           before do
             visit products_path
             click_link "Solidus mug set"
-            click_button "add-to-cart-button"
+            add_to_cart
             # To Cart
             click_button I18n.t("spree.checkout")
             # To shipping method screen, address is auto-populated
@@ -123,7 +123,7 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
       before do
         visit products_path
         click_link "Solidus mug set"
-        click_button "add-to-cart-button"
+        add_to_cart
       end
 
       it "can enter a coupon code and receives success notification" do
@@ -185,7 +185,7 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
         specify do
           visit products_path
           click_link "Solidus cap"
-          click_button "add-to-cart-button"
+          add_to_cart
 
           visit cart_path
           fill_in "coupon_code", with: "onetwo"
@@ -226,7 +226,7 @@ RSpec.describe 'Coupon code promotions', type: :system, js: true do
         specify do
           visit products_path
           click_link "Solidus cap"
-          click_button "add-to-cart-button"
+          add_to_cart
 
           visit cart_path
 
