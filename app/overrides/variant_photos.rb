@@ -4,9 +4,11 @@
 # shown as a tab on the storefront's product page
 # (products/_product_gallery).
 #
-# - `tab_label`: the variant's option value codes, uppercased, in option type
-#   order, joined by " / " — "NM", "SP / JPN". The code is the option value's
-#   `name` (CatalogOptions).
+# - `tab_label`: the variant's option value codes, uppercased, joined by
+#   " / " — "NM", "SP / JPN", "NM / ENG / RF". In the order of the admin's
+#   Option Types screen (OptionType#position, which dragging rows there sets;
+#   saving it touches the products, so cached pages follow). The code is the
+#   option value's `name` (CatalogOptions).
 # - `storefront_photos`: the product's own photos (the master's) belong to the
 #   *first* variant, on top of whatever that variant has; every other variant
 #   shows only its own.
@@ -27,7 +29,8 @@ module VariantPhotos
   attr_reader :remove_image_ids
 
   def tab_label
-    option_values.sort_by { |value| value.option_type.position }.map { |value| value.name.upcase }.join(" / ")
+    option_values.sort_by { |value| [ value.option_type.position, value.option_type.id ] }
+                 .map { |value| value.name.upcase }.join(" / ")
   end
 
   def first_variant?

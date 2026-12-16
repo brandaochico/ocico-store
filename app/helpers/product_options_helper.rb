@@ -9,7 +9,7 @@ module ProductOptionsHelper
   # Mint"), in option type order: the variant summary under the product's
   # price (cart_line_items/_variant_summary) shows the selected variant's.
   def variant_option_presentations(variant)
-    variant.option_values.sort_by { |value| value.option_type.position }
+    variant.option_values.sort_by { |value| [ value.option_type.position, value.option_type.id ] }
            .to_h { |value| [ value.option_type.name, value.presentation ] }
   end
 end

@@ -15,7 +15,7 @@
 
 <% if variant %>
   <% selected = variant_option_presentations(variant) %>
-  <% option_types = variants.flat_map { |v| v.option_values.map(&:option_type) }.uniq.sort_by(&:position) %>
+  <% option_types = variants.flat_map { |v| v.option_values.map(&:option_type) }.uniq.sort_by { |type| [ type.position, type.id ] } %>
   <div class="variant-summary mb-8 flex flex-col gap-1"
        data-controller="variant-summary"
        data-action="change@document->variant-summary#update">
