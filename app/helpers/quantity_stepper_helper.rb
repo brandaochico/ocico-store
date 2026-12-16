@@ -31,11 +31,30 @@ module QuantityStepperHelper
     }
   end
 
+  # The product page is fragment-cached per product (products/show), but the
+  # counter's limit subtracts what's in *this* visitor's cart — so the cart's
+  # quantities of the product's variants must be part of the key, or the first
+  # visitor's cart decides everyone's limit. Stock changes need nothing extra:
+  # they touch the variant, which touches the product.
+  def cart_quantities_cache_key(product)
+    product.variants_including_master.ids.filter_map do |id|
+      quantity = cart_quantity_by_id(id)
+      "#{id}x#{quantity}" if quantity.positive?
+    end.join(",")
+  end
+
   private
 
-  def cart_quantity(variant)
+  def cart_quantity_by_id(variant_id)
+    cart_quantities.fetch(variant_id, 0)
+  end
+
+  def cart_quantities
     @cart_quantities ||=
       current_order&.line_items&.to_h { |item| [ item.variant_id, item.quantity ] } || {}
-    @cart_quantities.fetch(variant.id, 0)
+  end
+
+  def cart_quantity(variant)
+    cart_quantity_by_id(variant.id)
   end
 end
