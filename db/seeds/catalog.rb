@@ -87,6 +87,7 @@ module OcicoStore
     def seed_properties
       Spree::Property.find_or_create_by!(name: "rarity") { |p| p.presentation = "Raridade" }
       Spree::Property.find_or_create_by!(name: "card_number") { |p| p.presentation = "Número da Carta" }
+      Spree::Property.find_or_create_by!(name: "set") { |p| p.presentation = "Coleção" }
     end
 
     # Where the product was printed. The flag goes after the name because that's
@@ -310,6 +311,7 @@ module OcicoStore
       taxons.each { |taxon| product.taxons << taxon unless product.taxons.include?(taxon) }
       product.set_property("rarity", attrs[:rarity])
       product.set_property("card_number", attrs[:card_number])
+      product.set_property("set", attrs[:collection])
 
       attrs[:variants].each do |option_values|
         # By option values, not SKU: a variant seeded before a code was renamed

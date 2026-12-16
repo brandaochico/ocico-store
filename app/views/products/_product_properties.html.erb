@@ -10,7 +10,15 @@
           <% product_properties.each do |product_property| %>
             <tr>
               <td class="text-gray-500 pr-4 py-1"><%= product_property.property.presentation %></td>
-              <td class="py-1"><%= product_property.value %></td>
+              <td class="py-1">
+                <%# "set" names a collection: linked to it while one has that name. %>
+                <% collection = SetProperty.collection(product_property.value) if product_property.property.name == SetProperty::NAME %>
+                <% if collection %>
+                  <%= link_to collection.name, taxon_seo_url(collection), class: "text-primary hover:underline" %>
+                <% else %>
+                  <%= product_property.value %>
+                <% end %>
+              </td>
             </tr>
           <% end %>
 

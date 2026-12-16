@@ -1,0 +1,33 @@
+<%#
+  Swaps a property row's value field for the collections select while its
+  property name reads "set" (spree/admin/product_properties/_value_field).
+  Delegated from the document, so rows added with "Add product properties"
+  (cloned in the browser) follow too.
+%>
+<script>
+  (function () {
+    if (window.ocicoSetPropertySelect) return
+    window.ocicoSetPropertySelect = true
+
+    var setName = <%= raw SetProperty::NAME.to_json %>
+
+    function sync(row) {
+      var nameField = row.querySelector(".property_name input")
+      if (!nameField) return
+
+      var isSet = nameField.value.trim() === setName
+      row.querySelectorAll("[data-property-value]").forEach(function (field) {
+        var active = (field.dataset.propertyValue === setName) === isSet
+        field.disabled = !active
+        field.style.display = active ? "" : "none"
+      })
+    }
+
+    ["input", "change"].forEach(function (type) {
+      document.addEventListener(type, function (event) {
+        var cell = event.target.closest && event.target.closest(".property_name")
+        if (cell) sync(cell.closest("tr"))
+      })
+    })
+  })()
+</script>

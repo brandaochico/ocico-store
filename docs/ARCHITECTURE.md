@@ -55,7 +55,7 @@ an agent is less likely to get a well-known API wrong than a bespoke schema.
 | **Origem** (country of origin) | `Spree::Taxonomy` "Origem" + one taxon per country, flag emoji after the name |
 | **Tipo** (Booster Box, ETB, …, Cartas Avulsas) | `Spree::Taxonomy` "Tipo" + one taxon per format |
 | **Coleções** (the set) | `Spree::Taxonomy` "Coleções" + one taxon per set, ordered by `released_on` |
-| Rarity, card number | `Spree::Property` + `Spree::ProductProperty` (`rarity`, `card_number`) |
+| Rarity, card number, set | `Spree::Property` + `Spree::ProductProperty` (`rarity`, `card_number`, `set`). `set` ("Coleção") holds a collection's name: the classic admin offers a select of the "Coleções" taxons instead of a text field (`app/overrides/admin_set_property_select.rb`), and the product page links it to the collection (`SetProperty.collection`); a name matching no collection shows as plain text |
 | Condition (NM/SP/MP/HP/D) | `Spree::OptionType` "condition" — a real variant axis (distinct SKU/price/stock/photos) |
 | **Idioma** (ENG/JPN/POR/…) | `Spree::OptionType` "language" — a variant axis too, one value per language Pokémon cards were officially printed in |
 | Grading (future: PSA/BGS) | `Spree::OptionType` "grading" — modeled since Fase 1, not yet used on any product |
