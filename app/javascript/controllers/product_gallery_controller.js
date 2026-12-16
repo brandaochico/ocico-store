@@ -96,7 +96,7 @@ export default class extends Controller {
       .finally(() => this.loading.delete(url))
   }
 
-  // The lens is 2x the stage at least (its inline background-size), and one
+  // The lens is 2x the stage at least, and one
   // image pixel per screen pixel when that is bigger — otherwise a 2200px
   // photo drawn 1200px wide would throw most of its detail away on an
   // ordinary screen. A small photo still magnifies, just softer.
@@ -106,7 +106,10 @@ export default class extends Controller {
     const doubleWidth = this.stageTarget.getBoundingClientRect().width * 2
 
     this.lensTarget.style.backgroundImage = `url("${url}")`
-    this.lensTarget.style.backgroundSize = nativeWidth > doubleWidth ? `${nativeWidth}px auto` : ""
+    // Never "": the 2x default is this same inline style, so clearing it left
+    // the browser's `auto` — a small photo then drew at its own size, smaller
+    // than the stage, and hovering zoomed *out*.
+    this.lensTarget.style.backgroundSize = nativeWidth > doubleWidth ? `${nativeWidth}px auto` : "200% auto"
     this.lensTarget.classList.remove("hidden")
     if (this.lastPointer) {
       this.zoomMove(this.lastPointer)
