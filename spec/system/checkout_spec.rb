@@ -321,7 +321,7 @@ RSpec.describe 'Checkout', :js, type: :system do
       check_payment_method = create(:check_payment_method)
 
       user = create(:user)
-      create(:store_credit, user: user)
+      create(:store_credit, user: user, currency: Spree::Config.currency) # the factory defaults to USD; the store sells in BRL
       order = Spree::TestingSupport::OrderWalkthrough.up_to(:payment, user: user)
 
       allow(order).to receive_messages(available_payment_methods: [ check_payment_method, credit_card_payment_method ])

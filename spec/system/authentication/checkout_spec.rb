@@ -62,7 +62,7 @@ RSpec.feature 'Checkout', :js, type: :system do
       click_button I18n.t("spree.continue")
 
       expect(page).to have_text(I18n.t("spree.billing_address"))
-      expect(page).to have_text(/Shipping Address/i)
+      expect(page).to have_text(I18n.t("spree.shipping_address"))
 
       fill_addresses_fields_with(address)
       click_button I18n.t("spree.save_and_continue")
