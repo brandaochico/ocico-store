@@ -16,7 +16,8 @@ RSpec.describe "The product page's related categories", type: :request do
 
     list = response.body[/<ul class="product-taxons__list.*?<\/ul>/m]
     expect(list.scan(/<li[^>]*>/).size).to eq(3)
-    expect(list).to match(/China.*•.*Booster Unitário/m)
+    # The product's taxons come in no guaranteed order.
+    expect(list).to match(/China.*•.*Booster Unitário|Booster Unitário.*•.*China/m)
     expect(list.scan("•").size).to eq(1)
   end
 end
