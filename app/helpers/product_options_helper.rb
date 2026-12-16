@@ -6,10 +6,16 @@ module ProductOptionsHelper
   end
 
   # Option type name => the value's full name ("condition" => "NM — Near
-  # Mint"), in option type order: the variant summary under the product's
-  # price (cart_line_items/_variant_summary) shows the selected variant's.
+  # Mint"), in option type order, plus "origin" => the country its language
+  # maps to (LanguageOrigins), when it does: the variant summary under the
+  # product's price (cart_line_items/_variant_summary) shows the selected
+  # variant's.
   def variant_option_presentations(variant)
-    variant.option_values.sort_by { |value| [ value.option_type.position, value.option_type.id ] }
-           .to_h { |value| [ value.option_type.name, value.presentation ] }
+    presentations = variant.option_values.sort_by { |value| [ value.option_type.position, value.option_type.id ] }
+                           .to_h { |value| [ value.option_type.name, value.presentation ] }
+    origin = variant.origin_taxon
+    origin ? presentations.merge(ORIGIN_KEY => origin.name) : presentations
   end
+
+  ORIGIN_KEY = "origin"
 end

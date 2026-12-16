@@ -16,14 +16,23 @@
 <% if variant %>
   <% selected = variant_option_presentations(variant) %>
   <% option_types = variants.flat_map { |v| v.option_values.map(&:option_type) }.uniq.sort_by { |type| [ type.position, type.id ] } %>
+  <%# [key, label] per line; the country (LanguageOrigins) right after the
+      language it comes from, when any variant has one. %>
+  <% lines = option_types.flat_map do |option_type|
+       line = [ [ option_type.name, option_type.presentation ] ]
+       if option_type.name == "language" && variants.any?(&:origin_taxon)
+         line << [ ProductOptionsHelper::ORIGIN_KEY, t("storefront.product.origin") ]
+       end
+       line
+     end %>
   <div class="variant-summary mb-8 flex flex-col gap-1"
        data-controller="variant-summary"
        data-action="change@document->variant-summary#update">
-    <% option_types.each do |option_type| %>
-      <p class="font-sans-md" data-variant-summary-target="line" data-option-type="<%= option_type.name %>"
-         <%= "hidden" unless selected.key?(option_type.name) %>>
-        <%= option_type.presentation %>:
-        <span data-variant-summary-target="value"><%= selected[option_type.name] %></span>
+    <% lines.each do |key, label| %>
+      <p class="font-sans-md" data-variant-summary-target="line" data-option-type="<%= key %>"
+         <%= "hidden" unless selected.key?(key) %>>
+        <%= label %>:
+        <span data-variant-summary-target="value"><%= selected[key] %></span>
       </p>
     <% end %>
   </div>

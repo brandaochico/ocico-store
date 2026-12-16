@@ -37,6 +37,7 @@
         shipments: "Envio"
         payment: "Pagamento"
     product:
+      origin: "Origem"
       shop_now: "Comprar"
       you_may_also_like: "Você Também Pode Gostar"
       badge_new: "Novo"

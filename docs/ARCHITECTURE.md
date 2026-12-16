@@ -77,13 +77,20 @@ split into ZHT (Traditional) and CHN (Simplified; was ZHS until 2026-12-16, rena
 became D on 2026-12-16 (owner's call), in place, so variants kept their value;
 SKUs that spell the old code were left alone.
 
-**Origem and Idioma coexist, on purpose (2026-12-16).** A `language` option
-type existed once and was removed, because the printing origin decides the
-language and two places could disagree. It came back as a *variant* axis at
-the owner's request, so one card can be sold in several languages with its
-own price, stock and photos. Origem stays the product-level fact for
-navigation and import duty (`country_of_origin` still derives only from it);
-nothing ties the two together, so keep them consistent when cataloguing.
+**Origem and Idioma coexist, on purpose (2026-12-16), and Idioma drives Origem.**
+A `language` option type existed once and was removed, because the printing
+origin decides the language and two places could disagree. It came back as a
+*variant* axis at the owner's request, so one card can be sold in several
+languages with its own price, stock and photos. To keep the two from
+disagreeing, a variant's language now sets its country (`LanguageOrigins`:
+ENG→EUA, JPN→Japão, POR→Brasil, KOR→Coreia do Sul, CHN→China, IND→Indonésia
+— only the countries that have an Origem taxon, found by the flag in its
+name; other languages map to nothing). The product's Origem taxons are kept
+equal to its variants' countries whenever a variant is saved, removed or
+gets an option value (`app/overrides/variant_origin.rb`), so the País menu
+and filter find it under each; a product whose variants map to no country
+keeps the Origem picked by hand. The product page's variant summary shows
+"Origem: Japão 🇯🇵" for the selected tab.
 
 **One thing here replaced an earlier model and should not be reintroduced:**
 

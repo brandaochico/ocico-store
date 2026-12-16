@@ -73,4 +73,19 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
     click_button "NM / ENG / PSA10"
     expect(page).to have_css(".variant-summary", text: "Grading: PSA 10")
   end
+
+  it "shows the selected variant's country, from its language" do
+    origem = create(:taxonomy, name: "Origem")
+    create(:taxon, taxonomy: origem, parent: origem.root, name: "Japão 🇯🇵")
+    create(:taxon, taxonomy: origem, parent: origem.root, name: "EUA 🇺🇸")
+    nm_eng.save! # syncs the product's Origem now that the taxons exist
+
+    visit product_path(product)
+    expect(page).to have_css(".variant-summary", text: "Origem: EUA 🇺🇸")
+
+    click_button "SP / JPN"
+
+    expect(page).to have_css(".variant-summary", text: "Origem: Japão 🇯🇵")
+    expect(page).to have_content("Japão 🇯🇵")
+  end
 end
