@@ -30,4 +30,13 @@ RSpec.describe "Product description", type: :request do
 
     expect(description_html.css("script")).to be_empty
   end
+
+  it "shows nothing when there's no description" do
+    product = create(:product, description: "")
+
+    get product_path(product)
+
+    expect(description_html).to be_nil
+    expect(response.body).not_to include("descrição")
+  end
 end

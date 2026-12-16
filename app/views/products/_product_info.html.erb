@@ -4,11 +4,10 @@
   which also sanitizes it). Solidus's product_description helper only knew
   paragraphs — a single Enter vanished into the paragraph's text — and printed
   the text raw. A <div>, since simple_format writes the <p>s itself.
+  Without a description nothing is shown, not even a "no description" note.
 %>
-<div class="font-body text-body space-y-4" itemprop="description">
-  <% if product.description.present? %>
+<% if product.description.present? %>
+  <div class="font-body text-body space-y-4" itemprop="description">
     <%= simple_format(product.description) %>
-  <% else %>
-    <p><%= t('spree.product_has_no_description') %></p>
-  <% end %>
-</div>
+  </div>
+<% end %>
