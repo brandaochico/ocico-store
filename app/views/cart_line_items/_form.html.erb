@@ -7,15 +7,7 @@
 %>
 
 <%= form_for :order, url: cart_line_items_path, html: schema_properties, :onload => "setupToCartBtnPriceChangeEvt(#{product.price})" do |f| %>
-  <% if product_variants_with_options(product).any? %>
-    <div class="variant-container">
-      <% sorted_option_types(product).each_with_index do |option_type, i| %>
-        <div class="variant-selection mb-12">
-          <%= render 'cart_line_items/product_selection/option_type', product: product, option_type: option_type, index: i %>
-        </div>
-      <% end %>
-    </div>
-  <% end %>
+  <%= render 'cart_line_items/variant_summary', product: product %>
 
   <%= render 'cart_line_items/product_variants', product: product %>
 

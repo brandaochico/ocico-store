@@ -4,9 +4,9 @@
   that variant's photos: the product's own photos belong to the first variant,
   every other variant shows only its own (Spree::Variant#storefront_photos,
   app/overrides/variant_photos.rb). A variant with no photos yet shows the
-  first variant's, marked as illustrative. Tabs and the purchase options are
-  kept in step both ways: picking a tab selects that variant to buy, picking
-  options switches the tab.
+  first variant's, marked as illustrative. The tabs are also how the variant
+  to buy is picked: there's no other option selector, only a summary of the
+  selected variant's options under the price (cart_line_items/_variant_summary).
 
   A product with one variant or none shows a single gallery, no tabs.
 
@@ -44,7 +44,6 @@
                 tabindex="<%= index.zero? ? 0 : -1 %>"
                 data-variant-tabs-target="tab"
                 data-variant-id="<%= variant.id %>"
-                data-variant-tabs-option-values="<%= sorted_option_values(variant).to_json %>"
                 data-action="variant-tabs#select keydown->variant-tabs#navigate">
           <%= variant.tab_label %>
         </button>

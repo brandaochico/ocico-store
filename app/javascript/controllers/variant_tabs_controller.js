@@ -3,20 +3,19 @@ import { Controller } from "@hotwired/stimulus"
 // Variant tabs over the product gallery (products/_product_gallery): one
 // folder-style tab per variant, each showing that variant's photos.
 //
-// Kept in step with the purchase options both ways, so the photos on screen
-// are always of the variant that goes in the cart:
-// - picking a tab clicks that variant's option values in the option selector
-//   (cart_line_items/product_selection), whose legacy script then checks the
-//   matching hidden variant radio;
-// - that radio's change event (whoever caused it) switches the tab
-//   (syncFromVariant, bound on document: the radios live outside this element).
+// The tabs are how a variant is picked for purchase: picking one checks the
+// matching hidden variant radio (cart_line_items/_product_variants), which is
+// what the add-to-cart form sends. That radio's change event updates the
+// price, the quantity counter's stock limit and the variant summary under the
+// price. syncFromVariant switches the tab when the radio changes some other
+// way (bound on document: the radios live outside this element).
 export default class extends Controller {
   static targets = ["tab", "panel"]
 
   select(event) {
     const tab = event.currentTarget
     this.activate(tab)
-    this.selectOptions(tab)
+    this.selectVariant(tab)
   }
 
   syncFromVariant(event) {
@@ -47,12 +46,8 @@ export default class extends Controller {
     })
   }
 
-  // Option types in order: choosing the first one can reset the ones after it
-  // (the selector hides combinations that don't exist), so later ones go last.
-  selectOptions(tab) {
-    JSON.parse(tab.dataset.variantTabsOptionValues || "[]").forEach((id, index) => {
-      const input = document.querySelector(`input[data-option-index="${index}"][value="${id}"]`)
-      if (input && !input.checked) input.click()
-    })
+  selectVariant(tab) {
+    const radio = document.querySelector(`[data-js='variant-radio'][value="${tab.dataset.variantId}"]`)
+    if (radio && !radio.checked) radio.click()
   }
 }

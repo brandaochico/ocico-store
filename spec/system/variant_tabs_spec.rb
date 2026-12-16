@@ -2,8 +2,8 @@
 
 require 'solidus_starter_frontend_spec_helper'
 
-# The variant tabs over the product gallery stay in step with the purchase
-# options (variant_tabs_controller.js), so what's in the cart is the variant
+# The variant tabs over the product gallery are how the variant to buy is
+# picked (variant_tabs_controller.js), so what's in the cart is the variant
 # whose photos were on screen.
 RSpec.describe 'Variant tabs', type: :system, js: true do
   let!(:store) { create(:store) }
@@ -37,12 +37,20 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
     expect(Spree::Order.last.line_items.map(&:variant)).to eq([ sp_jpn ])
   end
 
-  it "switches the tab when the purchase options pick another variant" do
+  it "has no other option selector, and spells out the selected variant's options" do
     visit product_path(product)
 
-    find("label.selection-items", text: "SP — Levemente Jogada").click
-    find("label.selection-items", text: "Japonês").click
+    expect(page).not_to have_css("label.selection-items")
+    within(".variant-summary") do
+      expect(page).to have_content("Condição: NM — Near Mint")
+      expect(page).to have_content("Idioma: Inglês")
+    end
 
-    expect(selected_tab).to eq("SP / JPN")
+    click_button "SP / JPN"
+
+    within(".variant-summary") do
+      expect(page).to have_content("Condição: SP — Levemente Jogada")
+      expect(page).to have_content("Idioma: Japonês")
+    end
   end
 end

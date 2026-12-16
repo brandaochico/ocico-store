@@ -17,10 +17,7 @@
             index == 0,
             "data-js" => 'variant-radio',
             "data-js_price" => variant.price_for_options(current_pricing_options)&.money.to_s,
-            "data-option-value-ids" => sorted_option_values(variant).to_json,
-            "data-target" => "variantOptions",
-            "data-price" => variant.price_for_options(current_pricing_options)&.money&.to_html,
-            "data" => quantity_stepper_stock_data(variant)
+            "data" => quantity_stepper_stock_data(variant).merge(option_presentations: variant_option_presentations(variant).to_json)
           ) %>
 
           <%= label_tag "variant_id_#{ variant.id }" do %>

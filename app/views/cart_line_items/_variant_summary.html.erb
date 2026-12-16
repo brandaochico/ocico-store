@@ -1,0 +1,21 @@
+<%#
+  Which variant is being bought, spelled out: "Condição: SP — Levemente
+  Jogada", "Idioma: Japonês". The variant itself is picked with the tabs over
+  the gallery (products/_product_gallery), which show only the codes; this is
+  where they're explained. Kept current by variant_summary_controller.js from
+  the selected variant radio's data-option-presentations.
+%>
+<% variant = product_variants_with_options(product).first %>
+
+<% if variant %>
+  <div class="variant-summary mb-8 flex flex-col gap-1"
+       data-controller="variant-summary"
+       data-action="change@document->variant-summary#update">
+    <% variant.option_values.sort_by { |value| value.option_type.position }.each do |value| %>
+      <p class="font-sans-md">
+        <%= value.option_type.presentation %>:
+        <span data-variant-summary-target="value" data-option-type="<%= value.option_type.name %>"><%= value.presentation %></span>
+      </p>
+    <% end %>
+  </div>
+<% end %>

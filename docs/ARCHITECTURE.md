@@ -802,12 +802,15 @@ Still to do before go-live: live payment and freight credentials.
   none yet shows the first variant's under a "fotos ilustrativas" note.
   Variant photos are uploaded and removed on the classic admin's variant
   form (`app/overrides/admin_variant_photos_field.rb`); the Images tab still
-  works too. Tabs and the purchase options are kept in step both ways, so
-  the photos on screen are always of the variant that goes in the cart. The
-  legacy option selector (`product_selection_component.js`) finds the hidden
-  variant radio by `[data-option-value-ids=…]` across the whole page — the
-  tabs carry their option ids under a different attribute for that reason;
-  sharing the name made it click a tab instead of the radio.
+  works too. The tabs are also the only way to pick the variant to buy: a
+  tab checks the hidden variant radio the add-to-cart form sends, and its
+  change updates the price, the quantity counter's stock limit and the line
+  under the price that spells the options out ("Condição: SP — Levemente
+  Jogada", `cart_line_items/_variant_summary`). The starter theme's option
+  selector (one clickable list per option type, styled only for options
+  named Color or Size) and its `product_selection_component.js` were removed
+  on 2026-12-16 (owner's call): with the tabs it was a second control for
+  the same choice.
 - **Product page gallery** (`products/_gallery_panel`, Stimulus
   `product_gallery_controller.js`): the selected image at up to 600px, every
   image of the variant (or product) as a thumbnail — a column on its left from lg up, a row

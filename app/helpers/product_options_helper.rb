@@ -5,18 +5,11 @@ module ProductOptionsHelper
     product.variants_and_option_values_for(current_pricing_options)
   end
 
-  def sorted_option_values(variant)
-    variant.option_values.sort_by { |value| value.option_type.position }.map(&:id)
-  end
-
-  def sorted_option_types(product)
-    product.option_types.sort_by(&:position)
-  end
-
-  # move to model
-  def option_values(product:, option_type:)
-    product.variants.map do |variant|
-      variant.option_values.find { |option_value| option_value.option_type_id == option_type.id }
-    end.compact.uniq
+  # Option type name => the value's full name ("condition" => "NM — Near
+  # Mint"), in option type order: the variant summary under the product's
+  # price (cart_line_items/_variant_summary) shows the selected variant's.
+  def variant_option_presentations(variant)
+    variant.option_values.sort_by { |value| value.option_type.position }
+           .to_h { |value| [ value.option_type.name, value.presentation ] }
   end
 end
