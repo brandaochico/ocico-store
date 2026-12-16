@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The option values the catalog's variants are built from (Spree::OptionType
-# "condition" and "language"), shared by db/seeds/catalog.rb and the migration
+# "condition", "language" and "holo"), shared by db/seeds/catalog.rb and the migration
 # that brought them to databases seeded before they existed.
 #
 # Each value's `name` is the short code the storefront's variant tabs show,
@@ -34,5 +34,14 @@ module CatalogOptions
     [ "nld", "Holandês" ],
     [ "rus", "Russo" ],
     [ "pol", "Polonês" ]
+  ].freeze
+
+  # The card's holofoil pattern. A variant axis (a Reverse Foil and a Foil of
+  # the same card are different stock), so it shows in the variant tabs.
+  HOLOS = [
+    [ "f", "F — Foil" ],
+    [ "rf", "RF — Reverse Foil" ],
+    [ "sf", "SF — Shattered Foil" ],
+    [ "cf", "CF — Cosmos Foil" ]
   ].freeze
 end
