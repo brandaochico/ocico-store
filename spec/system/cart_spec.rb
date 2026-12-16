@@ -42,21 +42,6 @@ RSpec.describe 'Cart', type: :system do
     end
   end
 
-  skip 'allows you to empty the cart', js: true do
-    create(:product_in_stock, name: "Solidus mug set")
-    visit products_path
-    click_link "Solidus mug set"
-    click_button "add-to-cart-button"
-
-    expect(page).to have_content("Solidus mug set")
-    click_on "Empty Cart"
-    expect(page).to have_content(I18n.t("spree.your_cart_is_empty"))
-
-    within "#link-to-cart" do
-      expect(page.text).to eq('')
-    end
-  end
-
   # regression for https://github.com/spree/spree/issues/2276
   context "product contains variants but no option values" do
     let(:variant) { create(:variant) }
