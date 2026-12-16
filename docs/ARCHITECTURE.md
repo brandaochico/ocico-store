@@ -52,11 +52,12 @@ an agent is less likely to get a well-known API wrong than a bespoke schema.
 | Concept | Solidus mechanism |
 |---|---|
 | Card / product | `Spree::Product` (one product per card or sealed item) |
-| **Origem** (country of origin *and* language) | `Spree::Taxonomy` "Origem" + one taxon per country, flag emoji after the name |
+| **Origem** (country of origin) | `Spree::Taxonomy` "Origem" + one taxon per country, flag emoji after the name |
 | **Tipo** (Booster Box, ETB, …, Cartas Avulsas) | `Spree::Taxonomy` "Tipo" + one taxon per format |
 | **Coleções** (the set) | `Spree::Taxonomy` "Coleções" + one taxon per set, ordered by `released_on` |
 | Rarity, card number | `Spree::Property` + `Spree::ProductProperty` (`rarity`, `card_number`) |
-| Condition (NM/LP/MP/HP/DMG) | `Spree::OptionType` "condition" — a real variant axis (distinct SKU/price/stock) |
+| Condition (NM/SP/MP/HP/D) | `Spree::OptionType` "condition" — a real variant axis (distinct SKU/price/stock/photos) |
+| **Idioma** (ENG/JPN/POR/…) | `Spree::OptionType` "language" — a variant axis too, one value per language Pokémon cards were officially printed in |
 | Grading (future: PSA/BGS) | `Spree::OptionType` "grading" — modeled since Fase 1, not yet used on any product |
 | SKU | `Spree::Variant#sku` |
 | Country of origin (import duty) | `country_of_origin` column on `spree_products`, **derived from the Origem taxon** — product-level, not variant-level |
@@ -64,12 +65,26 @@ an agent is less likely to get a well-known API wrong than a bespoke schema.
 Those three taxonomies are the whole navigation: the header lists them (see
 "Storefront navigation" below) and the search sidebar filters by them.
 
-**Two things here replaced an earlier model and should not be reintroduced:**
+**Option values carry their own short code.** Each value's `name` is the
+code the storefront's variant tabs show, uppercased (`nm` → "NM", `jpn` →
+"JPN"); the `presentation` is the long form in the purchase options. The
+lists live in `CatalogOptions` (`app/models/catalog_options.rb`), shared by
+the seed and by the migration that brought them to existing databases
+(production seeds only once). Languages use ISO 639-2 codes, except Chinese,
+split by script into ZHT and ZHS. LP was renamed SP (Slightly Played) and DMG
+became D on 2026-12-16 (owner's call), in place, so variants kept their value;
+SKUs that spell the old code were left alone.
 
-- There is no `language` option type any more. In the TCG the printing origin
-  decides the language, so keeping both meant two places to get the same fact
-  wrong; Origem is the single source, and `country_of_origin` derives from it
-  rather than being entered separately.
+**Origem and Idioma coexist, on purpose (2026-12-16).** A `language` option
+type existed once and was removed, because the printing origin decides the
+language and two places could disagree. It came back as a *variant* axis at
+the owner's request, so one card can be sold in several languages with its
+own price, stock and photos. Origem stays the product-level fact for
+navigation and import duty (`country_of_origin` still derives only from it);
+nothing ties the two together, so keep them consistent when cataloguing.
+
+**One thing here replaced an earlier model and should not be reintroduced:**
+
 - There is no "Set" taxonomy. It was renamed to "Coleções" in place, so
   existing taxon/product links survived.
 
@@ -777,9 +792,25 @@ Still to do before go-live: live payment and freight credentials.
   a URL that 404'd forever. Now such a variant is dropped and regenerated
   when its link is next fetched (the hook is on `VariantWithRecord#processed`,
   which the proxy route runs).
-- **Product page gallery** (`products/_product_gallery`, Stimulus
+- **Variant tabs** (`products/_product_gallery`, Stimulus
+  `variant_tabs_controller.js`): a product with two or more variants shows
+  one folder-style tab per variant over the gallery, named by its option
+  codes joined by " / " ("NM", "SP / JPN" — `Spree::Variant#tab_label`, in
+  `app/overrides/variant_photos.rb`). Each tab has its own gallery
+  (`products/_gallery_panel`): the product's own (master) photos belong to
+  the *first* variant, every other variant shows only its own, and one with
+  none yet shows the first variant's under a "fotos ilustrativas" note.
+  Variant photos are uploaded and removed on the classic admin's variant
+  form (`app/overrides/admin_variant_photos_field.rb`); the Images tab still
+  works too. Tabs and the purchase options are kept in step both ways, so
+  the photos on screen are always of the variant that goes in the cart. The
+  legacy option selector (`product_selection_component.js`) finds the hidden
+  variant radio by `[data-option-value-ids=…]` across the whole page — the
+  tabs carry their option ids under a different attribute for that reason;
+  sharing the name made it click a tab instead of the radio.
+- **Product page gallery** (`products/_gallery_panel`, Stimulus
   `product_gallery_controller.js`): the selected image at up to 600px, every
-  image of the product as a thumbnail — a column on its left from lg up, a row
+  image of the variant (or product) as a thumbnail — a column on its left from lg up, a row
   below on phones, none at all for a single image — and a hover magnifier
   for mouse users only. The main image is its own `gallery` variant, made at
   1200px though shown at 600, so it stays sharp on high-density screens
