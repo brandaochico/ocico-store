@@ -56,6 +56,7 @@ module OcicoStore
       condition = find_or_create_option_type("condition", "Condição", CatalogOptions::CONDITIONS)
       find_or_create_option_type("language", "Idioma", CatalogOptions::LANGUAGES)
       find_or_create_option_type("holo", "Holo", CatalogOptions::HOLOS)
+      find_or_create_option_type("stamp", "Stamp", CatalogOptions::STAMPS)
 
       # Modeled now, not used on any sample product yet — ready for when
       # graded card inventory becomes a real SKU line (see Fase 6+).

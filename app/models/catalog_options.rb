@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 # The option values the catalog's variants are built from (Spree::OptionType
-# "condition", "language" and "holo"), shared by db/seeds/catalog.rb and the migration
-# that brought them to databases seeded before they existed.
+# "condition", "language", "holo" and "stamp"), shared by db/seeds/catalog.rb and the
+# migrations that brought them to databases seeded before they existed.
 #
 # Each value's `name` is the short code the storefront's variant tabs show,
-# uppercased (Spree::Variant#tab_label, app/overrides/variant_photos.rb).
+# uppercased (Spree::Variant#tab_label, app/overrides/variant_photos.rb) —
+# except for the option types in TAB_LABELS.
 module CatalogOptions
   CONDITIONS = [
     [ "nm", "NM — Near Mint" ],
@@ -49,4 +50,19 @@ module CatalogOptions
     [ "mb", "MB — Master Ball Reverse" ],
     [ "er", "ER — Energy Reverse" ]
   ].freeze
+
+  # A stamp printed on the card (a promo of the same card without one is
+  # different stock, so it's a variant axis). More are added in the admin,
+  # under Products → Option Types → Stamp. The `name` here is never shown: a
+  # stamped variant's tab says just "Stamp" (TAB_LABELS), and the summary under
+  # the price names which one ("Stamp: Pre-Release").
+  STAMPS = [
+    [ "holiday_calendar", "Holiday Calendar" ],
+    [ "pre_release", "Pre-Release" ],
+    [ "league", "League" ]
+  ].freeze
+
+  # Option types whose values all show one fixed word in the variant tabs
+  # instead of their own code (owner's call, 2026-12-17).
+  TAB_LABELS = { "stamp" => "Stamp" }.freeze
 end

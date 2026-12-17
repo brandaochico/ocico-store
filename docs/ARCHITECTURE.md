@@ -60,6 +60,7 @@ an agent is less likely to get a well-known API wrong than a bespoke schema.
 | Condition (NM/SP/MP/HP/D) | `Spree::OptionType` "condition" — a real variant axis (distinct SKU/price/stock/photos) |
 | **Idioma** (ENG/JPN/POR/…) | `Spree::OptionType` "language" — a variant axis too, one value per language Pokémon cards were officially printed in |
 | Holo (F/RF/SF/CF/CI/PB/MB/ER) | `Spree::OptionType` "holo" — the holofoil pattern (Foil, Reverse Foil, Shattered Foil, Cosmos Foil, Cracked Ice, Poké Ball Reverse, Master Ball Reverse, Energy Reverse), a variant axis since a Reverse Foil and a Foil of one card are separate stock (`CatalogOptions::HOLOS`) |
+| Stamp (Holiday Calendar/Pre-Release/League) | `Spree::OptionType` "stamp" — a variant axis too: the stamped promo and the plain card are separate stock (`CatalogOptions::STAMPS`). More are added in the admin's Option Types screen (no screen of its own — owner's call). Its values have no code: a stamped variant's tab says just "Stamp" ("NM / ENG / Stamp", `CatalogOptions::TAB_LABELS`) and the summary under the price names it ("Stamp: Pre-Release"). Not a product property, because it belongs to one variant, not the card |
 | Grading (future: PSA/BGS) | `Spree::OptionType` "grading" — modeled since Fase 1, not yet used on any product |
 | SKU | `Spree::Variant#sku` |
 | Country of origin (import duty) | `country_of_origin` column on `spree_products`, **derived from the Origem taxon** — product-level, not variant-level |

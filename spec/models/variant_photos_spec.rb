@@ -26,6 +26,15 @@ RSpec.describe "Variant photos and tab label" do
       expect(first.tab_label).to eq("NM")
       expect(second.reload.tab_label).to eq("SP / JPN")
     end
+
+    it "says just Stamp for a stamp, whichever it is" do
+      stamp = create(:option_type, name: "stamp", presentation: "Stamp", position: 3)
+      league = create(:option_value, option_type: stamp, name: "league", presentation: "League")
+      product.option_types << stamp
+      stamped = create(:variant, product:, option_values: [ league, nm ])
+
+      expect(stamped.tab_label).to eq("NM / Stamp")
+    end
   end
 
   describe "#storefront_photos" do

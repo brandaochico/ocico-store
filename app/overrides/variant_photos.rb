@@ -5,8 +5,9 @@
 # (products/_product_gallery).
 #
 # - `tab_label`: the variant's option value codes, uppercased, joined by
-#   " / " — "NM", "SP / JPN", "NM / ENG / RF". In the order of the admin's
-#   Option Types screen (OptionType#position, which dragging rows there sets;
+#   " / " — "NM", "SP / JPN", "NM / ENG / RF"; a stamp, whichever, shows as
+#   "Stamp" (CatalogOptions::TAB_LABELS): "NM / ENG / Stamp". In the order of
+#   the admin's Option Types screen (OptionType#position, which dragging rows there sets;
 #   saving it touches the products, so cached pages follow). The code is the
 #   option value's `name` (CatalogOptions).
 # - `storefront_photos`: the product's own photos (the master's) belong to the
@@ -30,7 +31,8 @@ module VariantPhotos
 
   def tab_label
     option_values.sort_by { |value| [ value.option_type.position, value.option_type.id ] }
-                 .map { |value| value.name.upcase }.join(" / ")
+                 .map { |value| CatalogOptions::TAB_LABELS.fetch(value.option_type.name) { value.name.upcase } }
+                 .join(" / ")
   end
 
   def first_variant?
