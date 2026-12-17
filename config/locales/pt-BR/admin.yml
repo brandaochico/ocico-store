@@ -34,6 +34,7 @@
         sprite_credit_url: "Link do crédito"
       spree/product:
         featured: "Destaque na home"
+        market_value: "Valor de mercado"
         show_on_banner: "Mostrar no banner"
   admin:
     collection:
@@ -71,6 +72,7 @@
       form_hint: "Peso em kg e medidas em cm, do pacote como é enviado (com embalagem)."
     product:
       featured_hint: "Aparece nos destaques do topo da página inicial (até 4, os editados mais recentemente primeiro)."
+      market_value_hint: "Só para produtos em destaque. Aparece riscado ao lado do preço no card da página inicial, como numa promoção; em branco, nenhum dos dois aparece. Desmarcar \"Destaque na home\" apaga o valor."
       show_on_banner_hint: "Aparece no banner da página inicial, que passa de um para o outro com setas (até 3, os editados mais recentemente primeiro). Nenhum marcado: sem banner."
     variant:
       photos: "Fotos da variante"

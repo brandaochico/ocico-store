@@ -6,4 +6,21 @@
     </label>
     <p class="field-hint"><%= t("admin.product.featured_hint") %></p>
   <% end %>
+
+  <%# Only a featured product has a market value (app/overrides/product_market_value.rb):
+      the field is disabled while the box above is unchecked. A number field,
+      so it posts "89.90" whichever way the browser shows the decimals. %>
+  <%= f.field_container :market_value do %>
+    <%= f.label :market_value, Spree::Product.human_attribute_name(:market_value) %>
+    <%= f.number_field :market_value, step: "0.01", min: "0.01", class: "fullwidth", disabled: !f.object.featured? %>
+    <%= f.error_message_on :market_value %>
+    <p class="field-hint"><%= t("admin.product.market_value_hint") %></p>
+  <% end %>
+  <script>
+    (() => {
+      const featured = document.getElementById("product_featured")
+      const marketValue = document.getElementById("product_market_value")
+      featured?.addEventListener("change", () => { marketValue.disabled = !featured.checked })
+    })()
+  </script>
 </div>

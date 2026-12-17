@@ -39,6 +39,8 @@
     product:
       origin: "Origem"
       shop_now: "Comprar"
+      market_value: "Valor de mercado:"
+      our_price: "Nosso preço:"
       you_may_also_like: "Você Também Pode Gostar"
       badge_new: "Novo"
       combination_unavailable: "Combinação indisponível"

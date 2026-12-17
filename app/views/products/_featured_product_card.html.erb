@@ -11,6 +11,8 @@
     (a name on two lines) and every photo the same height. %>
 <%# The whole card is the link to the product; the "Comprar" button is only
     its look (a span — a link can't hold another link). %>
+<% market_value = product.market_value_money(current_pricing_options) %>
+<% price = product.featured_card_price(current_pricing_options) if market_value %>
 <%= link_to product, class: "group flex flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
   <% image = product.gallery.images.first %>
   <div class="relative aspect-square w-full lg:aspect-auto lg:min-h-0">
@@ -21,12 +23,39 @@
     )) %>
   </div>
   <%# White footer band behind the name and the button, rounded like the card's
-      bottom edge. A container, so the button can be narrower on a narrow card
-      (four across) than on a wide one. %>
+      bottom edge. A container, so the price line below lays itself out by the
+      card's own width. %>
   <div class="@container flex flex-1 flex-col gap-y-3 bg-white px-4 py-4 rounded-b-lg md:px-6 md:py-5 md:rounded-b-xl lg:gap-y-4 lg:px-5 lg:py-6 lg:rounded-b-2xl">
     <span class="text-black text-body-md font-heading md:text-h6 lg:text-h5 xl:text-h4"><%= product.name %></span>
-    <div class="mt-auto flex">
-      <%= render partial: "shared/call_to_action", locals: { label: t("storefront.product.shop_now"), as_span: true, additional_classes: "px-4! group-hover:bg-primary-dark @min-[24rem]:px-7!" } %>
-    </div>
+    <% if market_value && price %>
+      <%# Shown as a sale: the market value struck through, centered on the
+          card, and the price itself, bold, at the end of the button's line —
+          from 18rem of band up (four cards across from about 1440px, two or
+          three always). The button is a little narrower on a four-across card to
+          make room (on every card, so they match);
+          when the sides can't be equal the market value sits between the
+          button and the price instead of on the card's exact center. A
+          narrower band (phones, four across on a smaller laptop) puts the two
+          values on a line of their own above the button — the values' box is
+          `contents` on the wide layout, so its two children become cells of
+          the grid. %>
+      <div class="mt-auto flex flex-col gap-y-3 @min-[18rem]:grid @min-[18rem]:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] @min-[18rem]:items-center @min-[18rem]:gap-x-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 font-body text-body-sm whitespace-nowrap @min-[18rem]:contents @min-[24rem]:text-body-md">
+          <s class="text-gray-400 decoration-gray-400 @min-[18rem]:col-start-2 @min-[18rem]:row-start-1 @min-[18rem]:justify-self-center">
+            <span class="sr-only"><%= t("storefront.product.market_value") %></span>
+            <%= market_value.to_html %>
+          </s>
+          <strong class="font-bold text-black @min-[18rem]:col-start-3 @min-[18rem]:row-start-1 @min-[18rem]:justify-self-end">
+            <span class="sr-only"><%= t("storefront.product.our_price") %></span>
+            <%= price.to_html %>
+          </strong>
+        </div>
+        <%= render partial: "shared/call_to_action", locals: { label: t("storefront.product.shop_now"), as_span: true, additional_classes: "px-4! group-hover:bg-primary-dark @min-[18rem]:col-start-1 @min-[18rem]:row-start-1 @min-[24rem]:px-7!" } %>
+      </div>
+    <% else %>
+      <div class="mt-auto flex">
+        <%= render partial: "shared/call_to_action", locals: { label: t("storefront.product.shop_now"), as_span: true, additional_classes: "px-4! group-hover:bg-primary-dark @min-[24rem]:px-7!" } %>
+      </div>
+    <% end %>
   </div>
 <% end %>

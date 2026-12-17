@@ -20,6 +20,8 @@ en:
       shop_all: "See all"
     product:
       shop_now: "Buy now"
+      market_value: "Market value:"
+      our_price: "Our price:"
       you_may_also_like: "You May Also Like"
       badge_new: "New"
       gallery:

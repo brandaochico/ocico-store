@@ -211,7 +211,7 @@ products in database order, split in fours):
 
 | Block | Products |
 |---|---|
-| Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4 |
+| Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4; one with a **Valor de mercado** (`spree_products.market_value`) shows it struck through next to its first variant's price, as a sale |
 | Cartas em Destaque | newest singles ("Cartas Avulsas"); "Ver tudo" links to that listing |
 | Catalog call to action | newest sealed products (everything not a single) |
 | Chegaram Agora | newest products overall |
@@ -234,7 +234,12 @@ The featured row is sized in the browser: `fill_viewport_controller.js`
 measures what's left of the screen below the row's top (the header's height
 changes with the width and a flash message can sit above), and the cards are
 two rows of the row's CSS subgrid, so their bands share one height and the
-photos above them another.
+photos above them another. The market value only exists on a featured
+product — `app/overrides/product_market_value.rb` clears it on save
+otherwise, and the classic admin's field is disabled while the checkbox is
+off. Where the card is too narrow for the button, the market value and the
+price on one line (four across below about 1440px, and phones), a container
+query moves the two values to a line of their own above the button.
 
 ## Payment (Fase 2 — cards on Stripe, Pix/Boleto on Mercado Pago)
 

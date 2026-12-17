@@ -51,6 +51,26 @@ RSpec.describe 'Home page', type: :request do
       expect(cards.first.text).to include("Destaque", "Comprar")
       expect(cards.first.css("a")).to be_empty
     end
+
+    it "show a market value struck through next to the first variant's price, as a sale" do
+      featured = product("Destaque", days_ago: 1, featured: true)
+      featured.update!(market_value: 1250)
+      create(:variant, product: featured, price: 999.9).update!(position: 1)
+      create(:variant, product: featured, price: 500).update!(position: 2)
+
+      get root_path
+
+      expect(cards.first.at_css("s").text.squish).to eq("Valor de mercado: R$1.250,00")
+      expect(cards.first.at_css("strong").text.squish).to eq("Nosso preço: R$999,90")
+    end
+
+    it "show neither value without a market value" do
+      product("Destaque", days_ago: 1, featured: true)
+
+      get root_path
+
+      expect(cards.first.css("s, strong")).to be_empty
+    end
   end
 
   it "fills 'Cartas em Destaque' with the newest singles and links it to the singles listing" do

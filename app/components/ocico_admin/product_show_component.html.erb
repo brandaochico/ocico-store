@@ -143,9 +143,12 @@
             value: f.object.discontinue_on&.to_date
           ) %>
           <%= f.checkbox(:promotionable, hint: t(".hints.promotionable_html")) %>
-          <%# ocico: "Destaque na home" and "Show on banner" (app/overrides/product_home_featured.rb,
-              product_home_banner.rb). f.checkbox adds the hidden "0" that makes unchecking stick. %>
+          <%# ocico: "Destaque na home", its "Valor de mercado" and "Show on banner"
+              (app/overrides/product_home_featured.rb, product_market_value.rb, product_home_banner.rb).
+              f.checkbox adds the hidden "0" that makes unchecking stick. The market value is
+              cleared on save while the product isn't featured. %>
           <%= f.checkbox(:featured, hint: t("admin.product.featured_hint")) %>
+          <%= f.text_field(:market_value, type: :number, step: "0.01", min: "0.01", hint: t("admin.product.market_value_hint")) %>
           <%= f.checkbox(:show_on_banner, hint: t("admin.product.show_on_banner_hint")) %>
         <% end %>
 
