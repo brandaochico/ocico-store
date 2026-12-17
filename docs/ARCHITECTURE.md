@@ -204,6 +204,18 @@ chaining two scopes onto one `joins(:taxons)` asks a single joined row to match
 two different taxons at once, so combining any two filters silently returned
 nothing — a failure that surfaces as "no products found" rather than an error.
 
+**Breadcrumbs follow the header, not the taxonomy tree**
+(`app/components/breadcrumbs_component.rb`). The generator's version put a
+"Produtos" crumb before every category and linked each taxonomy's *root*
+taxon, whose listing is every product in that taxonomy — i.e. every product,
+unfiltered — so climbing back from a collection landed on a meaningless page.
+Now a collection sits under `/colecoes` (`Início / Coleções / Obsidian
+Flames`), a product type under `/products`, and Cartas Avulsas and the
+countries directly under Início (top-level in the header; the countries have
+no page of their own). A product page follows the primary taxon if an admin
+picked one, else the product's collection, else its type. Taxonomies the
+header doesn't list keep the generator's trail.
+
 ## Home page blocks
 
 `HomeController` picks each block on purpose (it used to be the first twelve

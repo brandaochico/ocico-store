@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
 class BreadcrumbsComponent < ViewComponent::Base
-  attr_reader :taxon, :item_classes, :separator, :separator_classes, :container_classes, :wrapper_classes, :order
+  TYPE_TAXONOMY_NAME = "Tipo"
+
+  attr_reader :taxon, :product, :item_classes, :separator, :separator_classes, :container_classes, :wrapper_classes, :order
 
   def initialize(
     taxon:,
     order:,
+    product: nil,
     item_classes: nil,
     separator: "/",
     separator_classes: nil,
@@ -13,6 +16,7 @@ class BreadcrumbsComponent < ViewComponent::Base
     wrapper_classes: nil
   )
     @taxon = taxon
+    @product = product
     @item_classes = item_classes
     @separator = raw(separator)
     @separator_classes = separator_classes
@@ -64,9 +68,14 @@ class BreadcrumbsComponent < ViewComponent::Base
   def generate_crumbs
     crumbs = [ { name: t("spree.home"), url: helpers.root_path } ]
     append_dynamic_crumbs(crumbs)
-    add_taxon_crumbs(crumbs) if taxon
-    add_product_crumb(crumbs) if product_page?
-    crumbs
+    if crumb_taxon
+      add_taxon_crumbs(crumbs, crumb_taxon)
+    elsif product_page?
+      add_product_crumb(crumbs)
+    end
+    # A page listing a product type with ?taxon= would otherwise say
+    # "Produtos" twice: once for /products, once as the type's section.
+    crumbs.uniq { |crumb| crumb[:url] }
   end
 
   def append_dynamic_crumbs(crumbs)
@@ -101,17 +110,69 @@ class BreadcrumbsComponent < ViewComponent::Base
       "products" => {
         "index" => [ { name: t("spree.products"), url: helpers.products_path } ]
       },
+      "collections" => {
+        "index" => [ collections_crumb ]
+      },
       "checkouts" => {
         "edit" => [ { name: t("spree.checkout"), url: checkout_state_path(request.params[:action]) } ]
       }
     }
   end
 
-  # Adds the taxon and its ancestors to the breadcrumbs array.
-  def add_taxon_crumbs(crumbs)
-    add_product_crumb(crumbs)
-    crumbs.concat(taxon.ancestors.map { |ancestor| { name: ancestor.name, url: helpers.nested_taxons_path(ancestor.permalink) } })
-    crumbs << { name: taxon.name, url: helpers.nested_taxons_path(taxon.permalink) }
+  # The taxon a page sits under: the one it lists or, on a product page, the
+  # one an admin picked as primary, else the product's collection, else its
+  # type (Booster Box, Cartas Avulsas...).
+  def crumb_taxon
+    return @crumb_taxon if defined?(@crumb_taxon)
+
+    @crumb_taxon = taxon || (product_taxon if product && product_page?)
+  end
+
+  def product_taxon
+    product.primary_taxon ||
+      product_taxon_in(Collections::TAXONOMY_NAME) ||
+      product_taxon_in(TYPE_TAXONOMY_NAME)
+  end
+
+  def product_taxon_in(taxonomy_name)
+    product.taxons.joins(:taxonomy).where(spree_taxonomies: { name: taxonomy_name }).where.not(parent_id: nil).first
+  end
+
+  # The trail follows the header, not Solidus's taxonomy tree. Each taxonomy's
+  # root taxon is skipped: its listing is every product in the taxonomy, i.e.
+  # every product, unfiltered. In its place goes the page the header offers
+  # for that taxonomy — /colecoes for a collection, /products for a product
+  # type. Cartas Avulsas and the countries are top-level in the header (the
+  # countries have no page of their own), so they follow Início directly.
+  # Taxonomies the header doesn't list keep the generator's trail.
+  def add_taxon_crumbs(crumbs, taxon)
+    trail = [ *taxon.ancestors, taxon ]
+
+    case taxon.taxonomy.name
+    when Collections::TAXONOMY_NAME
+      crumbs << collections_crumb
+    when TYPE_TAXONOMY_NAME
+      crumbs << products_crumb unless trail.any? { |node| node.name == MainNavigationHelper::SINGLES_TAXON_NAME }
+    when LanguageOrigins::TAXONOMY_NAME
+      nil
+    else
+      add_product_crumb(crumbs)
+      return crumbs.concat(trail.map { |node| taxon_crumb(node) })
+    end
+
+    crumbs.concat(trail.reject(&:root?).map { |node| taxon_crumb(node) })
+  end
+
+  def taxon_crumb(taxon)
+    { name: taxon.name, url: helpers.taxon_seo_url(taxon) }
+  end
+
+  def collections_crumb
+    { name: t("storefront.navigation.collections"), url: helpers.collections_path }
+  end
+
+  def products_crumb
+    { name: t("spree.products"), url: helpers.products_path }
   end
 
   # Adds order and order number to breadcrumbs on the order show page.
@@ -126,7 +187,7 @@ class BreadcrumbsComponent < ViewComponent::Base
   def add_product_crumb(crumbs)
     return if crumbs.any? { |crumb| crumb[:name] == t("spree.products") }
 
-    crumbs << { name: t("spree.products"), url: helpers.products_path }
+    crumbs << products_crumb
   end
 
   def order_page?

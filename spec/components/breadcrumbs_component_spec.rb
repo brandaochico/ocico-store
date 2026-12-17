@@ -9,6 +9,10 @@ RSpec.describe BreadcrumbsComponent, type: :component do
     page.all('a[itemprop=item]').map(&:text)
   end
 
+  let(:breadcrumb_links) do
+    page.all('a[itemprop=item]').map { |link| [ link.text, link[:href] ] }
+  end
+
   shared_context 'with no taxon and no order' do
     let(:taxon) { nil }
     let(:order) { nil }
@@ -161,6 +165,99 @@ RSpec.describe BreadcrumbsComponent, type: :component do
         expect(breadcrumb_items[-3]).to eq(I18n.t("spree.home"))
         expect(breadcrumb_items[-2]).to eq(I18n.t("spree.orders"))
         expect(breadcrumb_items[-1]).to eq(order.number)
+      end
+    end
+  end
+
+  # The trail follows the header rather than Solidus's taxonomy tree: the root
+  # taxon of each taxonomy lists every product, so it never appears.
+  describe 'the trail for the header\'s taxonomies' do
+    def taxon_in(taxonomy_name, name)
+      taxonomy = Spree::Taxonomy.find_by(name: taxonomy_name) || create(:taxonomy, name: taxonomy_name)
+      create(:taxon, name:, taxonomy:, parent: taxonomy.root)
+    end
+
+    def render_at(url, taxon: nil, product: nil)
+      with_request_url(url) do
+        render_inline(described_class.new(taxon:, product:, order: nil))
+      end
+    end
+
+    let(:home) { [ I18n.t("spree.home"), "/" ] }
+    let(:collections) { [ I18n.t("storefront.navigation.collections"), "/colecoes" ] }
+    let(:products) { [ I18n.t("spree.products"), "/products" ] }
+
+    it 'puts a collection under the page listing every collection' do
+      collection = taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
+      render_at("/t/#{collection.permalink}", taxon: collection)
+
+      expect(breadcrumb_links).to eq([ home, collections, [ "Obsidian Flames", "/t/#{collection.permalink}" ] ])
+    end
+
+    it 'puts a product type under all products' do
+      boxes = taxon_in("Tipo", "Booster Box")
+      render_at("/t/#{boxes.permalink}", taxon: boxes)
+
+      expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("spree.products"), "Booster Box" ])
+    end
+
+    it 'puts the singles right after Início, as the header does' do
+      singles = taxon_in("Tipo", MainNavigationHelper::SINGLES_TAXON_NAME)
+      render_at("/t/#{singles.permalink}", taxon: singles)
+
+      expect(breadcrumb_items).to eq([ I18n.t("spree.home"), MainNavigationHelper::SINGLES_TAXON_NAME ])
+    end
+
+    it 'puts a country right after Início, since the countries have no page' do
+      japan = taxon_in(LanguageOrigins::TAXONOMY_NAME, "Japão 🇯🇵")
+      render_at("/t/#{japan.permalink}", taxon: japan)
+
+      expect(breadcrumb_items).to eq([ I18n.t("spree.home"), "Japão 🇯🇵" ])
+    end
+
+    it 'gives the page listing every collection its own crumb' do
+      render_at("/colecoes")
+
+      expect(breadcrumb_links).to eq([ home, collections ])
+    end
+
+    it 'says Produtos once on all products filtered by a product type' do
+      boxes = taxon_in("Tipo", "Booster Box")
+      render_at("/products?taxon=#{boxes.id}", taxon: boxes)
+
+      expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("spree.products"), "Booster Box" ])
+    end
+
+    describe 'on a product page' do
+      let(:product) { create(:product) }
+
+      it 'follows the product\'s collection first' do
+        product.taxons << taxon_in("Tipo", "Booster Box")
+        product.taxons << taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
+        render_at("/products/#{product.slug}", product:)
+
+        expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("storefront.navigation.collections"), "Obsidian Flames" ])
+      end
+
+      it 'follows its type when it has no collection' do
+        product.taxons << taxon_in("Tipo", MainNavigationHelper::SINGLES_TAXON_NAME)
+        render_at("/products/#{product.slug}", product:)
+
+        expect(breadcrumb_items).to eq([ I18n.t("spree.home"), MainNavigationHelper::SINGLES_TAXON_NAME ])
+      end
+
+      it 'prefers the primary taxon an admin picked' do
+        product.taxons << taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
+        product.update!(primary_taxon: taxon_in("Tipo", "Booster Box"))
+        render_at("/products/#{product.slug}", product:)
+
+        expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("spree.products"), "Booster Box" ])
+      end
+
+      it 'falls back to all products when it is filed nowhere' do
+        render_at("/products/#{product.slug}", product:)
+
+        expect(breadcrumb_links).to eq([ home, products ])
       end
     end
   end
