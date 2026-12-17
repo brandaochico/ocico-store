@@ -58,5 +58,13 @@ module VariantPhotos
     @remove_image_ids = nil
   end
 
+  # The classic admin's VariantsController permits only Solidus's variant
+  # attributes (since solidus_backend 4.7.4; before, it permitted every
+  # param, and dropping these is silent). Guarded for the same double load.
+  photo_params = { new_images: [], remove_image_ids: [] }
+  unless ::Spree::PermittedAttributes.variant_attributes.include?(photo_params)
+    ::Spree::PermittedAttributes.variant_attributes << photo_params
+  end
+
   ::Spree::Variant.prepend self
 end

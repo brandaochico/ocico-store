@@ -1099,6 +1099,24 @@ reasons — worth understanding before changing them:
   paying in the sandbox, sync by hand:
   `bin/rails mercado_pago:sync` (it runs the syncs inline — enqueueing from
   `bin/rails runner` does nothing, the process exits before async jobs run).
+- **Every custom field an admin form saves must be permitted by hand.**
+  Since solidus_backend 4.7.4 and solidus_admin 0.5, both admins' controllers
+  permit a fixed list of params (until then, product, variant and resource
+  forms permitted everything), and a param missing from the list is dropped
+  with only an "Unpermitted parameter" line in the log — the form says
+  "successfully updated" and nothing changed. The classic admin reads
+  `Spree::PermittedAttributes` (extended in `product_home_featured.rb`,
+  `product_home_banner.rb`, `variant_photos.rb`); our own classic screens
+  define `permitted_resource_params`; solidus_admin's product page goes
+  through `app/overrides/solidus_admin_product_params.rb`.
+- **Which admin saves a form is decided by the `solidus_admin` cookie, not by
+  the page the form is on.** `config/routes.rb` sends `/admin/...` to
+  solidus_admin unless the cookie (or the request's own `solidus_admin`
+  param) is `false`. The switch in both admins sets the cookie, so in real use
+  the classic forms post to the classic controllers. A test that opens a
+  classic page with only `?solidus_admin=false` and submits it is really
+  testing solidus_admin's controller — set the cookie instead (see
+  `spec/system/admin/shipping_profile_picker_spec.rb`).
 
 ## Phase status
 

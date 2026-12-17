@@ -18,6 +18,7 @@ RSpec.describe "Marking a product for the home page", type: :request do
     end
 
     it "saves it" do
+      cookies["solidus_admin"] = "false" # what the admin switch sets: without it, this PATCH goes to solidus_admin
       patch spree.admin_product_path(product), params: { product: { featured: "1" } }
 
       expect(product.reload).to be_featured

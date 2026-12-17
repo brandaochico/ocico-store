@@ -18,6 +18,7 @@ RSpec.describe "Picking a product for the home banner", type: :request do
     end
 
     it "saves it" do
+      cookies["solidus_admin"] = "false" # what the admin switch sets: without it, this PATCH goes to solidus_admin
       patch spree.admin_product_path(product), params: { product: { show_on_banner: "1" } }
 
       expect(product.reload.show_on_banner).to be(true)
