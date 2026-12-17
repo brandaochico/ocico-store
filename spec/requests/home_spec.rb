@@ -38,6 +38,21 @@ RSpec.describe 'Home page', type: :request do
     expect(names(:featured_products).size).to eq(4)
   end
 
+  describe "featured cards" do
+    def cards = Nokogiri::HTML(response.body).css("[data-controller='fill-viewport'] > a")
+
+    it "are links to the product as a whole, with the button only its look" do
+      featured = product("Destaque", days_ago: 1, featured: true)
+
+      get root_path
+
+      expect(cards.size).to eq(1)
+      expect(cards.first["href"]).to end_with("/products/#{featured.slug}")
+      expect(cards.first.text).to include("Destaque", "Comprar")
+      expect(cards.first.css("a")).to be_empty
+    end
+  end
+
   it "fills 'Cartas em Destaque' with the newest singles and links it to the singles listing" do
     product("Carta velha", days_ago: 30, single: true)
     product("Carta nova", days_ago: 1, single: true)

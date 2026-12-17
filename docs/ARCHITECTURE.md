@@ -211,7 +211,7 @@ products in database order, split in fours):
 
 | Block | Products |
 |---|---|
-| Destaques (square cards, two per row) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4 |
+| Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4 |
 | Cartas em Destaque | newest singles ("Cartas Avulsas"); "Ver tudo" links to that listing |
 | Catalog call to action | newest sealed products (everything not a single) |
 | Chegaram Agora | newest products overall |
@@ -229,6 +229,12 @@ it), the classic admin through Deface overrides
 — the latter hooks onto the former's field, hence its `sequence`). Both admins
 still run in English, so the label shown there comes from
 `config/locales/en/admin.yml`.
+
+The featured row is sized in the browser: `fill_viewport_controller.js`
+measures what's left of the screen below the row's top (the header's height
+changes with the width and a flash message can sit above), and the cards are
+two rows of the row's CSS subgrid, so their bands share one height and the
+photos above them another.
 
 ## Payment (Fase 2 — cards on Stripe, Pix/Boleto on Mercado Pago)
 

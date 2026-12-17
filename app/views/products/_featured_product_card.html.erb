@@ -4,10 +4,16 @@
 <%# A column: the photo, whole, in the space above; the white band with the
     name and button below it — not over it, so no part of the photo is hidden. %>
 <%# The photo has a square of its own above the band: a photo (JPEG) fills it,
-    a cut-out (PNG) sits whole in it (Spree::Image#frame_fit_classes). %>
-<div class="flex flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:rounded-2xl">
+    a cut-out (PNG) sits whole in it (Spree::Image#frame_fit_classes). From lg
+    up the square gives way to whatever height the card has left, since the
+    home page's row sets the cards' height (home/_featured_products): the card
+    is two rows of that row's subgrid, so every band is as tall as the tallest
+    (a name on two lines) and every photo the same height. %>
+<%# The whole card is the link to the product; the "Comprar" button is only
+    its look (a span — a link can't hold another link). %>
+<%= link_to product, class: "group flex flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
   <% image = product.gallery.images.first %>
-  <div class="relative aspect-square w-full">
+  <div class="relative aspect-square w-full lg:aspect-auto lg:min-h-0">
     <%= render(ImageComponent.new(
       image: image,
       size: size,
@@ -15,9 +21,12 @@
     )) %>
   </div>
   <%# White footer band behind the name and the button, rounded like the card's
-      bottom edge. %>
-  <div class="flex flex-col gap-y-2 bg-white px-6 py-5 rounded-b-lg md:rounded-b-xl lg:gap-y-4 lg:px-8 lg:py-6 lg:rounded-b-2xl">
-    <span class="text-black text-h6 font-heading md:text-h5 lg:text-h4"><%= product.name %></span>
-    <%= render partial: "shared/call_to_action", :locals => { :label => t("storefront.product.shop_now"), :url => product } %>
+      bottom edge. A container, so the button can be narrower on a narrow card
+      (four across) than on a wide one. %>
+  <div class="@container flex flex-1 flex-col gap-y-3 bg-white px-4 py-4 rounded-b-lg md:px-6 md:py-5 md:rounded-b-xl lg:gap-y-4 lg:px-5 lg:py-6 lg:rounded-b-2xl">
+    <span class="text-black text-body-md font-heading md:text-h6 lg:text-h5 xl:text-h4"><%= product.name %></span>
+    <div class="mt-auto flex">
+      <%= render partial: "shared/call_to_action", locals: { label: t("storefront.product.shop_now"), as_span: true, additional_classes: "px-4! group-hover:bg-primary-dark @min-[24rem]:px-7!" } %>
+    </div>
   </div>
-</div>
+<% end %>

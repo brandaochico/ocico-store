@@ -9,7 +9,10 @@
   cta_class = "#{base_class} #{type == 'primary' && cta_primary_class} #{type == 'secondary' && cta_secondary_class} #{type == 'tertiary' && cta_tertiary_class} #{defined?(additional_classes) ? additional_classes : ''}"
 %>
 
-<% if defined?(url) && url != nil %>
+<%# as_span: the button's look only, for when a link around it does the job. %>
+<% if local_assigns[:as_span] %>
+  <%= content_tag :span, label.html_safe, class: cta_class %>
+<% elsif defined?(url) && url != nil %>
  <%= link_to label.html_safe, url, class: cta_class, target: defined?(target) ? target : '_self' %> 
 <% else %>
   <%= button_tag(label.html_safe, class: cta_class, id: defined?(id) && id, disabled: local_assigns[:disabled], data: local_assigns[:data]) %>
