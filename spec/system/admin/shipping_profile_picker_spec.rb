@@ -11,14 +11,7 @@ RSpec.describe "Shipping profile dropdown on the product form", type: :system, j
   let!(:etb) { ShippingProfile.create!(name: "ETB", weight: 1.2, height: 12, width: 22, depth: 30) }
   let(:product) { create(:product) }
 
-  before do
-    sign_in(create(:admin_user))
-
-    # In the classic admin, as its switch leaves you: with only
-    # ?solidus_admin=false the form would be saved by solidus_admin's controller.
-    visit spree.admin_path(solidus_admin: false)
-    page.driver.browser.manage.add_cookie(name: "solidus_admin", value: "false", path: "/")
-  end
+  before { sign_in(create(:admin_user)) }
 
   it "fills in the measurements, which then save with the product" do
     visit spree.edit_admin_product_path(product, solidus_admin: false)

@@ -1119,14 +1119,19 @@ reasons — worth understanding before changing them:
   `product_home_banner.rb`, `variant_photos.rb`); our own classic screens
   define `permitted_resource_params`; solidus_admin's product page goes
   through `app/overrides/solidus_admin_product_params.rb`.
-- **Which admin saves a form is decided by the `solidus_admin` cookie, not by
-  the page the form is on.** `config/routes.rb` sends `/admin/...` to
-  solidus_admin unless the cookie (or the request's own `solidus_admin`
-  param) is `false`. The switch in both admins sets the cookie, so in real use
-  the classic forms post to the classic controllers. A test that opens a
-  classic page with only `?solidus_admin=false` and submits it is really
-  testing solidus_admin's controller — set the cookie instead (see
-  `spec/system/admin/shipping_profile_picker_spec.rb`).
+- **Which admin saves a form is decided by the route, not by the page the
+  form is on.** `config/routes.rb` sends `/admin/...` to solidus_admin unless
+  the `solidus_admin` cookie (set by the switch in both admins) or the
+  request's own `solidus_admin` param is `false`. The product edit page is
+  the classic admin's either way (solidus_admin's is an alpha feature, off),
+  but its `PATCH /admin/products/:id` used to reach solidus_admin's
+  controller — harmless until solidus_admin 0.5 narrowed what it permits:
+  from the 2026-12-17 deploy until the fix the same day, a product's option
+  types, categories, main category, measurements and inventory tracking
+  could not be changed (no error shown). That PATCH now always goes to the
+  classic controller while the alpha flag is off
+  (`spec/requests/admin_product_update_spec.rb`). If solidus_admin's own
+  product page is ever turned on, revisit this.
 
 ## Phase status
 

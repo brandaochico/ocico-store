@@ -1,7 +1,17 @@
 Rails.application.routes.draw do
+  # A product is edited on the classic admin's page (solidus_admin's own is an
+  # alpha feature, off), so saving it must reach the classic controller too.
+  # solidus_admin also routes PATCH /admin/products/:id, and since 0.5 it
+  # permits a different list of params: the classic form's option types,
+  # categories and measurements were dropped without an error.
+  classic_product_update = ->(req) {
+    req.patch? && req.path.match?(%r{\A/admin/products/[^/]+\z}) &&
+      !SolidusAdmin::Config.enable_alpha_features?
+  }
   mount SolidusAdmin::Engine, at: "/admin", constraints: ->(req) {
     req.cookies["solidus_admin"] != "false" &&
-    req.params["solidus_admin"] != "false"
+    req.params["solidus_admin"] != "false" &&
+    !classic_product_update.call(req)
   }
   mount SolidusStripe::Engine, at: "/solidus_stripe"
   post "webhooks/mercado_pago", to: "mercado_pago_webhooks#create", as: :mercado_pago_webhooks
