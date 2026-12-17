@@ -100,7 +100,9 @@ class CheckoutsController < CheckoutBaseController
 
     move_payment_source_into_payments_attributes(massaged_params)
     move_wallet_payment_source_id_into_payments_attributes(massaged_params)
-    set_payment_parameters_amount(massaged_params, @order)
+    # No set_payment_parameters_amount: since solidus_core 4.7.4 the amount is
+    # not a permitted parameter, and Solidus sets a new checkout payment to the
+    # order's balance itself (Spree::Config.balance_checkout_payment_on_create).
 
     massaged_params
   end

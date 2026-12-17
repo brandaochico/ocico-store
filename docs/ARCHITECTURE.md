@@ -159,10 +159,13 @@ optional complement.
   fills street/neighbourhood/city/state from ViaCEP (called from the browser;
   on failure the customer just types).
 - Both admins' address forms carry the two fields: the classic admin through
-  copies of `spree/admin/shared/_address_form` / `_address` in `app/views`,
-  solidus_admin through `OcicoAdmin::AddressFormComponent` registered in
-  `config/initializers/solidus_admin.rb`. Re-check both copies when bumping
-  solidus_backend/solidus_admin.
+  copies of `spree/admin/shared/_address_form` / `_address` in `app/views`
+  (re-check them when bumping solidus_backend). solidus_admin uses
+  `OcicoAdmin::ContactAddressFieldsetComponent`, registered in
+  `config/initializers/solidus_admin.rb`. It extends the field list of
+  solidus_admin's "contact" fieldset rather than copying a template, so it
+  needs no re-copy (it replaced a template copy when solidus_admin went to
+  0.5).
 - Permitted params: `config/initializers/brazilian_address.rb`.
 
 ## Storefront navigation
@@ -219,7 +222,7 @@ banner is the exception: the owner's own pick, shown even when a card above
 has the same product (until 2026-12-10 it was simply the call-to-action
 block's third product, repeated). Both flags are checkboxes in both admins:
 solidus_admin through `OcicoAdmin::ProductShowComponent` (a copy of
-solidus_admin 0.4.0's product page plus the fields — re-copy when bumping
+solidus_admin 0.5.2's product page plus the fields — re-copy when bumping
 it), the classic admin through Deface overrides
 (`app/overrides/admin_product_featured_field.rb`, `admin_product_banner_field.rb`
 — the latter hooks onto the former's field, hence its `sequence`). Both admins

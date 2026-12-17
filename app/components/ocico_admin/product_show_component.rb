@@ -5,7 +5,7 @@ module OcicoAdmin
   # banner" checkboxes (app/overrides/product_home_featured.rb,
   # product_home_banner.rb), in the Publishing panel.
   # Registered in place of "products/show" in config/initializers/solidus_admin.rb;
-  # the template is a copy of solidus_admin 0.4.0's with those fields added —
+  # the template is a copy of solidus_admin 0.5.2's with those fields added —
   # re-copy it when bumping solidus_admin. Translations are inherited from the
   # parent's sidecar file.
   class ProductShowComponent < SolidusAdmin::Products::Show::Component

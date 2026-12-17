@@ -19,6 +19,16 @@ module MercadoPago
       false
     end
 
+    # Since solidus_core 4.7.4, a checkout payment is set to the order's
+    # balance just before the order completes — but only for methods that
+    # allow it; for the rest, a payment that no longer covers the total fails
+    # the order. The Mercado Pago charge is only created at completion, from
+    # the payment's amount at that moment, so nothing the customer approved
+    # earlier can disagree with it.
+    def allows_amount_changes?
+      true
+    end
+
     def partial_name
       "mercado_pago_#{self.class.name.demodulize.delete_suffix("PaymentMethod").underscore}"
     end

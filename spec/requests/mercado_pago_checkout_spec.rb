@@ -48,6 +48,23 @@ RSpec.describe "Paying with Pix or Boleto", type: :request, with_signed_in_user:
       expect(response.body).to include("Pague com Pix", "00020126580014br.gov.bcb.pix0136spec", "data:image/png;base64,")
     end
 
+    it "charges the order's total even if it changed after the payment step" do
+      choose(pix)
+      expect(order.payments.last.amount).to eq(order.total)
+
+      order.line_items.first.update!(price: order.line_items.first.price + 15) # e.g. a price change before confirming
+      order.recalculate
+      stub_request(:post, "#{MercadoPagoApi::BASE}/v1/orders")
+        .to_return(MercadoPagoApi.json(MercadoPagoApi.order_response(amount: format("%.2f", order.total))))
+
+      patch update_checkout_path(state: "confirm")
+
+      expect(order.reload).to be_complete
+      expect(order.payments.last.amount).to eq(order.total)
+      expect(a_request(:post, %r{/v1/orders}).with { |request| JSON.parse(request.body)["total_amount"] == format("%.2f", order.total) })
+        .to have_been_made.once
+    end
+
     it "keeps the order page listening for the payment confirmation while the Pix is unpaid" do
       choose(pix)
       patch update_checkout_path(state: "confirm")

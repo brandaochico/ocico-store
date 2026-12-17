@@ -36,7 +36,7 @@ SolidusAdmin::Config.configure do |config|
   config.import_menu_items_from_backend!
 
   # Address form with street number and neighbourhood (Brazilian addresses).
-  config.components["ui/forms/address"] = "OcicoAdmin::AddressFormComponent"
+  config.components["ui/forms/address/fieldsets/contact"] = "OcicoAdmin::ContactAddressFieldsetComponent"
   config.components["products/show"] = "OcicoAdmin::ProductShowComponent"
 
   # Add custom paths to importmap files to be loaded.
