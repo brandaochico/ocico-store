@@ -216,6 +216,23 @@ no page of their own). A product page follows the primary taxon if an admin
 picked one, else the product's collection, else its type. Taxonomies the
 header doesn't list keep the generator's trail.
 
+**Category URLs are in the store's words, not Solidus's `/t/`**
+(`app/models/taxon_sections.rb`). Each taxonomy the header lists has its own
+prefix — `/colecoes/obsidian-flames`, `/tipo/booster-box`, `/pais/japao` — so
+`/colecoes` → `/colecoes/<collection>` is an actual hierarchy. The generator's
+`/t/<root permalink>/<taxon>` exposed the root's permalink (still `set` where
+the Coleções taxonomy was renamed in place) and gave each root a page listing
+every product. Under a prefix a root has no address: `TaxonsHelper#taxon_seo_url`
+sends it to the page that lists the taxonomy (`/colecoes`, or `/products` for
+Tipo and Origem). `/t/*` stays: for any other taxonomy, and so old links still
+work — `TaxonsController#load_taxon` answers any address that isn't a taxon's
+current one with a 301 there, query string kept (that also covers a permalink
+from before a collection was renamed). Build taxon links with
+`taxon_seo_url`, never `nested_taxons_path`. Product pages are fragment-cached
+with taxon links inside, so after a deploy that changes them, pages cached
+earlier keep the old links (still working, through the 301) until the product
+changes or `Rails.cache.clear`.
+
 ## Home page blocks
 
 `HomeController` picks each block on purpose (it used to be the first twelve

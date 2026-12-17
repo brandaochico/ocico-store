@@ -81,7 +81,7 @@ RSpec.describe 'Home page', type: :request do
     get root_path
 
     expect(names(:collection_products)).to eq([ "Carta nova", "Carta velha" ])
-    expect(response.body).to include(%(href="/t/#{singles.permalink}"))
+    expect(response.body).to include(%(href="/tipo/cartas-avulsas"))
   end
 
   it "puts the newest sealed products in the call-to-action block" do

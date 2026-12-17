@@ -63,7 +63,13 @@ get "/colecoes", to: "collections#index", as: :collections
 
 get "/termos-de-servico", to: "terms#show", as: :terms
 
-# route globbing for pretty nested taxon and product paths
+# Category listings, under the header's own words — /colecoes/obsidian-flames,
+# /tipo/booster-box, /pais/japao (TaxonSections).
+get "/:section/*id", to: "taxons#show", as: :taxon_section,
+  constraints: { section: Regexp.union(TaxonSections::PREFIXES.values) }
+
+# Solidus's generic taxon path: taxonomies without a section above, and old
+# links to those with one, which redirect there.
 get "/t/*id", to: "taxons#show", as: :nested_taxons
 
 get "/unauthorized", to: "home#unauthorized", as: :unauthorized

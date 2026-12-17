@@ -14,7 +14,7 @@ module ProductPropertiesHelper
       taxon_seo_url(collection) if collection
     when Artist::PROPERTY_NAME
       singles = SinglesCatalog.taxon
-      nested_taxons_path(singles.permalink, search: { artist_any: [ value ] }) if singles && Artist.exists?(name: value)
+      taxon_seo_url(singles, search: { artist_any: [ value ] }) if singles && Artist.exists?(name: value)
     end
   end
 end

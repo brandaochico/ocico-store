@@ -62,7 +62,7 @@ RSpec.describe "The set product property", type: :request do
       get product_path(product)
 
       expect(response.body).to include("Coleção")
-      expect(response.body).to include(%(href="/t/#{ascended_heroes.permalink}"))
+      expect(response.body).to include(%(href="/colecoes/ascended-heroes"))
     end
 
     it "shows a value naming no collection as plain text" do

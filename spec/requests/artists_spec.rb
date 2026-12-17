@@ -75,20 +75,20 @@ RSpec.describe "Artists", type: :request do
 
   context "the artist filter" do
     it "is last on the singles page, alphabetically" do
-      get nested_taxons_path(singles.permalink)
+      get "/tipo/cartas-avulsas"
 
       expect(filter_titles.last).to eq("Artista")
       expect(artist_options).to eq([ "Asako Ito", "kamonabe", "OKUBO" ])
     end
 
     it "is on a collection's page" do
-      get nested_taxons_path(collection.permalink)
+      get "/colecoes/ascended-heroes"
 
       expect(filter_titles.last).to eq("Artista")
     end
 
     it "isn't on other pages" do
-      get nested_taxons_path(boxes.permalink)
+      get "/tipo/booster-box"
       expect(filter_titles).not_to include("Artista")
 
       get products_path
@@ -102,7 +102,7 @@ RSpec.describe "Artists", type: :request do
       by_asako.set_property(Artist::PROPERTY_NAME, "Asako Ito")
       create(:product, name: "Card by nobody", taxons: [ singles ])
 
-      get nested_taxons_path(singles.permalink), params: { search: { artist_any: [ "OKUBO" ] } }
+      get "/tipo/cartas-avulsas", params: { search: { artist_any: [ "OKUBO" ] } }
 
       expect(response.body).to include("Card by Okubo")
       expect(response.body).not_to include("Card by Asako", "Card by nobody")
@@ -117,7 +117,7 @@ RSpec.describe "Artists", type: :request do
 
       get product_path(product)
 
-      href = nested_taxons_path(singles.permalink, search: { artist_any: [ "OKUBO" ] })
+      href = "/tipo/cartas-avulsas?#{{ search: { artist_any: [ "OKUBO" ] } }.to_query}"
       expect(response.body).to include("Artista", %(href="#{ERB::Util.html_escape(href)}"))
     end
 

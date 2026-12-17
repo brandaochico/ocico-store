@@ -191,7 +191,7 @@ RSpec.describe BreadcrumbsComponent, type: :component do
       collection = taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
       render_at("/t/#{collection.permalink}", taxon: collection)
 
-      expect(breadcrumb_links).to eq([ home, collections, [ "Obsidian Flames", "/t/#{collection.permalink}" ] ])
+      expect(breadcrumb_links).to eq([ home, collections, [ "Obsidian Flames", "/colecoes/obsidian-flames" ] ])
     end
 
     it 'puts a product type under all products' do

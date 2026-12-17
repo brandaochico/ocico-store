@@ -14,9 +14,26 @@ class TaxonsController < StoreController
 
   private
 
+  # Any address that finds a taxon but isn't its current one — an old /t/*
+  # link, a permalink from before a rename — answers with a 301 to the
+  # current one, filters kept. A taxonomy root's address goes to the page
+  # listing that taxonomy (TaxonsHelper#taxon_seo_url).
   def load_taxon
-    @taxon = Spree::Taxon.friendly.find(params[:id])
-    redirect_to nested_taxons_path(@taxon), status: :moved_permanently if params[:id] != @taxon.permalink
+    @taxon = Spree::Taxon.friendly.find(requested_permalink)
+    canonical = helpers.taxon_seo_url(@taxon)
+    return if request.path == canonical
+
+    canonical += "?#{request.query_string}" if request.query_string.present?
+    redirect_to canonical, status: :moved_permanently
+  end
+
+  # Under a section the path omits the taxonomy root's segment, which is put
+  # back to look the taxon up (TaxonSections.path_for).
+  def requested_permalink
+    return params[:id] unless params[:section]
+
+    taxonomy = Spree::Taxonomy.find_by!(name: TaxonSections.taxonomy_name_for(params[:section]))
+    "#{taxonomy.root.permalink}/#{params[:id]}"
   end
 
   def accurate_title
