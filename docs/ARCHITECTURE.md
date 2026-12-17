@@ -1130,6 +1130,11 @@ reasons — worth understanding before changing them:
   `product_home_banner.rb`, `variant_photos.rb`); our own classic screens
   define `permitted_resource_params`; solidus_admin's product page goes
   through `app/overrides/solidus_admin_product_params.rb`.
+- **solidus_admin's product listing searches by ids.** Its search (name or
+  SKU) and option filters join the variants, and since 0.5 the controller
+  asks for `distinct: false`, so a product came back once per matching
+  variant. `app/overrides/solidus_admin_product_search.rb` turns the search
+  into a subquery of ids; ordering, pagination and preloading stay outside.
 - **Which admin saves a form is decided by the route, not by the page the
   form is on.** `config/routes.rb` sends `/admin/...` to solidus_admin unless
   the `solidus_admin` cookie (set by the switch in both admins) or the
