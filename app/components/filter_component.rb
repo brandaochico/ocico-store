@@ -4,6 +4,12 @@ class FilterComponent < ViewComponent::Base
   BASE_CLASS = "filter".freeze
   CSS_CLASS = "#{BASE_CLASS}__list mt-6".freeze
 
+  # Each filter is a section of the filter box, with a gray line under its
+  # last option to set it apart from the next heading (none under the last
+  # section: the box's footer already has its own line). pb-2 plus the last
+  # option's mb-3 matches the pt-5 above the heading.
+  SECTION_CLASS = "#{BASE_CLASS}__section pt-5 pb-2 border-b border-gray-mid last:border-b-0".freeze
+
   attr_reader :filter, :search_params
 
   def initialize(filter:, search_params:)
@@ -12,7 +18,11 @@ class FilterComponent < ViewComponent::Base
   end
 
   def call
-    safe_join([ filter_list_title, filter_list ].compact) if filter_list
+    return unless filter_list
+
+    content_tag(:div, class: SECTION_CLASS) do
+      safe_join([ filter_list_title, filter_list ].compact)
+    end
   end
 
   private
