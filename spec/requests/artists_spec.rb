@@ -74,7 +74,14 @@ RSpec.describe "Artists", type: :request do
   end
 
   context "the artist filter" do
+    # The filter offers only artists credited on a product the page lists.
+    def credited(name, *taxons)
+      create(:product, taxons:).tap { |product| product.set_property(Artist::PROPERTY_NAME, name) }
+    end
+
     it "is last on the singles page, alphabetically" do
+      [ "OKUBO", "kamonabe", "Asako Ito" ].each { |name| credited(name, singles) }
+
       get "/tipo/cartas-avulsas"
 
       expect(filter_titles.last).to eq("Artista")
@@ -82,9 +89,12 @@ RSpec.describe "Artists", type: :request do
     end
 
     it "is on a collection's page" do
+      credited("OKUBO", singles, collection)
+
       get "/colecoes/ascended-heroes"
 
       expect(filter_titles.last).to eq("Artista")
+      expect(artist_options).to eq([ "OKUBO" ])
     end
 
     it "isn't on other pages" do

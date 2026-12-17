@@ -10,9 +10,9 @@
 # leading `::` so the real namespace is reopened rather than nested under this
 # one. Registered in app/helpers/taxon_filters_helper.rb.
 #
-# The header shows only the seven most recent collections; the sidebar lists
-# them all, because a filter that hides options silently returns incomplete
-# results.
+# The header shows only the seven most recent collections. The filter box
+# reads them all here, then keeps the ones the page's products belong to and
+# puts every list in alphabetical order (TaxonFiltersHelper).
 module TaxonomyProductFilters
   require "spree/core/product_filters"
 

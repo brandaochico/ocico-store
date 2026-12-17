@@ -204,6 +204,19 @@ chaining two scopes onto one `joins(:taxons)` asks a single joined row to match
 two different taxons at once, so combining any two filters silently returned
 nothing — a failure that surfaces as "no products found" rather than an error.
 
+**What the filter box offers** (`TaxonFiltersHelper#applicable_filters_for`):
+País, Produtos, Coleções and Condição, then Artista where it applies, each
+section's options in alphabetical order (accents and case ignored — Condição
+too, by owner's call, 2026-12-17). Coleções and Artista list only what the
+page's own products carry: on `/pais/brasil`, only collections with an
+available product from Brazil; on Cartas Avulsas or a collection's page, only
+artists credited on an available product there — anything else would empty
+the page. "The page's products" means before anything in the box is ticked
+(`#listed_products`, mirroring the searcher's base scope), so ticking one
+option doesn't make the others vanish. A collection's page has no Coleções
+section. The price range is out of the box (to get a place of its own on the
+page); `app/overrides/price_product_filter.rb` still defines it.
+
 **Breadcrumbs follow the header, not the taxonomy tree**
 (`app/components/breadcrumbs_component.rb`). The generator's version put a
 "Produtos" crumb before every category and linked each taxonomy's *root*
