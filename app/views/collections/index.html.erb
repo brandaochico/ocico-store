@@ -9,7 +9,7 @@
         <li>
           <div class="relative rounded-xl border border-gray-mid p-5 transition-colors duration-150 hover:border-primary dark:border-gray-600">
             <%= link_to taxon_seo_url(collection), class: "flex flex-col gap-y-1 pr-32" do %>
-              <span class="font-heading text-h6"><%= collection.name %></span>
+              <span class="font-heading text-h6 truncate" title="<%= collection.name %>"><%= collection.name %></span>
               <%# description holds the set code (CBB6C, M6, ...); the flags are
                   its country, or Brazil + US for an international set — see
                   app/overrides/collection_taxon.rb %>
