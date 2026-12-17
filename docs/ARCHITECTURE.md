@@ -809,6 +809,15 @@ Still to do before go-live: live payment and freight credentials.
   a URL that 404'd forever. Now such a variant is dropped and regenerated
   when its link is next fetched (the hook is on `VariantWithRecord#processed`,
   which the proxy route runs).
+- **Resized images keep image_processing 1.x's mild sharpen**
+  (`app/overrides/vips_thumbnail_sharpen.rb`). image_processing 2.0 (taken
+  for its security fixes, 2026-12-17) stopped sharpening by default; without
+  the override, variants generated from then on came out softer than the ones
+  already stored. With it, every format and resize the store uses comes out
+  byte-identical to 1.x (compared on JPG, PNG with alpha, WebP and GIF), and
+  the variation keys are unchanged, so nothing is regenerated. 2.x also no
+  longer pulls in `ruby-vips`, which is now in the Gemfile, and blocks
+  libvips loaders that aren't fuzz-tested (JPG/PNG/WebP/GIF all pass).
 - **Variant tabs** (`products/_product_gallery`, Stimulus
   `variant_tabs_controller.js`): a product with two or more variants shows
   one folder-style tab per variant over the gallery, named by its option

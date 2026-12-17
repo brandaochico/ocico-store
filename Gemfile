@@ -42,7 +42,12 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+# 2.0.3+: earlier versions could run code or shell commands through operation
+# names (GHSA-jm85-wxjw-3vv5, GHSA-v99p-m5vm-fqqc).
+gem "image_processing", "~> 2.0", ">= 2.0.3"
+# libvips bindings. image_processing 2.x no longer depends on them, and the app
+# uses Vips directly too (Collections::SpriteOutline).
+gem "ruby-vips", "~> 2.2"
 
 # Locale data (date/time/number formats) Rails itself doesn't ship — without
 # this, `l(date, format: :long)` silently renders in English even though

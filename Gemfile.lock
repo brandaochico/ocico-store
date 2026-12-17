@@ -208,9 +208,7 @@ GEM
     hashdiff (1.2.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (1.14.0)
-      mini_magick (>= 4.9.5, < 6)
-      ruby-vips (>= 2.0.17, < 3)
+    image_processing (2.3.1)
     importmap-rails (2.2.3)
       actionpack (>= 6.0.0)
       activesupport (>= 6.0.0)
@@ -284,7 +282,6 @@ GEM
     mimemagic (0.3.10)
       nokogiri (~> 1)
       rake
-    mini_magick (4.13.2)
     mini_mime (1.1.5)
     minitest (6.0.6)
       drb (~> 2.0)
@@ -513,12 +510,12 @@ GEM
       fugit (~> 1.11)
       railties (>= 7.1)
       thor (>= 1.3.1)
-    solidus (4.7.4)
-      solidus_api (= 4.7.4)
-      solidus_backend (= 4.7.4)
-      solidus_core (= 4.7.4)
-      solidus_legacy_promotions (= 4.7.4)
-      solidus_sample (= 4.7.4)
+    solidus (4.7.5)
+      solidus_api (= 4.7.5)
+      solidus_backend (= 4.7.5)
+      solidus_core (= 4.7.5)
+      solidus_legacy_promotions (= 4.7.5)
+      solidus_sample (= 4.7.5)
     solidus_admin (0.5.2)
       blueprinter
       importmap-rails (>= 2.0, < 3)
@@ -529,18 +526,18 @@ GEM
       stimulus-rails (~> 1.2)
       turbo-rails (~> 2.0)
       view_component (~> 3.9)
-    solidus_api (4.7.4)
+    solidus_api (4.7.5)
       jbuilder (~> 2.8)
       kaminari-activerecord (~> 1.1)
       responders
-      solidus_core (= 4.7.4)
+      solidus_core (= 4.7.5)
     solidus_auth_devise (2.6.0)
       deface (~> 1.0)
       devise (>= 4.1)
       devise-encryptable (= 0.2.0)
       solidus_core (>= 3, < 5)
       solidus_support (~> 0.11)
-    solidus_backend (4.7.4)
+    solidus_backend (4.7.5)
       font-awesome-rails (~> 4.0)
       handlebars_assets (~> 0.23)
       jbuilder (~> 2.8)
@@ -548,10 +545,10 @@ GEM
       kaminari (~> 1.1)
       responders
       sassc-rails
-      solidus_api (= 4.7.4)
-      solidus_core (= 4.7.4)
+      solidus_api (= 4.7.5)
+      solidus_core (= 4.7.5)
       sprockets-rails (!= 3.5.0)
-    solidus_core (4.7.4)
+    solidus_core (4.7.5)
       actionmailer (>= 7.2, < 8.2)
       actionpack (>= 7.2, < 8.2)
       actionview (>= 7.2, < 8.2)
@@ -568,10 +565,9 @@ GEM
       db-query-matchers (~> 0.14)
       discard (~> 1.0)
       friendly_id (~> 5.0)
-      image_processing (~> 1.10)
+      image_processing (>= 1.10, < 3)
       kaminari-activerecord (~> 1.1)
       kt-paperclip (>= 6.3, < 8)
-      mini_magick (~> 4.10)
       monetize (~> 1.8)
       omnes (~> 0.2.2)
       psych (>= 4.0.1, < 6.0)
@@ -579,13 +575,13 @@ GEM
       ransack (~> 4.0, < 5)
       state_machines (~> 0.6, < 0.10.0)
       state_machines-activerecord (~> 0.6, < 0.10.0)
-    solidus_legacy_promotions (4.7.4)
+    solidus_legacy_promotions (4.7.5)
       csv (~> 3.0)
-      solidus_api (= 4.7.4)
-      solidus_core (= 4.7.4)
+      solidus_api (= 4.7.5)
+      solidus_core (= 4.7.5)
       solidus_support (>= 0.13.1, < 1)
-    solidus_sample (4.7.4)
-      solidus_core (= 4.7.4)
+    solidus_sample (4.7.5)
+      solidus_core (= 4.7.5)
     solidus_support (0.15.0)
       flickwerk (~> 0.3.4)
       solidus_core (~> 4.1)
@@ -685,7 +681,7 @@ DEPENDENCIES
   factory_bot (>= 4.8)
   factory_bot_rails
   ffaker (~> 2.13)
-  image_processing (~> 1.2)
+  image_processing (~> 2.0, >= 2.0.3)
   importmap-rails
   jbuilder
   kamal
@@ -703,6 +699,7 @@ DEPENDENCIES
   rubocop-rails (~> 2.3)
   rubocop-rails-omakase
   rubocop-rspec (~> 3.0)
+  ruby-vips (~> 2.2)
   selenium-webdriver
   solid_cable
   solid_cache
@@ -797,7 +794,7 @@ CHECKSUMS
   handlebars_assets (0.23.10) sha256=b95812d7a451e4429e49499bb78f30a9c035148a0819128861f7bbf51dbc82c0
   hashdiff (1.2.1) sha256=9c079dbc513dfc8833ab59c0c2d8f230fa28499cc5efb4b8dd276cf931457cd1
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
-  image_processing (1.14.0) sha256=754cc169c9c262980889bec6bfd325ed1dafad34f85242b5a07b60af004742fb
+  image_processing (2.3.1) sha256=e945d18561dfef020ab4e8c1b672bd682642581313605db91332b95f2c7d5f74
   importmap-rails (2.2.3) sha256=7101be2a4dc97cf1558fb8f573a718404c5f6bcfe94f304bf1f39e444feeb16a
   io-console (0.9.4) sha256=a403304f32928ee85e56d457b4612ca43f2703b561a3258844992bd24085fbb1
   irb (1.18.0) sha256=de9454a0703a54704b9811a5ef31a60c86949fbf4013fcf244fabc7c775248e3
@@ -822,7 +819,6 @@ CHECKSUMS
   mime-types (3.7.0) sha256=dcebf61c246f08e15a4de34e386ebe8233791e868564a470c3fe77c00eed5e56
   mime-types-data (3.2026.0922) sha256=f49b8cf20f3b9cf3e874791cd9ec96bdd5c1740dfd1a256ce4ea56762f4c58ae
   mimemagic (0.3.10) sha256=814063559bfe9523cdf287722a0e84fd673aec03b79a9dac9e170b11924d1533
-  mini_magick (4.13.2) sha256=71d6258e0e8a3d04a9a0a09784d5d857b403a198a51dd4f882510435eb95ddd9
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
   minitest (6.0.6) sha256=153ea36d1d987a62942382b61075745042a2b3123b1cd48f4c3675af9cc7d6f1
   monetize (1.13.0) sha256=0c1f8ae28aa21bbf1a6d014138d9bb0a5ce756c1a99b8b7f7d409c258b01d3b3
@@ -904,14 +900,14 @@ CHECKSUMS
   solid_cable (4.0.2) sha256=084636a67679ad00d23088b33c84047e614bcf41ee559db24b414d83cdc42d03
   solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
   solid_queue (1.7.0) sha256=6566b70b801d1c317c81bba7bcdd5677c019afac584a30374b4164002ca356d3
-  solidus (4.7.4) sha256=b857fcc80a958365db15b8e2966e0da461ec7e8361bd0cfb8955c9e5473bbcec
+  solidus (4.7.5) sha256=666b764350737493a8f3763811625c21277f7ff83a5fc382b5dd3cc4de56c277
   solidus_admin (0.5.2) sha256=4250182ac7cb268df900867040c14f286dc22c14dcb50ea091109c37eb0d733d
-  solidus_api (4.7.4) sha256=1e25764d7169ea54f70eb9f91883e31f7b956ec9bd1851dca727248a5391f5c2
+  solidus_api (4.7.5) sha256=f47611f786158826f0fb94b02eabca011cd61b16013e989bfdc8c01e3c812d54
   solidus_auth_devise (2.6.0) sha256=64b53595d47df5a867be589fd32977ec1147e0fd130c9a1ecfa0f2c6bd1a3bdf
-  solidus_backend (4.7.4) sha256=08f43d43bc1780f3decdcca931dc014bc52a4812cf00b76a22cbca133176b238
-  solidus_core (4.7.4) sha256=1f50fc7565849e7b013ccf8c63145f0742368ce5e812d8e3b14fa9103ae6cb2a
-  solidus_legacy_promotions (4.7.4) sha256=11a538b6e0576f69636e75ee176170f5dc41e57b657560c3d03bd73534ef0da6
-  solidus_sample (4.7.4) sha256=b87dcea28d40e7820f3e227eca3521769914801bcd0af66c2ac926b322b1db4a
+  solidus_backend (4.7.5) sha256=00453a069329a74e572e4210b9af09e347791b190cb716bcb0c2ac693b8b7846
+  solidus_core (4.7.5) sha256=6024c42e3e1058785259467b784a75e6df8ddf32511fdb18c32c97fc8f999683
+  solidus_legacy_promotions (4.7.5) sha256=273b0aad7ffa055e8dee28b3661ffa0d22699cffb99d1af18c3912bfc1752b01
+  solidus_sample (4.7.5) sha256=04913039acc853dbf4ef88d1d8a8650797b4b6d988e99090568dc52528eea595
   solidus_stripe (5.0.2)
   solidus_support (0.15.0) sha256=0464a8f815204c8d08b680323d3fca9b5459f764eaabd344b5fe7dc08cb22cd8
   sprockets (4.4.1) sha256=fbd665edad0916de5c7abefef0fc616866a60c5e48ce2846f39ac3fc5df9e184
