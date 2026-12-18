@@ -348,7 +348,7 @@ through in light gray, the price under it in Vintage and dark green
 `variant_price_controller.js`), the product cards, the home page's blocks
 and the cart's lines. The featured card keeps its own layout, the struck
 value beside the price, and strikes the original instead of the market
-value; the pink banner uses white and black, its own colours, since gray and
+value (its price is dark green either way); the pink banner uses white and black, its own colours, since gray and
 green don't read on it. The price stays what's charged: to put a variant on
 sale the owner lowers its price and keeps the old one here, and checkout,
 the cart's totals, the order page and the emails show the price alone.

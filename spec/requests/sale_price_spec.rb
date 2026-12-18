@@ -62,7 +62,7 @@ RSpec.describe "Sale prices", type: :request do
 
     header = Nokogiri::HTML(response.body).at_css("#product-price")
     expect(header.at_css("s")["class"]).to include("hidden")
-    expect(header.at_css("[itemprop=price]")["class"]).to include("font-body")
+    expect(header.at_css("[itemprop=price]")["class"]).to include("font-body", "text-body-lg")
   end
 
   context "in the admins" do

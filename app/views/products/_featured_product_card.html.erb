@@ -46,14 +46,15 @@
           values on a line of their own above the button — the values' box is
           `contents` on the wide layout, so its two children become cells of
           the grid. The price is in the headings' font, Vintage: Compagnon,
-          the body font, has no bold. %>
+          the body font, has no bold — and dark green, the sale colour, whether
+          beside the market value or an original price. %>
       <div class="mt-auto flex flex-col gap-y-3 @min-[18rem]:grid @min-[18rem]:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] @min-[18rem]:items-center @min-[18rem]:gap-x-2">
         <div class="flex flex-wrap items-baseline justify-between gap-x-2 font-body text-body-sm whitespace-nowrap @min-[18rem]:contents @min-[24rem]:text-body-md">
           <s class="text-gray-400 decoration-gray-400 @min-[18rem]:col-start-2 @min-[18rem]:row-start-1 @min-[18rem]:justify-self-center">
             <span class="sr-only"><%= t(sale_original ? "storefront.product.original_price" : "storefront.product.market_value") %></span>
             <%= struck.to_html %>
           </s>
-          <strong class="font-heading font-normal text-body <%= sale_original ? "text-sale" : "text-black" %> @min-[18rem]:col-start-3 @min-[18rem]:row-start-1 @min-[18rem]:justify-self-end @min-[24rem]:text-[1.25rem]">
+          <strong class="font-heading font-normal text-body text-sale @min-[18rem]:col-start-3 @min-[18rem]:row-start-1 @min-[18rem]:justify-self-end @min-[24rem]:text-[1.25rem]">
             <span class="sr-only"><%= t(sale_original ? "storefront.product.sale_price" : "storefront.product.our_price") %></span>
             <%= price.to_html %>
           </strong>

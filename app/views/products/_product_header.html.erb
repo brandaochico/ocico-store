@@ -11,7 +11,8 @@
         the script shows, hides and restyles both as the tabs change. %>
     <% variant = default_variant(product) %>
     <% original = variant.original_price_money(current_pricing_options) %>
-    <% regular_class = "font-body text-body-md" %>
+    <%# Off sale the price is the body font at 1.5rem, the sale price's size. %>
+    <% regular_class = "font-body text-body-lg" %>
     <% sale_class = "#{PriceTagHelper::SALE_CLASS} text-h6" %>
     <h2 class="flex flex-col items-start leading-tight" id="product-price" data-unavailable-text="<%= t('storefront.product.combination_unavailable') %>">
       <s class="font-body text-body-md <%= PriceTagHelper::ORIGINAL_CLASS %> <%= 'hidden' unless original %>"

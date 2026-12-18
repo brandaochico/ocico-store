@@ -62,6 +62,7 @@ RSpec.describe 'Home page', type: :request do
 
       expect(cards.first.at_css("s").text.squish).to eq("Valor de mercado: R$1.250,00")
       expect(cards.first.at_css("strong").text.squish).to eq("Nosso preço: R$999,90")
+      expect(cards.first.at_css("strong")["class"]).to include("text-sale") # dark green, as a sale
     end
 
     it "show neither value without a market value" do
