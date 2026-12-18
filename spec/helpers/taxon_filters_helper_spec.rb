@@ -66,13 +66,13 @@ RSpec.describe TaxonFiltersHelper, type: :helper do
         expect(labels_of(filters, I18n.t("storefront.navigation.collections"))).to eq([ "Ascended Heroes", "Black Bolt", "Destined Rivals" ])
       end
 
-      it "lists conditions alphabetically too, not in their admin order" do
+      it "lists conditions in their admin order, best to worst, not alphabetically" do
         condition = create(:option_type, name: "condition", presentation: "Condição")
-        [ "NM", "SP", "MP", "HP", "D" ].each_with_index do |code, position|
-          create(:option_value, option_type: condition, name: code.downcase, presentation: code, position:)
+        [ "M", "NM", "SP", "MP", "HP", "D" ].each_with_index do |code, position|
+          create(:option_value, option_type: condition, name: code.downcase, presentation: code, position: position + 1)
         end
 
-        expect(labels_of(filters, "Condição")).to eq([ "D", "HP", "MP", "NM", "SP" ])
+        expect(labels_of(filters, "Condição")).to eq([ "M", "NM", "SP", "MP", "HP", "D" ])
       end
 
       # Moved out of the box, to a place of its own on the page.

@@ -206,8 +206,9 @@ nothing — a failure that surfaces as "no products found" rather than an error.
 
 **What the filter box offers** (`TaxonFiltersHelper#applicable_filters_for`):
 País, Produtos, Coleções and Condição, then Artista where it applies, each
-section's options in alphabetical order (accents and case ignored — Condição
-too, by owner's call, 2026-12-17). Coleções and Artista list only what the
+section's options in alphabetical order (accents and case ignored) — except
+Condição, which keeps the order of the option type's values in the admin,
+best to worst (M, NM, SP, MP, HP, D; owner's call, 2026-12-18). Coleções and Artista list only what the
 page's own products carry: on `/pais/brasil`, only collections with an
 available product from Brazil; on Cartas Avulsas or a collection's page, only
 artists credited on an available product there — anything else would empty

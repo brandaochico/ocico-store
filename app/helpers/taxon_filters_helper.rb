@@ -20,12 +20,17 @@ module TaxonFiltersHelper
   # other option would empty the page.
   LISTED_ONLY_FILTERS = %i[collection_filter artist_filter].freeze
 
+  # Filters that keep the order they read their options in instead of going
+  # alphabetical: conditions run best to worst (M, NM, SP, MP, HP, D), in the
+  # order of the option type's values in the admin.
+  OWN_ORDER_FILTERS = %i[condition_filter].freeze
+
   # sealed_only: the all-products page while browsing, which lists no singles
   # (ProductsController#index) — so no "Cartas Avulsas" type to pick and no
   # condition filter, which only singles have.
   #
   # Each filter's options are alphabetical (#alphabetical), whatever order
-  # the filter reads them in.
+  # the filter reads them in — except OWN_ORDER_FILTERS.
   def applicable_filters_for(taxon, sealed_only: false)
     filter_names = SIDEBAR_FILTERS
     filter_names -= %i[condition_filter] if sealed_only
@@ -41,7 +46,7 @@ module TaxonFiltersHelper
       if LISTED_ONLY_FILTERS.include?(filter_name)
         filter = only_labels(filter, listed_options(filter_name, taxon, sealed_only:))
       end
-      filter = alphabetical(filter)
+      filter = alphabetical(filter) unless OWN_ORDER_FILTERS.include?(filter_name)
       # A taxonomy that hasn't been seeded, or a page listing none of a
       # filter's options, yields an empty list; rendering the heading over it
       # would just be noise.
