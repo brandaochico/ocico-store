@@ -102,6 +102,16 @@ RSpec.describe TaxonFiltersHelper, type: :helper do
         end
       end
 
+      describe "the countries" do
+        it "aren't offered on a country's own page" do
+          expect(filter_names(applicable_filters_for(japan))).not_to include(I18n.t("storefront.navigation.countries"))
+        end
+
+        it "are offered on other pages" do
+          expect(filter_names(applicable_filters_for(destined_rivals))).to include(I18n.t("storefront.navigation.countries"))
+        end
+      end
+
       describe "the collections" do
         it "are only the ones the page's products belong to" do
           expect(labels_of(applicable_filters_for(brazil), I18n.t("storefront.navigation.collections")))

@@ -34,10 +34,11 @@ module TaxonFiltersHelper
   def applicable_filters_for(taxon, sealed_only: false)
     filter_names = SIDEBAR_FILTERS
     filter_names -= %i[condition_filter] if sealed_only
-    # A collection's page already is that collection, and a product type's
-    # page (Cartas Avulsas included) that type.
+    # A collection's page already is that collection, a product type's page
+    # (Cartas Avulsas included) that type, and a country's page that country.
     filter_names -= %i[collection_filter] if collection?(taxon)
     filter_names -= %i[product_type_filter] if product_type?(taxon)
+    filter_names -= %i[origin_filter] if origin?(taxon)
     filter_names += %i[artist_filter] if artist_filter_for?(taxon)
 
     filter_names.filter_map do |filter_name|
@@ -74,6 +75,10 @@ module TaxonFiltersHelper
 
   def product_type?(taxon)
     in_taxonomy?(taxon, "Tipo")
+  end
+
+  def origin?(taxon)
+    in_taxonomy?(taxon, LanguageOrigins::TAXONOMY_NAME)
   end
 
   def in_taxonomy?(taxon, taxonomy_name)

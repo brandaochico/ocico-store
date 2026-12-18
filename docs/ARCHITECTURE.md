@@ -215,8 +215,8 @@ artists credited on an available product there — anything else would empty
 the page. "The page's products" means before anything in the box is ticked
 (`#listed_products`, mirroring the searcher's base scope), so ticking one
 option doesn't make the others vanish. A collection's page has no Coleções
-section, and a product type's page (Cartas Avulsas included) no Produtos
-section. The price range is out of the box (to get a place of its own on the
+section, a product type's page (Cartas Avulsas included) no Produtos
+section, and a country's page no País section. The price range is out of the box (to get a place of its own on the
 page); `app/overrides/price_product_filter.rb` still defines it.
 
 **"Ordenar"** sits beside "Filtros" (`shared/search/_sort`, `app/models/product_sort.rb`):
