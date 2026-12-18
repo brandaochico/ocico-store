@@ -50,7 +50,7 @@ RSpec.describe "Sorting a listing", type: :request do
     end
 
     it "orders a category's page #{slug}" do
-      get "/tipo/booster-box", params: { ordem: slug }
+      get "/produtos/booster-box", params: { ordem: slug }
 
       expect(response).to have_http_status(:ok)
       expect(names).to eq(expected)
@@ -60,7 +60,7 @@ RSpec.describe "Sorting a listing", type: :request do
   it "keeps the order across pages" do
     stub_spree_preferences(products_per_page: 2)
 
-    get "/tipo/booster-box", params: { ordem: "maior-preco", page: 2 }
+    get "/produtos/booster-box", params: { ordem: "maior-preco", page: 2 }
 
     expect(names).to eq(%w[abacaxi Énergie])
     expect(assigns(:products).total_pages).to eq(2)
@@ -84,11 +84,11 @@ RSpec.describe "Sorting a listing", type: :request do
     end
 
     it "offers every order, keeping the ticked filters and leaving the page number out" do
-      get "/tipo/booster-box", params: { page: 1, search: { collection_any: [ "Base Set" ] } }
+      get "/produtos/booster-box", params: { page: 1, search: { collection_any: [ "Base Set" ] } }
 
       expect(sort_links.map(&:text).map(&:strip)).to eq([ "A-Z", "Z-A", "Menor preço", "Maior preço", "Mais novo", "Mais antigo" ])
       href = URI(sort_links.first[:href])
-      expect(href.path).to eq("/tipo/booster-box")
+      expect(href.path).to eq("/produtos/booster-box")
       expect(Rack::Utils.parse_nested_query(href.query)).to eq("ordem" => "a-z", "search" => { "collection_any" => [ "Base Set" ] })
     end
 
@@ -101,11 +101,11 @@ RSpec.describe "Sorting a listing", type: :request do
     end
 
     it "is kept by the filter box's search and its Limpar Filtros" do
-      get "/tipo/booster-box", params: { ordem: "menor-preco" }
+      get "/produtos/booster-box", params: { ordem: "menor-preco" }
 
       box = Nokogiri::HTML(response.body).at_css("#sidebar_products_search")
       expect(box.at_css("input[type=hidden][name=ordem]")["value"]).to eq("menor-preco")
-      expect(box.css("a").find { it.text.strip == "Limpar Filtros" }[:href]).to eq("/tipo/booster-box?ordem=menor-preco")
+      expect(box.css("a").find { it.text.strip == "Limpar Filtros" }[:href]).to eq("/produtos/booster-box?ordem=menor-preco")
     end
   end
 end

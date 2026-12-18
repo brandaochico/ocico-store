@@ -29,8 +29,10 @@ class TaxonsController < StoreController
   end
 
   # Under a section the path omits the taxonomy root's segment, which is put
-  # back to look the taxon up (TaxonSections.path_for).
+  # back to look the taxon up (TaxonSections.path_for). /cartas is the singles
+  # taxon.
   def requested_permalink
+    return SinglesCatalog.taxon&.permalink || raise(ActiveRecord::RecordNotFound) if params[:singles]
     return params[:id] unless params[:section]
 
     taxonomy = Spree::Taxonomy.find_by!(name: TaxonSections.taxonomy_name_for(params[:section]))

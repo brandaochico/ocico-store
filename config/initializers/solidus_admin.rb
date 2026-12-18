@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 SolidusAdmin::Config.configure do |config|
+  # The product's page in the store, for the product screen's "view" link:
+  # /produtos/<type>/<slug> or /cartas/<slug> (ProductPaths), not the default
+  # /products/<slug>, which would only redirect there.
+  config.storefront_product_path_proc = ->(product) { ProductPaths.path(product) }
   # Path to the logo used in the admin interface.
   #
   # It needs to be a path to an image file accessible by Sprockets.

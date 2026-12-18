@@ -107,11 +107,11 @@ Spree::Backend::Config.configure do |config|
   #   match_path: '/reports',
   # )
 
-  # Custom frontend product path
-  #
-  # config.frontend_product_path = ->(template_context, product) {
-  #   template_context.spree.product_path(product)
-  # }
+  # The product's page in the store, for the classic admin's "preview" link:
+  # /produtos/<type>/<slug> or /cartas/<slug> (ProductPaths). The default asks
+  # Solidus's own engine, which has no storefront routes, so the link was
+  # never shown.
+  config.frontend_product_path = ->(_template_context, product) { ProductPaths.path(product) }
 end
 
 Spree::Api::Config.configure do |config|

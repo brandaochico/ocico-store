@@ -16,6 +16,13 @@ Rails.application.routes.draw do
   mount SolidusStripe::Engine, at: "/solidus_stripe"
   post "webhooks/mercado_pago", to: "mercado_pago_webhooks#create", as: :mercado_pago_webhooks
   scope(path: "/") { draw :storefront }
+  # product_path/product_url (and link_to product) everywhere — views,
+  # controllers, mailers, specs — for the address config/routes/storefront.rb
+  # gives a product. Here because `direct` can't go inside a scope.
+  direct(:product) do |product, options|
+    name, params = ProductPaths.route(product)
+    public_send(:"#{name}_url", **params, **options)
+  end
   # This line mounts Solidus's routes at the root of your application.
   #
   # Unless you manually picked only a subset of Solidus components, this will mount routes for:

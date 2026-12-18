@@ -55,7 +55,7 @@ RSpec.describe BreadcrumbsComponent, type: :component do
       end
 
       context 'when the current page is not the root page' do
-        let(:request_url) { '/products' }
+        let(:request_url) { '/produtos' }
 
         it 'renders a breadcrumb for the taxon and its ancestors' do
           expect(breadcrumb_items.size).to eq(4)
@@ -136,7 +136,7 @@ RSpec.describe BreadcrumbsComponent, type: :component do
 
     context 'when the current page is product index' do
       include_context 'with no taxon and no order'
-      let(:request_url) { '/products' }
+      let(:request_url) { '/produtos' }
 
       it 'renders a breadcrumb for product index page' do
         expect(breadcrumb_items.size).to eq(2)
@@ -185,7 +185,7 @@ RSpec.describe BreadcrumbsComponent, type: :component do
 
     let(:home) { [ I18n.t("spree.home"), "/" ] }
     let(:collections) { [ I18n.t("storefront.navigation.collections"), "/colecoes" ] }
-    let(:products) { [ I18n.t("spree.products"), "/products" ] }
+    let(:products) { [ I18n.t("spree.products"), "/produtos" ] }
 
     it 'puts a collection under the page listing every collection' do
       collection = taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
@@ -223,7 +223,7 @@ RSpec.describe BreadcrumbsComponent, type: :component do
 
     it 'says Produtos once on all products filtered by a product type' do
       boxes = taxon_in("Tipo", "Booster Box")
-      render_at("/products?taxon=#{boxes.id}", taxon: boxes)
+      render_at("/produtos?taxon=#{boxes.id}", taxon: boxes)
 
       expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("spree.products"), "Booster Box" ])
     end
@@ -234,14 +234,14 @@ RSpec.describe BreadcrumbsComponent, type: :component do
       it 'follows the product\'s collection first' do
         product.taxons << taxon_in("Tipo", "Booster Box")
         product.taxons << taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
-        render_at("/products/#{product.slug}", product:)
+        render_at("/produtos/outros/#{product.slug}", product:)
 
         expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("storefront.navigation.collections"), "Obsidian Flames" ])
       end
 
       it 'follows its type when it has no collection' do
         product.taxons << taxon_in("Tipo", MainNavigationHelper::SINGLES_TAXON_NAME)
-        render_at("/products/#{product.slug}", product:)
+        render_at("/produtos/outros/#{product.slug}", product:)
 
         expect(breadcrumb_items).to eq([ I18n.t("spree.home"), MainNavigationHelper::SINGLES_TAXON_NAME ])
       end
@@ -249,13 +249,13 @@ RSpec.describe BreadcrumbsComponent, type: :component do
       it 'prefers the primary taxon an admin picked' do
         product.taxons << taxon_in(Collections::TAXONOMY_NAME, "Obsidian Flames")
         product.update!(primary_taxon: taxon_in("Tipo", "Booster Box"))
-        render_at("/products/#{product.slug}", product:)
+        render_at("/produtos/outros/#{product.slug}", product:)
 
         expect(breadcrumb_items).to eq([ I18n.t("spree.home"), I18n.t("spree.products"), "Booster Box" ])
       end
 
       it 'falls back to all products when it is filed nowhere' do
-        render_at("/products/#{product.slug}", product:)
+        render_at("/produtos/outros/#{product.slug}", product:)
 
         expect(breadcrumb_links).to eq([ home, products ])
       end

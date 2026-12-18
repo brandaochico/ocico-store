@@ -47,7 +47,7 @@ RSpec.describe 'Home page', type: :request do
       get root_path
 
       expect(cards.size).to eq(1)
-      expect(cards.first["href"]).to end_with("/products/#{featured.slug}")
+      expect(cards.first["href"]).to end_with("/produtos/outros/#{featured.slug}")
       expect(cards.first.text).to include("Destaque", "Comprar")
       expect(cards.first.css("a")).to be_empty
     end
@@ -81,7 +81,7 @@ RSpec.describe 'Home page', type: :request do
     get root_path
 
     expect(names(:collection_products)).to eq([ "Carta nova", "Carta velha" ])
-    expect(response.body).to include(%(href="/tipo/cartas-avulsas"))
+    expect(response.body).to include(%(href="/cartas"))
   end
 
   it "puts the newest sealed products in the call-to-action block" do

@@ -82,7 +82,7 @@ RSpec.describe "Artists", type: :request do
     it "is last on the singles page, alphabetically" do
       [ "OKUBO", "kamonabe", "Asako Ito" ].each { |name| credited(name, singles) }
 
-      get "/tipo/cartas-avulsas"
+      get "/cartas"
 
       expect(filter_titles.last).to eq("Artista")
       expect(artist_options).to eq([ "Asako Ito", "kamonabe", "OKUBO" ])
@@ -98,7 +98,7 @@ RSpec.describe "Artists", type: :request do
     end
 
     it "isn't on other pages" do
-      get "/tipo/booster-box"
+      get "/produtos/booster-box"
       expect(filter_titles).not_to include("Artista")
 
       get products_path
@@ -112,7 +112,7 @@ RSpec.describe "Artists", type: :request do
       by_asako.set_property(Artist::PROPERTY_NAME, "Asako Ito")
       create(:product, name: "Card by nobody", taxons: [ singles ])
 
-      get "/tipo/cartas-avulsas", params: { search: { artist_any: [ "OKUBO" ] } }
+      get "/cartas", params: { search: { artist_any: [ "OKUBO" ] } }
 
       expect(response.body).to include("Card by Okubo")
       expect(response.body).not_to include("Card by Asako", "Card by nobody")
@@ -127,7 +127,7 @@ RSpec.describe "Artists", type: :request do
 
       get product_path(product)
 
-      href = "/tipo/cartas-avulsas?#{{ search: { artist_any: [ "OKUBO" ] } }.to_query}"
+      href = "/cartas?#{{ search: { artist_any: [ "OKUBO" ] } }.to_query}"
       expect(response.body).to include("Artista", %(href="#{ERB::Util.html_escape(href)}"))
     end
 

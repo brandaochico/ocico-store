@@ -9,7 +9,7 @@ RSpec.describe ProductsController, type: :controller do
   it 'allows admins to view non-active products' do
     allow(controller).to receive(:spree_current_user) { user }
     allow(user).to receive(:has_spree_role?) { true }
-    get :show, params: { id: product.to_param }
+    get :show, params: { type: ProductPaths::UNTYPED, id: product.to_param }
     expect(response.status).to eq(200)
   end
 
@@ -18,7 +18,7 @@ RSpec.describe ProductsController, type: :controller do
     allow(user).to receive(:has_spree_role?) { false }
 
     expect do
-      get :show, params: { id: product.to_param }
+      get :show, params: { type: ProductPaths::UNTYPED, id: product.to_param }
     end.to raise_error(ActiveRecord::RecordNotFound)
   end
 
@@ -31,7 +31,7 @@ RSpec.describe ProductsController, type: :controller do
 
     context 'when slug matches id param' do
       it 'does not redirect' do
-        get :show, params: { id: product.slug }
+        get :show, params: { type: ProductPaths::UNTYPED, id: product.slug }
         expect(response).to have_http_status(:ok)
       end
     end

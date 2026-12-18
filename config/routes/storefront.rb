@@ -30,7 +30,17 @@ end
 
 resource :account, controller: "users"
 
-resources :products, only: [ :index, :show ]
+# Products, in Portuguese. A product's page sits under its type —
+# /produtos/booster-box/<slug> — or, for a single card, under /cartas/<slug>,
+# the singles' own page; product_path picks which (`direct :product` in
+# config/routes.rb, ProductPaths). Both answer for any product and redirect to
+# its own address, as the old English ones do.
+get "/produtos", to: "products#index", as: :products
+get "/produtos/:type/:id", to: "products#show", as: :typed_product
+get "/cartas", to: "taxons#show", as: :singles, defaults: { singles: true }
+get "/cartas/:id", to: "products#show", as: :single_product
+get "/products", to: redirect { |_params, request| [ "/produtos", request.query_string.presence ].compact.join("?") }
+get "/products/:id", to: "products#show"
 
 resources :autocomplete_results, only: :index
 
@@ -64,9 +74,10 @@ get "/colecoes", to: "collections#index", as: :collections
 get "/termos-de-servico", to: "terms#show", as: :terms
 
 # Category listings, under the header's own words — /colecoes/obsidian-flames,
-# /tipo/booster-box, /pais/japao (TaxonSections).
+# /produtos/booster-box, /pais/japao (TaxonSections). After the product routes:
+# /produtos/<type>/<slug> is a product.
 get "/:section/*id", to: "taxons#show", as: :taxon_section,
-  constraints: { section: Regexp.union(TaxonSections::PREFIXES.values) }
+  constraints: { section: Regexp.union(TaxonSections::ROUTED_PREFIXES) }
 
 # Solidus's generic taxon path: taxonomies without a section above, and old
 # links to those with one, which redirect there.

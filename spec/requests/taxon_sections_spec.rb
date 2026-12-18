@@ -15,7 +15,7 @@ RSpec.describe 'Category URLs', type: :request do
   let!(:japan) { taxon_in(LanguageOrigins::TAXONOMY_NAME, "Japão") }
 
   it "lists each taxonomy's taxons under its prefix" do
-    { "/colecoes/obsidian-flames" => collection, "/tipo/booster-box" => boxes, "/pais/japao" => japan }.each do |path, taxon|
+    { "/colecoes/obsidian-flames" => collection, "/produtos/booster-box" => boxes, "/pais/japao" => japan }.each do |path, taxon|
       get path
 
       expect(response).to have_http_status(:ok)

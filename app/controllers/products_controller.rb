@@ -58,9 +58,15 @@ class ProductsController < StoreController
     end
     @product = @products.friendly.find(params[:id])
 
-    # Redirects to the correct product URL if the requested slug does not match the current product's slug.
-    # This ensures that outdated or ID URLs always resolve to the latest canonical URL.
-    redirect_to @product, status: :moved_permanently if params[:id] != @product.slug
+    # Any address that finds the product but isn't its own — an old slug or
+    # id, the old English /products/<slug>, a type it isn't filed under, a
+    # card under /produtos or a sealed product under /cartas — answers with a
+    # 301 to its own (ProductPaths), query string kept.
+    canonical = product_path(@product)
+    return if request.path == canonical
+
+    canonical += "?#{request.query_string}" if request.query_string.present?
+    redirect_to canonical, status: :moved_permanently
   end
 
   def load_taxon

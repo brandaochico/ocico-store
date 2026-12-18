@@ -237,7 +237,7 @@ words from them, subqueries included — see the top of `ProductSort`.
 taxon, whose listing is every product in that taxonomy — i.e. every product,
 unfiltered — so climbing back from a collection landed on a meaningless page.
 Now a collection sits under `/colecoes` (`Início / Coleções / Obsidian
-Flames`), a product type under `/products`, and Cartas Avulsas and the
+Flames`), a product type under `/produtos`, and Cartas Avulsas and the
 countries directly under Início (top-level in the header; the countries have
 no page of their own). A product page follows the primary taxon if an admin
 picked one, else the product's collection, else its type. Taxonomies the
@@ -245,12 +245,13 @@ header doesn't list keep the generator's trail.
 
 **Category URLs are in the store's words, not Solidus's `/t/`**
 (`app/models/taxon_sections.rb`). Each taxonomy the header lists has its own
-prefix — `/colecoes/obsidian-flames`, `/tipo/booster-box`, `/pais/japao` — so
-`/colecoes` → `/colecoes/<collection>` is an actual hierarchy. The generator's
+prefix — `/colecoes/obsidian-flames`, `/produtos/booster-box`, `/pais/japao`
+— so `/colecoes` → `/colecoes/<collection>` is an actual hierarchy. Cartas
+Avulsas, a product type in the data but top-level in the header, is `/cartas`. The generator's
 `/t/<root permalink>/<taxon>` exposed the root's permalink (still `set` where
 the Coleções taxonomy was renamed in place) and gave each root a page listing
 every product. Under a prefix a root has no address: `TaxonsHelper#taxon_seo_url`
-sends it to the page that lists the taxonomy (`/colecoes`, or `/products` for
+sends it to the page that lists the taxonomy (`/colecoes`, or `/produtos` for
 Tipo and Origem). `/t/*` stays: for any other taxonomy, and so old links still
 work — `TaxonsController#load_taxon` answers any address that isn't a taxon's
 current one with a 301 there, query string kept (that also covers a permalink
@@ -259,6 +260,23 @@ from before a collection was renamed). Build taxon links with
 with taxon links inside, so after a deploy that changes them, pages cached
 earlier keep the old links (still working, through the 301) until the product
 changes or `Rails.cache.clear`.
+
+**Products are in Portuguese too** (`config/routes/storefront.rb`,
+`app/models/product_paths.rb`): all products at `/produtos`, a product type
+at `/produtos/<type>`, and a product's page under its type,
+`/produtos/booster-box/<slug>` — except a single card, under the singles'
+own page: `/cartas/<slug>`. A product with no type goes under
+`/produtos/outros/`. `product_path`/`product_url` (and `link_to product`)
+build this everywhere — a `direct :product` in `config/routes.rb`, since the
+`resources :products` route is gone — and also take a bare slug or id, the
+way Solidus's own code calls them. A `direct` helper builds a full URL even
+for `_path`, so code without a request (both admins' "see it in the store"
+links, set in `config/initializers`) uses `ProductPaths.path`. The page
+answers at any of those addresses, and at the old English `/products/<slug>`
+and `/tipo/*`, with a 301 to the product's own, query kept
+(`ProductsController#load_product`); `/products` redirects to `/produtos`.
+The Tipo taxonomy is flat: a nested type would make a two-segment
+`/produtos/a/b` read as a product.
 
 ## Home page blocks
 
