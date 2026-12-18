@@ -8,7 +8,8 @@
 
   The photo is shown whole, with no frame, so a cut-out floats over the dark.
   Desktop: a click on it zooms in, the zoomed photo following the mouse as the
-  page's magnifier does, and another click zooms back out. Touch: pinch to
+  page's magnifier does, and another click zooms back out; the mouse wheel
+  zooms in and out gradually. Touch: pinch to
   zoom (the photo, never the page), drag to move around a zoomed photo,
   double-tap to zoom in or out, swipe sideways to change photos. A click or tap
   outside the photo closes it, as does the X.
@@ -21,6 +22,7 @@
                      close->lightbox#closed
                      keydown->lightbox#key
                      click->lightbox#click
+                     wheel->lightbox#wheel:!passive
                      pointerdown->lightbox#pointerDown
                      pointermove->lightbox#pointerMove
                      pointerup->lightbox#pointerUp

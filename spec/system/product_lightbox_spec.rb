@@ -75,6 +75,18 @@ RSpec.describe "Product photo viewer", type: :system, js: true do
     expect(page).to have_no_css("dialog.lightbox.lightbox--zoomed")
   end
 
+  it "zooms in and out with the mouse wheel" do
+    visit product_path(product)
+    open_viewer
+
+    page.driver.browser.action.scroll_by(0, -300).perform
+    expect(page).to have_css("dialog.lightbox.lightbox--zoomed")
+    expect(page.evaluate_script("document.querySelector('html').scrollTop")).to eq(0)
+
+    page.driver.browser.action.scroll_by(0, 600).perform
+    expect(page).to have_no_css("dialog.lightbox.lightbox--zoomed")
+  end
+
   it "closes on a click outside the photo, and on Esc" do
     visit product_path(product)
     open_viewer

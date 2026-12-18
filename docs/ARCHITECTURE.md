@@ -1002,7 +1002,9 @@ Still to do before go-live: live payment and freight credentials.
   on the last photo seen. The photo is shown whole with no frame, so a cut-out
   floats over the dark. Desktop: a click on it zooms in at the magnifier's
   magnification, following the mouse over the whole screen (same 20% slack);
-  another click zooms out. Touch: pinch zooms the photo only (`touch-action:
+  another click zooms out. The mouse wheel zooms gradually, 1x to 6x (owner,
+  2026-12-18); a trackpad's pinch arrives as the same wheel events, ctrlKey
+  set, and zooms the photo rather than the page. Touch: pinch zooms the photo only (`touch-action:
   none` on the dialog keeps the browser from zooming the page), a finger drags
   a zoomed photo, double-tap zooms in or out, and a swipe on an unzoomed photo
   changes photos. It shows the `gallery` size at once and swaps in `zoom`

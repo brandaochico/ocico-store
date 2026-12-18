@@ -15,7 +15,9 @@ import { Controller } from "@hotwired/stimulus"
 // magnification (2x at least, one photo pixel per screen pixel when that is
 // more) and the photo follows the mouse across the whole screen, an edge
 // reached with the mouse still ZOOM_SLACK in from the screen's; another click
-// zooms back out. Touch: pinch (scale about the fingers' midpoint), drag a
+// zooms back out. The mouse wheel (or a trackpad's pinch or scroll) zooms in
+// and out gradually, from 1x up to MAX_ZOOM, the photo still following the
+// mouse. Touch: pinch (scale about the fingers' midpoint), drag a
 // zoomed photo, double-tap to zoom at the tap or back out, swipe sideways
 // on an unzoomed photo to change photos. The dialog has touch-action: none,
 // so the browser never zooms or scrolls the page underneath.
@@ -27,6 +29,8 @@ const DOUBLE_TAP_MS = 300
 const TAP_SLOP = 10 // px a finger may wander and still be tapping
 const SWIPE = 60 // px sideways that change photos
 const ANIMATION_MS = 200
+const WHEEL_SPEED = 0.0015 // zoom per pixel of wheel: one mouse notch is ~15%
+const WHEEL_NOTCH = 40 // px: a delta this big is a mouse notch, not a trackpad's glide
 
 export default class extends Controller {
   static targets = ["image", "previous", "next", "closeButton"]
@@ -111,6 +115,23 @@ export default class extends Controller {
   // Over the photo, what a click would do; elsewhere a click closes.
   #cursor(event) {
     this.element.style.cursor = this.#inside(event) ? (this.scale > 1 ? "zoom-out" : "zoom-in") : ""
+  }
+
+  // Zooms by how far the wheel turned, about the mouse as the photo follows
+  // it. A mouse's notches are eased over a short animation; a trackpad sends
+  // many small deltas, which already make a smooth zoom on their own. Never
+  // passive: the browser would otherwise scroll or, for a trackpad pinch
+  // (ctrlKey), zoom the page.
+  wheel(event) {
+    event.preventDefault()
+    const pixels = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY
+    const zoom = () => {
+      this.scale = this.#clampScale(this.scale * Math.exp(-pixels * WHEEL_SPEED), MAX_ZOOM)
+      if (this.scale < 1.01) return this.#reset()
+      this.#follow(event)
+    }
+    Math.abs(pixels) >= WHEEL_NOTCH ? this.#animate(zoom, ANIMATION_MS / 2) : zoom()
+    this.#cursor(event)
   }
 
   // --- pointers (the mouse following, every touch gesture)
@@ -357,11 +378,11 @@ export default class extends Controller {
     this.element.classList.toggle("lightbox--zoomed", this.scale > 1)
   }
 
-  #animate(change) {
+  #animate(change, duration = ANIMATION_MS) {
     const image = this.imageTarget
-    image.style.transition = `transform ${ANIMATION_MS}ms ease-out`
+    image.style.transition = `transform ${duration}ms ease-out`
     change()
     clearTimeout(this.animation)
-    this.animation = setTimeout(() => { image.style.transition = "" }, ANIMATION_MS)
+    this.animation = setTimeout(() => { image.style.transition = "" }, duration)
   }
 }
