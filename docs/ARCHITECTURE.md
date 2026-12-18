@@ -973,14 +973,13 @@ Still to do before go-live: live payment and freight credentials.
   below on phones, none at all for a single image — and a hover magnifier
   for mouse users only. The main image is its own `gallery` variant, made at
   1200px though shown at 600, so it stays sharp on high-density screens
-  (phones have no magnifier: this is all they see of a card's condition). The
+  (phones have no magnifier; they pinch in the photo viewer, below). The
   magnifier paints the `zoom` variant — up to 2200px, never enlarged (`>`),
   about a card's full detail from a 50 MP photo — at one image pixel per
   screen pixel, or at 2x the stage when that is bigger. Owner's call
   (2026-12-08), after checking that a card's edge whitening, plain in the
   photo, was lost at the old 600/1200 sizes. Listing and home cards stay on
-  the 600px `product` variant: many per page. The magnifier only turns on (zoom-in
-  cursor included) once its image is downloaded and decoded, fetched as soon
+  the 600px `product` variant: many per page. The magnifier only turns on once its image is downloaded and decoded, fetched as soon
   as the photo shows, on mouse devices only: it used to open on hover and
   load then, magnifying an empty background for seconds (production,
   2026-12-10). It replaced the starter
@@ -993,6 +992,22 @@ Still to do before go-live: live payment and freight credentials.
   (`ZOOM_SLACK`): the lens reaches a card's corner while the cursor is still
   well inside it. Mapping edge to edge over the stage took millimetre aim to
   see a corner (owner, 2026-12-16).
+- **Photo viewer** (`products/_lightbox`, Stimulus `lightbox_controller.js`,
+  owner's spec 2026-12-18): a click (or Enter) on the large photo opens that
+  gallery's photos full screen, over the page darkened. It's a modal
+  `<dialog>` (`showModal`), so the page behind is inert, focus stays inside
+  and Esc closes it; `html.overflow-hidden` stops the page scrolling. The X,
+  a click outside the photo or Esc closes it, the arrows at the sides go
+  through the photos and hide at the first and last, and the gallery is left
+  on the last photo seen. The photo is shown whole with no frame, so a cut-out
+  floats over the dark. Desktop: a click on it zooms in at the magnifier's
+  magnification, following the mouse over the whole screen (same 20% slack);
+  another click zooms out. Touch: pinch zooms the photo only (`touch-action:
+  none` on the dialog keeps the browser from zooming the page), a finger drags
+  a zoomed photo, double-tap zooms in or out, and a swipe on an unzoomed photo
+  changes photos. It shows the `gallery` size at once and swaps in `zoom`
+  once downloaded, preloading the neighbours'. Rendered once per page,
+  whichever variant tab's gallery opens it (a `product-gallery:open` event).
 - **Image links never expire** (`app/overrides/permanent_image_urls.rb`).
   Solidus returned the Disk service's signed URL, valid five minutes, and
   pages are fragment-cached with those links inside — so images on any cached

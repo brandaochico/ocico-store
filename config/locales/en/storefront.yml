@@ -29,6 +29,11 @@ en:
       gallery:
         thumbnails: "Product images"
         show_image: "Show image %{number}"
+        enlarge: "Enlarge photo"
+        viewer: "Enlarged photo"
+        close: "Close photo"
+        previous: "Previous photo"
+        next: "Next photo"
     search:
       see_all_results: "See all results"
       no_results: "No results"

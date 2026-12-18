@@ -51,6 +51,11 @@
         show_image: "Mostrar imagem %{number}"
         variants: "Variantes do produto"
         illustrative: "Fotos ilustrativas: esta variante ainda não tem fotos próprias."
+        enlarge: "Ampliar foto"
+        viewer: "Foto ampliada"
+        close: "Fechar foto"
+        previous: "Foto anterior"
+        next: "Próxima foto"
     search:
       see_all_results: "Ver todos os resultados"
       no_results: "Nenhum resultado"

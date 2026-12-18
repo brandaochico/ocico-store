@@ -1,0 +1,55 @@
+<%#
+  The product photo viewer (lightbox_controller.js): clicking the large photo
+  in a gallery (products/_gallery_panel) opens that gallery's photos here,
+  full screen over a darkened page. A modal <dialog>: the page behind is inert
+  and doesn't scroll while it's open, Esc closes it, and focus returns to the
+  page when it does. Rendered once per product page, whichever gallery (variant
+  tab) opens it.
+
+  The photo is shown whole, with no frame, so a cut-out floats over the dark.
+  Desktop: a click on it zooms in, the zoomed photo following the mouse as the
+  page's magnifier does, and another click zooms back out. Touch: pinch to
+  zoom (the photo, never the page), drag to move around a zoomed photo,
+  double-tap to zoom in or out, swipe sideways to change photos. A click or tap
+  outside the photo closes it, as does the X.
+%>
+<dialog class="lightbox"
+        aria-label="<%= t("storefront.product.gallery.viewer") %>"
+        data-controller="lightbox"
+        data-action="product-gallery:open@window->lightbox#open
+                     resize@window->lightbox#resized
+                     close->lightbox#closed
+                     keydown->lightbox#key
+                     click->lightbox#click
+                     pointerdown->lightbox#pointerDown
+                     pointermove->lightbox#pointerMove
+                     pointerup->lightbox#pointerUp
+                     pointercancel->lightbox#pointerUp">
+  <div class="lightbox__stage">
+    <img class="lightbox__image" alt="" draggable="false" data-lightbox-target="image">
+  </div>
+
+  <button type="button" class="lightbox__button lightbox__close"
+          aria-label="<%= t("storefront.product.gallery.close") %>"
+          data-lightbox-target="closeButton" data-action="lightbox#close">
+    <svg class="h-6 w-6 fill-current" aria-hidden="true">
+      <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-close-line"></use>
+    </svg>
+  </button>
+
+  <button type="button" class="lightbox__button lightbox__arrow lightbox__arrow--previous"
+          aria-label="<%= t("storefront.product.gallery.previous") %>"
+          data-lightbox-target="previous" data-action="lightbox#previous">
+    <svg class="h-7 w-7 fill-current" aria-hidden="true">
+      <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-left-s-line"></use>
+    </svg>
+  </button>
+
+  <button type="button" class="lightbox__button lightbox__arrow lightbox__arrow--next"
+          aria-label="<%= t("storefront.product.gallery.next") %>"
+          data-lightbox-target="next" data-action="lightbox#next">
+    <svg class="h-7 w-7 fill-current" aria-hidden="true">
+      <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-right-s-line"></use>
+    </svg>
+  </button>
+</dialog>

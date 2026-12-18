@@ -1,6 +1,7 @@
 <%#
   One gallery: the selected image large, thumbnails beside it, a hover
-  magnifier (product_gallery_controller.js; the full story is in
+  magnifier, a click on the image opening the viewer
+  (product_gallery_controller.js, products/_lightbox; the full story is in
   products/_product_gallery). Rendered once per variant tab, or once for a
   product without tabs.
 
@@ -38,9 +39,13 @@
   <% end %>
 
   <div class="order-1 mx-auto w-full max-w-[600px] lg:order-2 lg:mx-0">
-    <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-50 md:rounded-xl lg:rounded-2xl"
+    <%# A click (or Enter) opens the photos in the viewer, products/_lightbox. %>
+    <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-50 md:rounded-xl lg:rounded-2xl <%= "cursor-zoom-in" if images.any? %>"
          data-product-gallery-target="stage"
-         data-action="mouseenter->product-gallery#zoomIn mousemove->product-gallery#zoomMove mouseleave->product-gallery#zoomOut">
+         <% if images.any? %>
+           role="button" tabindex="0" aria-label="<%= t("storefront.product.gallery.enlarge") %>"
+         <% end %>
+         data-action="mouseenter->product-gallery#zoomIn mousemove->product-gallery#zoomMove mouseleave->product-gallery#zoomOut click->product-gallery#open keydown.enter->product-gallery#open keydown.space->product-gallery#open">
       <% if (image = images.first) %>
         <%= image_tag image.url(:gallery),
               alt: image.alt,

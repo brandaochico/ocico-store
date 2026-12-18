@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Product page gallery (app/views/products/_product_gallery.html.erb):
-// clicking a thumbnail shows that image, and hovering the image magnifies it
-// under the cursor. Replaces the starter theme's product.js thumbnail code,
+// clicking a thumbnail shows that image, hovering the image magnifies it
+// under the cursor, and clicking the image opens the gallery's photos full
+// screen (lightbox_controller.js), which keeps this gallery on the photo it
+// was last on. Replaces the starter theme's product.js thumbnail code,
 // which bound on DOMContentLoaded and so stopped working after any Turbo
 // navigation.
 //
@@ -11,8 +13,9 @@ import { Controller } from "@hotwired/stimulus"
 // zoom image (megabytes, and generated on its first request) left the lens
 // magnifying an empty background for seconds. Now the zoom image of the shown
 // photo is fetched as soon as it's shown — on mouse devices only, phones never
-// get a magnifier — and the zoom-in cursor appears with it. If the mouse is
-// already over the photo when it arrives, the lens opens right there.
+// get a magnifier. If the mouse is already over the photo when it arrives, the
+// lens opens right there. (The zoom-in cursor is always on: a click opens the
+// viewer whether the lens is ready or not.)
 const ZOOM_SLACK = 0.2
 
 export default class extends Controller {
@@ -25,7 +28,28 @@ export default class extends Controller {
   }
 
   select(event) {
-    const button = event.currentTarget
+    this.#showThumbnail(event.currentTarget)
+  }
+
+  // Opens the viewer on the photo shown, with every photo of this gallery.
+  open(event) {
+    if (!this.hasMainTarget) return
+    if (event.type === "keydown") event.preventDefault() // Space would scroll the page
+
+    const thumbnails = this.thumbnailTargets
+    const images = thumbnails.length
+      ? thumbnails.map(({ dataset }) => ({ url: dataset.url, zoomUrl: dataset.zoomUrl, alt: dataset.alt }))
+      : [ { url: this.mainTarget.currentSrc || this.mainTarget.src, zoomUrl: this.mainTarget.dataset.zoomUrl, alt: this.mainTarget.alt } ]
+    const index = Math.max(0, thumbnails.findIndex((thumbnail) => thumbnail.getAttribute("aria-current") === "true"))
+
+    this.zoomOut()
+    this.dispatch("open", {
+      target: window,
+      detail: { images, index, select: (shown) => thumbnails[shown] && this.#showThumbnail(thumbnails[shown]) }
+    })
+  }
+
+  #showThumbnail(button) {
     this.mainTarget.src = button.dataset.url
     this.mainTarget.alt = button.dataset.alt || ""
     this.mainTarget.dataset.zoomUrl = button.dataset.zoomUrl
@@ -78,7 +102,6 @@ export default class extends Controller {
   // Fetches and decodes the shown photo's zoom image, then enables the zoom.
   #prepareZoom() {
     const url = this.zoomUrl
-    this.#showZoomCursor(this.zoomWidths.has(url))
     if (!url || !this.hasLensTarget || !this.canHover || this.zoomWidths.has(url) || this.loading.has(url)) return
 
     this.loading.add(url)
@@ -89,7 +112,6 @@ export default class extends Controller {
         this.zoomWidths.set(url, image.naturalWidth)
         if (this.zoomUrl !== url) return
 
-        this.#showZoomCursor(true)
         // Asked of the browser, not tracked: the mouse may have been over the
         // photo since before this controller connected, with no mouseenter.
         if (this.stageTarget.matches(":hover")) this.#openLens()
@@ -118,10 +140,6 @@ export default class extends Controller {
     } else {
       this.lensTarget.style.backgroundPosition = "50% 50%" // until the mouse moves
     }
-  }
-
-  #showZoomCursor(ready) {
-    if (this.hasStageTarget) this.stageTarget.classList.toggle("cursor-zoom-in", ready && this.canHover)
   }
 
   // Where the photo actually sits on screen. A cut-out (object-contain) is

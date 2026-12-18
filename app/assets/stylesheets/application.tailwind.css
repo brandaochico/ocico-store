@@ -679,6 +679,48 @@
   #checkout_form_payment [type="submit"]:disabled {
     @apply opacity-50 cursor-not-allowed;
   }
+
+  /* Product photo viewer (products/_lightbox, lightbox_controller.js): a modal
+     <dialog> over the whole screen, the page darkened behind it (::backdrop).
+     The <img> fills the stage, which keeps a margin for the X and the arrows,
+     and shows its photo whole; the zoom is a transform on it, set by the
+     controller. touch-action: none on both, or a pinch would zoom the page
+     instead of the photo. drop-shadow follows a cut-out's own outline, so it
+     floats over the dark. */
+  .lightbox {
+    @apply fixed inset-0 m-0 h-full w-full overflow-hidden border-0 bg-transparent p-0;
+    max-width: none;
+    max-height: none;
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+  .lightbox::backdrop {
+    background: rgb(21 20 19 / 0.9);
+  }
+  .lightbox__stage {
+    @apply absolute inset-0 px-4 py-16 lg:px-24;
+  }
+  .lightbox__image {
+    @apply h-full w-full object-contain select-none;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    filter: drop-shadow(0 12px 32px rgb(0 0 0 / 0.45));
+  }
+  .lightbox__button {
+    @apply absolute z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/25 transition-colors duration-150 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+  .lightbox__close {
+    @apply top-3 right-3 lg:top-5 lg:right-5;
+  }
+  .lightbox__arrow {
+    @apply top-1/2 -translate-y-1/2;
+  }
+  .lightbox__arrow--previous {
+    @apply left-2 lg:left-6;
+  }
+  .lightbox__arrow--next {
+    @apply right-2 lg:right-6;
+  }
 }
 
 @layer utilities {

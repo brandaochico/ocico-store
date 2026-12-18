@@ -14,13 +14,15 @@
   selected image large, every image as a clickable thumbnail beside it (a
   column on the left from lg up, a row below on phones), and a hover
   magnifier. Thumbnails only show up when there is more than one image.
+  Clicking the large image opens the gallery's photos full screen
+  (products/_lightbox, rendered once below for whichever gallery opens it).
 
   The main image is the 1200px "gallery" variant shown at up to 600px, sharp
   on high-density screens. The magnifier paints the "zoom" variant (up to
   2200px, the photo's full detail) at its own resolution behind the cursor —
   for a card, enough to see whitening on its edges.
-  It turns on (zoom-in cursor and all) only once that image is downloaded
-  and decoded — see product_gallery_controller.js.
+  It turns on only once that image is downloaded and decoded — see
+  product_gallery_controller.js.
 
   A photo (JPEG) fills the square, a cut-out (PNG) sits whole in it
   (Spree::Image#frame_fit_classes); each thumbnail carries its image's fit in
@@ -71,3 +73,5 @@
     <%= render "products/gallery_panel", images: images %>
   </div>
 <% end %>
+
+<%= render "products/lightbox" %>
