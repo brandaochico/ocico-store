@@ -37,6 +37,7 @@
         shipments: "Envio"
         payment: "Pagamento"
     product_card:
+      last_unit: "🔥 Última unidade!"
       variants:
         one: "%{count} variante"
         other: "%{count} variantes"

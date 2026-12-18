@@ -385,9 +385,12 @@ don't track inventory. Units on hand, not minus the visitor's cart. The page is
 fragment-cached, but every stock change touches the variant and so the product
 (no `inventory_cache_threshold`), so the count is never stale.
 
-**A listing's card can be browsed in place** (`ProductCardComponent`,
-`browsable: true` from `products/_products_grid` only;
-`product_card_controller.js`; owner's spec, 2026-12-18). With more than one
+**Product cards can be browsed in place** (`ProductCardComponent`,
+`browsable: true` from the listings (`products/_products_grid`), the home
+page's rows (`home/_collection`) and the three cards beside its call to
+action (`home/_collections_with_call_to_action`, the same component in its
+`:cta` layout, on a white band); `product_card_controller.js`; owner's spec,
+2026-12-18). With more than one
 variant, a pink count at its top left and white arrows over the photo's sides
 go through the variants (`Spree::Product#card_variants`, the page's tabs) round
 and round, as does a sideways swipe on a touch screen (`touch-action: pan-y
@@ -403,8 +406,20 @@ lifts and grows a little with a soft pink shadow (`.product-card--hovered`)
 and, when the variant shown has more than one photo, cross-fades through them
 every 1.5 s with a dot each, the current one pink; leaving goes back to the
 first. Only the photo on show loads with the page; the others load when
-they're about to show. The "Você também pode gostar" row (`home/_collection`)
-keeps the plain card (owner's call).
+they're about to show. "Você também pode gostar" (`home/_collection` on the
+product page) keeps the plain card (owner's call). A home row scrolls sideways
+from md up, so there a swipe is left to the row (`.product-card--in-row`); the
+row has room above and below for what sticks out of a card, which its
+scrolling would otherwise clip.
+
+**"🔥 Última unidade!" on a card** (owner's spec, 2026-12-18): over the top
+right edge of any product card whose shown variant has one unit left — half on
+the card, half above it, from just right of its middle to just short of its
+right edge, in Vintage and `--color-ember` on white with a thin orange outline,
+sized to the card's width (`cqi`). Never on a single card, like the product
+page's line. To stick out, it sits in the `<li>`, which no longer clips (the
+`<article>` inside does), so it lifts with the card on hover; a browsable card
+shows or hides it as its variant changes (`lastUnit` per variant).
 
 ## Payment (Fase 2 — cards on Stripe, Pix/Boleto on Mercado Pago)
 

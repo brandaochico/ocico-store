@@ -7,15 +7,23 @@
 
     <% mobile_classes = 'grid grid-cols-2 gap-4' %>
     <% desktop_classes = 'md:gap-0 md:flex md:snap-x md:justify-between md:snap-mandatory md:overflow-x-auto md:space-x-6' %>
+    <%# The home page's rows are browsable (ProductCardComponent); "Você também
+        pode gostar", on the product page, keeps plain cards. Room above and
+        below for what sticks out of a card — the last-unit tag over its top
+        edge, the lift and shadow on hover — which a row that scrolls
+        sideways (md up) would otherwise clip; the negative margins keep the
+        row where it was. %>
+    <% browsable = local_assigns.fetch(:browsable, false) %>
 
-    <ul class="<%= mobile_classes %> <%= desktop_classes %> no-scrollbar">
+    <ul class="<%= mobile_classes %> <%= desktop_classes %> no-scrollbar pt-4 -mt-4 pb-6 -mb-6 md:px-2 md:-mx-2">
       <% products.each do |product| %>
-        <%= cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, @taxon, product] do %>
+        <%= cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, @taxon, browsable, product] do %>
           <%= render ProductCardComponent.new(
             product,
             pricing_options: current_pricing_options,
             additional_classes: 'snap-start shrink-0 md:w-collection-card h-min-content',
-            home_collection: true
+            layout: :row,
+            browsable:
           ) %>
         <% end %>
       <% end %>

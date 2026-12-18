@@ -116,6 +116,16 @@ RSpec.describe 'Home page', type: :request do
     expect(names(:new_arrivals)).to be_empty
   end
 
+  it "makes the cards in its rows and beside the call to action browsable, unlike 'Você também pode gostar'" do
+    product("Carta", days_ago: 1, single: true)
+    product("Booster Box", days_ago: 2)
+
+    get root_path
+
+    browsable = Nokogiri::HTML(response.body).css("li[data-controller='product-card']").map { it.at_css("[itemprop=name]").text.squish }
+    expect(browsable).to contain_exactly("Carta", "Booster Box")
+  end
+
   describe "banner" do
     def banner = Nokogiri::HTML(response.body).at_css("section[aria-roledescription='carousel']")
     def slides = banner.css("[aria-roledescription='slide']")

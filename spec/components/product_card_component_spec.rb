@@ -41,10 +41,52 @@ RSpec.describe ProductCardComponent, type: :component do
     end
 
     it "leaves the other cards plain" do
-      card = render_inline(described_class.new(product.reload, home_collection: true))
+      card = render_inline(described_class.new(product.reload, layout: :row))
 
       expect(card.at_css("li")["data-controller"]).to be_nil
       expect(card.css(".product-card__count, .product-card__arrow, [data-product-card-target=price][hidden]")).to be_empty
+    end
+  end
+
+  describe "the last-unit tag" do
+    let(:types) { create(:taxonomy, name: "Tipo") }
+    let(:singles) { create(:taxon, name: MainNavigationHelper::SINGLES_TAXON_NAME, taxonomy: types, parent: types.root) }
+    let(:product) { create(:product) }
+
+    def stock(variant, count) = variant.stock_items.update_all(count_on_hand: count)
+    def tag(card) = card.at_css(".product-card__last-unit")
+
+    it "shows when the variant shown has one unit left" do
+      stock(product.master, 1)
+
+      expect(tag(render_inline(described_class.new(product.reload))).text.squish).to eq("🔥 Última unidade!")
+    end
+
+    it "doesn't with more units" do
+      stock(product.master, 2)
+
+      expect(tag(render_inline(described_class.new(product.reload)))).to be_nil
+    end
+
+    it "never shows on a single card" do
+      product.update!(taxons: [ singles ])
+      stock(product.master, 1)
+
+      expect(tag(render_inline(described_class.new(product.reload)))).to be_nil
+    end
+
+    it "follows the variants on a browsable card: hidden for the first, flagged for the one with a unit left" do
+      condition = create(:option_type, name: "condition", presentation: "Condição")
+      first, last = [ "nm", "sp" ].map.with_index(1) do |code, position|
+        create(:variant, product:, option_values: [ create(:option_value, option_type: condition, name: code) ]).tap { it.update!(position:) }
+      end
+      stock(first, 3)
+      stock(last, 1)
+
+      card = render_inline(described_class.new(product.reload, browsable: true))
+
+      expect(tag(card).key?("hidden")).to be(true)
+      expect(JSON.parse(card.at_css("li")["data-product-card-variants-value"]).map { it["lastUnit"] }).to eq([ false, true ])
     end
   end
 end

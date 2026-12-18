@@ -9,6 +9,10 @@ import { Controller } from "@hotwired/stimulus"
 // both links (to the page open on that variant's tab) follow. The photo slides:
 // "next" pushes the shown one out to the left and the next variant's in from
 // the right, "previous" the other way (a swipe goes the way the finger did).
+// The "🔥 Última unidade!" tag shows for the variants with one unit left. In a
+// home row, which scrolls sideways from md up, a swipe there is the row's: the
+// card leaves it alone (and .product-card--in-row gives the browser back the
+// sideways pan).
 //
 // Photos: hovering with a mouse shows the variant's photos in turn, each for
 // PHOTO_MS, cross-fading, with a dot per photo (the current one pink); leaving
@@ -19,10 +23,11 @@ const PHOTO_MS = 1500
 const SLIDE_MS = 350
 const SWIPE = 40 // px sideways that count as a swipe
 const CLICK_AFTER_SWIPE_MS = 400
+const ROW_SCROLLS = "(min-width: 48rem)" // Tailwind's md: home/_collection scrolls sideways
 
 export default class extends Controller {
-  static targets = ["photo", "link", "price", "dots"]
-  static values = { variants: Array }
+  static targets = ["photo", "link", "price", "dots", "lastUnit"]
+  static values = { variants: Array, inRow: Boolean }
 
   connect() {
     this.variant = 0
@@ -66,8 +71,9 @@ export default class extends Controller {
     if (count < 2) return
 
     this.variant = (index + count) % count
-    const { url } = this.variantsValue[this.variant]
+    const { url, lastUnit } = this.variantsValue[this.variant]
     this.linkTargets.forEach((link) => { link.href = url })
+    this.lastUnitTargets.forEach((tag) => { tag.hidden = !lastUnit })
     this.priceTargets.forEach((price, position) => { price.hidden = position !== this.variant })
 
     this.photo = 0
@@ -224,6 +230,7 @@ export default class extends Controller {
 
   touchStart(event) {
     if (event.pointerType === "mouse") return
+    if (this.inRowValue && window.matchMedia(ROW_SCROLLS).matches) return
     this.touch = { x: event.clientX, y: event.clientY }
   }
 

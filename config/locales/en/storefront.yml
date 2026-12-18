@@ -19,6 +19,7 @@ en:
         slide: "%{number} of %{total}"
       shop_all: "See all"
     product_card:
+      last_unit: "🔥 Last unit!"
       variants:
         one: "%{count} variant"
         other: "%{count} variants"

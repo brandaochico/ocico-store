@@ -1,45 +1,40 @@
-<%
-  title_text_classes = 'text-body-md md:text-body'
-   
-  price_classes = 
-    @home_collection ? 
-      'text-body-xs lg:text-body lg:ml-4 lg:pb-[2px]' :
-      'ml-4 text-body md:text-body-sm lg:text-body pb-[4px] md:pb-[2px] xl:pb-[4px]'
-  
-  text_flex_classes = 
-    @home_collection ?
-      'lg:flex justify-between items-end' :
-      'flex justify-between items-end'
-  
-  text_padding_classes =
-    @home_collection ?
-      'px-3 pb-3 pt-2 md:px-6 md:pb-6 md:pt-4' :
-      'px-6 pb-6 pt-4'
-%>
-
-<%# The photo in a square of its own, the name and price in a band below it.
+<%# The photo in a square of its own, the name and price in a band below it
+    (its look depends on where the card sits: ProductCardComponent::LAYOUTS).
     A photo (JPEG) fills the square edge to edge; a cut-out (PNG) sits whole
-    in it with room around (Spree::Image#frame_fit_classes). The card used to
-    be square overall, which left the photo area wider than tall: a 1:1 photo
-    filling it would have lost its top and bottom. %>
-<%# A listing's card is browsable (product_card_controller.js; .product-card
-    in application.tailwind.css): with several variants, a count at its top
-    left and arrows beside the photo go through them, round and round — the
-    photo, price and link follow — as does a sideways swipe on a phone.
-    Hovering it with a mouse lifts it and, when the variant shown has several
-    photos, shows them in turn with dots under them. %>
+    in it, with room around in a listing or a home row
+    (Spree::Image#frame_fit_classes). The card used to be square overall,
+    which left the photo area wider than tall: a 1:1 photo filling it would
+    have lost its top and bottom. %>
+<%# A browsable card (product_card_controller.js; .product-card in
+    application.tailwind.css): with several variants, a count at its top left
+    and arrows beside the photo go through them, round and round — the photo,
+    price, link and last-unit tag follow — as does a sideways swipe on a
+    phone. Hovering it with a mouse lifts it and, when the variant shown has
+    several photos, shows them in turn with dots under them. %>
+<%# The <li> holds the card's shape and background but doesn't clip, so the
+    last-unit tag can stick out over its top edge (and lift with it); the
+    <article> inside clips the photo to the rounded corners. %>
 <li
-  class="flex flex-col overflow-hidden bg-gray-50 w-full rounded-lg md:rounded-xl lg:rounded-2xl <%= "product-card" if browsable? %> <%= additional_classes %>"
+  class="@container relative flex flex-col bg-gray-50 w-full rounded-lg md:rounded-xl lg:rounded-2xl <%= "product-card" if browsable? %> <%= "product-card--in-row" if browsable? && in_row? %> <%= additional_classes %>"
   itemscope
   itemtype="http://schema.org/Product"
   id="product_<%= product.id %>"
   <% if browsable? %>
     data-controller="product-card"
     data-product-card-variants-value="<%= variants_data %>"
+    data-product-card-in-row-value="<%= in_row? %>"
     data-action="pointerenter->product-card#hover pointerleave->product-card#leave pointerdown->product-card#touchStart pointerup->product-card#touchEnd pointercancel->product-card#touchCancel click->product-card#click:capture"
   <% end %>
 >
-  <article class="h-full flex flex-col">
+  <% if browsable? ? variants.any? { last_unit?(it) } : last_unit?(variants.first) %>
+    <span class="product-card__last-unit"
+          <%= "hidden" unless last_unit?(variants.first) %>
+          data-product-card-target="lastUnit">
+      <%= t("storefront.product_card.last_unit") %>
+    </span>
+  <% end %>
+
+  <article class="h-full flex flex-col overflow-hidden rounded-[inherit]">
     <section class="product-card_image relative aspect-square w-full">
       <%= link_to product_path(product), itemprop: 'url', class: 'absolute inset-0 block', data: { product_card_target: "link" } do %>
         <%= render(
@@ -74,13 +69,11 @@
         <div class="product-card__dots" aria-hidden="true" data-product-card-target="dots"></div>
       <% end %>
     </section>
-    <section
-      class="dark:text-black <%= text_flex_classes %> <%= text_padding_classes %>"
-    >
-      <header class="product-card_header font-heading <%= title_text_classes %>">
+    <section class="<%= layout[:band] %>">
+      <header class="product-card_header font-heading <%= layout[:title] %>">
         <span>
           <%= link_to(
-            truncate(product.name, length: 50),
+            layout[:truncate] ? truncate(product.name, length: 50) : product.name,
             product_path(product),
             class: 'info',
             itemprop: "name",
@@ -90,7 +83,7 @@
         </span>
       </header>
       <section
-        class="product-card_price font-body mt-1 lg:mt-0 <%= price_classes %>"
+        class="product-card_price font-body <%= layout[:price] %>"
         itemprop="offers"
         itemscope
         itemtype="http://schema.org/Offer"
@@ -107,8 +100,7 @@
                   data-product-card-target="price"
                   <% if index.zero? %>itemprop="price" content="<%= price&.to_d %>"<% end %>>
               <% if price %>
-                <%= helpers.price_tag(price, original: variant_original_price(variant),
-                      align_class: @home_collection ? "items-start lg:items-end" : "items-end") %>
+                <%= helpers.price_tag(price, original: variant_original_price(variant), align_class: layout[:price_align]) %>
               <% end %>
             </span>
           <% end %>

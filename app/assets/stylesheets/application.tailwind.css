@@ -746,6 +746,21 @@
   .product-card [hidden] {
     display: none;
   }
+  @media (min-width: 48rem) {
+    .product-card--in-row {
+      touch-action: auto;
+    }
+  }
+  /* "🔥 Última unidade!": the variant shown has one unit left. Half over the
+     card's top edge, half above it, from just right of its middle to just
+     short of its right edge — wider when the words need it, on a narrow
+     card. In the card (the <li>, which doesn't clip), so it lifts with it.
+     Its size follows the card's width (cqi: the card is a size container). */
+  .product-card__last-unit {
+    @apply pointer-events-none absolute top-0 right-1.5 z-20 -translate-y-1/2 rounded-full border border-ember bg-white px-2 py-1 text-center font-heading leading-none whitespace-nowrap text-ember;
+    min-width: calc(50% - 0.75rem);
+    font-size: clamp(0.75rem, 4.8cqi, 1rem);
+  }
   .product-card__photo {
     transition: opacity 400ms ease-in-out;
   }

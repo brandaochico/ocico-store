@@ -6,18 +6,58 @@ class ProductCardComponent < ViewComponent::Base
     locale: I18n.locale,
     pricing_options: Spree::Config.default_pricing_options,
     additional_classes: "",
-    home_collection: false,
+    layout: :listing,
     browsable: false
   )
     @product = product
     @locale = locale
     @pricing_options = pricing_options
     @additional_classes = additional_classes
-    @home_collection = home_collection
+    @layout_name = layout
+    @layout = LAYOUTS.fetch(layout)
     @browsable = browsable
   end
 
-  attr_reader :product, :locale, :pricing_options, :additional_classes
+  attr_reader :product, :locale, :pricing_options, :additional_classes, :layout
+
+  # Where the card sits, which sets its band (name and price) and spacing:
+  #
+  #   listing  products/_products_grid — the listings
+  #   row      home/_collection — the home page's rows, "Você também pode
+  #            gostar"; a 2-column grid on phones, a sideways-scrolling row
+  #            from md up
+  #   cta      home/_collections_with_call_to_action — the three cards beside
+  #            the catalog's call to action, on a white band like the
+  #            featured cards'
+  LAYOUTS = {
+    listing: {
+      image_padding: "p-6",
+      band: "dark:text-black flex justify-between items-end px-6 pb-6 pt-4",
+      title: "text-body-md md:text-body",
+      price: "mt-1 lg:mt-0 ml-4 text-body md:text-body-sm lg:text-body pb-[4px] md:pb-[2px] xl:pb-[4px]",
+      price_align: "items-end",
+      truncate: true
+    },
+    row: {
+      image_padding: "p-3 md:p-6",
+      band: "dark:text-black lg:flex justify-between items-end px-3 pb-3 pt-2 md:px-6 md:pb-6 md:pt-4",
+      title: "text-body-md md:text-body",
+      price: "mt-1 lg:mt-0 text-body-xs lg:text-body lg:ml-4 lg:pb-[2px]",
+      price_align: "items-start lg:items-end",
+      truncate: true
+    },
+    # text-black has no dark: variant on purpose: the band stays white in
+    # both themes. A cut-out keeps no room around it here, as before.
+    cta: {
+      image_padding: nil,
+      band: "flex flex-col items-start w-full gap-y-1 bg-white px-3 py-3 text-black md:px-6 md:py-4 " \
+            "md:flex-row md:justify-between md:items-center md:gap-y-0 md:gap-x-2",
+      title: "w-full text-body-sm md:text-body",
+      price: "text-body-sm md:text-body",
+      price_align: "items-start md:items-end",
+      truncate: false
+    }
+  }.freeze
 
   # Part of the key of every fragment cache wrapped around product cards
   # (products grid, home rows). Rails digests the views a template renders
@@ -32,12 +72,31 @@ class ProductCardComponent < ViewComponent::Base
     ).first(12)
   end
 
-  # A listing's card (products/_products_grid) can be browsed in place
-  # (product_card_controller.js): arrows and a swipe go through the product's
-  # variants — photos, price and link following — and hovering it lifts it
-  # and shows the variant's photos in turn. The "Você também pode gostar" row
-  # (home/_collection) keeps a plain card.
+  # A browsable card (the listings', and the home page's rows and call to
+  # action) can be browsed in place (product_card_controller.js): arrows and
+  # a swipe go through the product's variants — photos, price and link
+  # following — and hovering it lifts it and shows the variant's photos in
+  # turn. "Você também pode gostar" keeps a plain card.
   def browsable? = @browsable
+
+  # A home row scrolls sideways from md up, so there a swipe is the row's,
+  # not the card's (product_card_controller.js, .product-card--in-row).
+  def in_row? = @layout_name == :row
+
+  # "🔥 Última unidade!" over the card's top right edge: the variant shown
+  # has one unit left. Never for a single card, almost always one of each
+  # (as StockNoticeHelper on the product page).
+  def last_unit?(variant)
+    return false if single?
+
+    variant.should_track_inventory? && variant.total_on_hand == 1
+  end
+
+  def single?
+    return @single if defined?(@single)
+
+    @single = SinglesCatalog.single?(product)
+  end
 
   # The variants the card goes through: the product page's tabs, in order, or
   # the master alone (Spree::Product#card_variants).
@@ -73,6 +132,7 @@ class ProductCardComponent < ViewComponent::Base
     variants.map do |variant|
       {
         url: variant_path(variant),
+        lastUnit: last_unit?(variant),
         photos: photos(variant).map { |image| { src: image.url(:product), alt: image.alt.to_s, fit: image_fit(image) } }
       }
     end.to_json
@@ -85,7 +145,7 @@ class ProductCardComponent < ViewComponent::Base
   # A cut-out keeps the room it always had around it; a photo has none: it
   # fills its square.
   def image_padding_classes
-    @home_collection ? "p-3 md:p-6" : "p-6"
+    layout[:image_padding]
   end
 
   def variant_price(variant)
