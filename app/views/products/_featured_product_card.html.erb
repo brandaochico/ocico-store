@@ -13,9 +13,9 @@
     its look (a span — a link can't hold another link). %>
 <%# Struck through beside the price: the original price when the variant is
     on sale (its price then in dark green), else the market value. %>
-<% sale_original = product.featured_card_original_price(current_pricing_options) %>
+<% sale_original = product.card_original_price(current_pricing_options) %>
 <% struck = sale_original || product.market_value_money(current_pricing_options) %>
-<% price = product.featured_card_price(current_pricing_options) if struck %>
+<% price = product.card_price(current_pricing_options) if struck %>
 <%= link_to product, class: "group flex flex-col bg-gray-50 overflow-hidden rounded-lg md:rounded-xl lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-0 lg:rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
   <% image = product.gallery.images.first %>
   <div class="relative aspect-square w-full lg:aspect-auto lg:min-h-0">

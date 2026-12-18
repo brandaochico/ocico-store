@@ -16,20 +16,9 @@ module ProductMarketValue
     base.validates :market_value, numericality: { greater_than: 0 }, allow_nil: true
   end
 
-  # The price the featured card shows next to the market value: the first
-  # variant's (the product page's first tab), or the product's own without
-  # variants.
-  def featured_card_price(pricing_options)
-    (variants.first || master).price_for_options(pricing_options)&.money
-  end
-
-  # The same variant's struck-through price when it's on sale
-  # (app/overrides/variant_original_price.rb), which the card shows instead of
-  # the market value.
-  def featured_card_original_price(pricing_options)
-    (variants.first || master).original_price_money(pricing_options)
-  end
-
+  # The featured card shows it next to Spree::Product#card_price
+  # (product_card_variant.rb) — or that variant's own original price instead,
+  # when it's on sale.
   def market_value_money(pricing_options)
     Spree::Money.new(market_value, currency: pricing_options.currency) if market_value
   end

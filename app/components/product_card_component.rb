@@ -4,18 +4,18 @@ class ProductCardComponent < ViewComponent::Base
   def initialize(
     product,
     locale: I18n.locale,
-    price: product.master.default_price,
+    pricing_options: Spree::Config.default_pricing_options,
     additional_classes: "",
     home_collection: false
   )
     @product = product
     @locale = locale
-    @price = price
+    @pricing_options = pricing_options
     @additional_classes = additional_classes
     @home_collection = home_collection
   end
 
-  attr_reader :product, :locale, :price, :additional_classes
+  attr_reader :product, :locale, :pricing_options, :additional_classes
 
   # Part of the key of every fragment cache wrapped around product cards
   # (products grid, home rows). Rails digests the views a template renders
@@ -34,14 +34,15 @@ class ProductCardComponent < ViewComponent::Base
     product.gallery.images.first
   end
 
+  # The price of the variant the product page opens on (Spree::Product#card_variant,
+  # app/overrides/product_card_variant.rb), not the master's.
   def display_price
-    @display_price ||= price&.money
+    @display_price ||= product.card_price(pricing_options)
   end
 
-  # The card's price is its master's, so is the struck-through one
-  # (app/overrides/variant_original_price.rb): nil when not on sale.
+  # That variant's original price, struck through above it when it's on sale;
+  # nil when it isn't.
   def original_price
-    amount = product.master.original_price
-    Spree::Money.new(amount, currency: price.currency) if display_price && amount && amount > price.amount
+    product.card_original_price(pricing_options) if display_price
   end
 end

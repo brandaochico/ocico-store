@@ -3,7 +3,7 @@
     <% cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, taxon, product] do %>
       <%= render ProductCardComponent.new(
         product,
-        price: product.price_for_options(current_pricing_options),
+        pricing_options: current_pricing_options,
         additional_classes: "col-span-full md:col-span-6 lg:col-span-3"
       ) %>
     <% end %>

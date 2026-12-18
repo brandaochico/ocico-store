@@ -50,8 +50,8 @@
             <%# On sale, the original price struck through above it. Not the
                 usual light gray and dark green: on the pink banner neither
                 reads, so white and black, the banner's own colours. %>
-            <%= price_tag(product.display_price,
-                  original: product.master.original_price_money(current_pricing_options),
+            <%= price_tag(product.card_price(current_pricing_options),
+                  original: product.card_original_price(current_pricing_options),
                   price_class: "font-body text-body-lg",
                   align_class: "items-center md:items-start",
                   original_class: "font-body text-body-md text-white/75 decoration-white/75",

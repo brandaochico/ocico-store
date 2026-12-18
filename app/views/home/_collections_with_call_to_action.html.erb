@@ -33,8 +33,8 @@
             </span>
             <span class="text-body-sm md:text-body font-body price selling">
               <%# On sale, the original price struck through above it (PriceTagHelper). %>
-              <%= price_tag(product.display_price,
-                    original: product.master.original_price_money(current_pricing_options),
+              <%= price_tag(product.card_price(current_pricing_options),
+                    original: product.card_original_price(current_pricing_options),
                     align_class: "items-start md:items-end") %>
             </span>
           </div>

@@ -57,6 +57,34 @@ RSpec.describe "Sale prices", type: :request do
     expect(radios[sp.id]["data-original-price"]).to eq("")
   end
 
+  # Booster Gem Pack Vol. 6, 2026-12-18: the master at R$25, its one variant
+  # on sale at R$21 (was R$25). The cards showed the master's R$25, no sale.
+  context "a product sold through its variants, one on sale" do
+    before do
+      product.update!(price: 25)
+      language = create(:option_type, name: "language", presentation: "Idioma")
+      create(:variant, product:, price: 21, original_price: 25,
+             option_values: [ create(:option_value, option_type: language, name: "chs", presentation: "Chinês") ])
+    end
+
+    it "shows the variant's sale on the product cards" do
+      get "/produtos/booster-box"
+
+      expect(struck).to include(a_string_including("R$25,00"))
+      expect(Nokogiri::HTML(response.body).at_css(".product-card_price .text-sale").text).to include("R$21,00")
+    end
+
+    it "sorts and filters it by the variant's price" do
+      create(:product, name: "Other box", price: 23, taxons: [ boxes ])
+
+      get products_path(ordem: "menor-preco")
+      expect(assigns(:products).map(&:name)).to eq([ product.name, "Other box" ])
+
+      get products_path(preco_max: 22)
+      expect(assigns(:products).map(&:name)).to eq([ product.name ])
+    end
+  end
+
   it "shows the price alone off sale" do
     get product_path(product)
 

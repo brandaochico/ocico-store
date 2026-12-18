@@ -13,7 +13,7 @@
         <%= cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, @taxon, product] do %>
           <%= render ProductCardComponent.new(
             product,
-            price: product.price_for_options(current_pricing_options),
+            pricing_options: current_pricing_options,
             additional_classes: 'snap-start shrink-0 md:w-collection-card h-min-content',
             home_collection: true
           ) %>

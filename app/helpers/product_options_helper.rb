@@ -9,7 +9,7 @@ module ProductOptionsHelper
   # master for a product without variants: its price is the one shown until
   # another tab is picked (variant_price_controller.js).
   def default_variant(product)
-    product_variants_with_options(product).first || product.master
+    product.card_variant(current_pricing_options)
   end
 
   # Option type name => the value's full name ("condition" => "NM — Near

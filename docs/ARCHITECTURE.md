@@ -222,7 +222,7 @@ section, and a country's page no País section. The price range is out of the bo
 page); `app/overrides/price_product_filter.rb` still defines it.
 
 **"Ordenar"** sits beside "Filtros" (`shared/search/_sort`, `app/models/product_sort.rb`):
-A-Z, Z-A, by price (the card's: the master's default price) and by the
+A-Z, Z-A, by price (the card's, see below) and by the
 release date of the product's first collection (the first it was filed
 under), passed as `?ordem=a-z` etc. Products without a price or a collection
 go last either way; ties go to the name. All products defaults to A-Z (the
@@ -359,6 +359,20 @@ for margins (see "Import duty"), and treating "cost below price" as a sale
 would have sold any product with a real cost filled in at cost. Edited on
 the classic product form (the master's), the variant form, and
 solidus_admin's product page.
+
+**A product is listed at the price its page opens on**
+(`app/overrides/product_card_variant.rb`, `Spree::Product#card_variant`): the
+first variant by position with options and a price, or the master for a
+product without variants — the same variant `ProductOptionsHelper#default_variant`
+selects as the page's first tab. Every card (listings, home rows, the CTA
+block, the banner, the featured cards) shows that variant's price and sale,
+and sorting by price and the price range use it too (`ProductSort.card_price`,
+the same pick in SQL). Cards used to show the master's price and "Preço
+original", which a product with variants isn't sold at: a variant on sale
+showed at its master's old price, unstruck (Booster Gem Pack Vol. 6,
+2026-12-18). In production the master's price was the first variant's on
+70 of the 72 products with variants then; the other one, Sliggoo, lists at its
+first tab's R$7,50, not its cheaper SP's R$7,00.
 
 ## Payment (Fase 2 — cards on Stripe, Pix/Boleto on Mercado Pago)
 

@@ -80,18 +80,40 @@ module ProductSort
     SQL
   end
 
-  # The price on the product's card (ProductCardComponent): its master's
-  # default price, in the store's currency, for no country in particular.
-  # MIN() stands in for Solidus's "most recently updated" pick, which needs an
-  # ORDER BY (see the top of this file); a master has one such price anyway.
+  # The price on the product's card: that of the variant the product page
+  # opens on (Spree::Product#card_variant, app/overrides/product_card_variant.rb)
+  # — its first variant by position that has a price in the store's currency,
+  # or its master when it has none — at its default price, for no country in
+  # particular. MIN() stands in for every ORDER BY ... LIMIT 1 (see the top of
+  # this file): the lowest position, then the lowest id among variants tied on
+  # it, then the price Solidus would pick (a variant has one such price anyway).
   def card_price
     pricing = Spree::Config.default_pricing_options.desired_attributes
-    Spree::Product.sanitize_sql_array([ <<~SQL.squish, pricing[:currency], pricing[:country_iso] ])
-      (SELECT MIN(master_price.amount) FROM spree_prices master_price
-       INNER JOIN spree_variants master ON master.id = master_price.variant_id
-       WHERE master.product_id = spree_products.id AND master.is_master
-         AND master_price.deleted_at IS NULL AND master_price.currency = ?
-         AND (master_price.country_iso IS NULL OR master_price.country_iso = ?))
+    priced = lambda do |variant|
+      <<~SQL
+        EXISTS (SELECT 1 FROM spree_prices priced WHERE priced.variant_id = #{variant}.id
+          AND priced.deleted_at IS NULL AND priced.currency = :currency
+          AND (priced.country_iso IS NULL OR priced.country_iso = :country))
+      SQL
+    end
+    variants = lambda do |alias_name|
+      <<~SQL
+        #{alias_name}.product_id = spree_products.id AND NOT #{alias_name}.is_master
+          AND #{alias_name}.deleted_at IS NULL AND #{priced.(alias_name)}
+      SQL
+    end
+
+    Spree::Product.sanitize_sql_array([ <<~SQL.squish, { currency: pricing[:currency], country: pricing[:country_iso] } ])
+      (SELECT MIN(card_price.amount) FROM spree_prices card_price
+       WHERE card_price.deleted_at IS NULL AND card_price.currency = :currency
+         AND (card_price.country_iso IS NULL OR card_price.country_iso = :country)
+         AND card_price.variant_id = COALESCE(
+           (SELECT MIN(first_variant.id) FROM spree_variants first_variant
+            WHERE #{variants.("first_variant")}
+              AND first_variant.position = (SELECT MIN(positioned.position) FROM spree_variants positioned
+                                            WHERE #{variants.("positioned")})),
+           (SELECT MIN(master.id) FROM spree_variants master
+            WHERE master.product_id = spree_products.id AND master.is_master)))
     SQL
   end
 end
