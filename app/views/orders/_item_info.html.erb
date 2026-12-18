@@ -3,6 +3,9 @@
 
   # Optional props
   stock_info = local_assigns.fetch(:stock_info, true)
+  # The cart passes the struck-through price of a variant on sale; the order
+  # page doesn't, so it shows the price paid alone.
+  original_each = local_assigns[:original_each]
   classes = local_assigns.fetch(:classes, [])
 
   # Classes
@@ -16,7 +19,7 @@
 
   <% if defined?(line_item.single_money) %>
     <p class="font-sans-md text-body-sm">
-      <%= line_item.single_money.to_html %>
+      <%= price_tag(line_item.single_money, original: original_each) %>
     </p>
   <% end %>
 

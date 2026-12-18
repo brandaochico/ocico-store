@@ -31,7 +31,10 @@ en:
         country_iso: "Country"
         sprite: "Sprite"
         sprite_credit_url: "Credit link"
+      spree/variant:
+        original_price: "Original price"
       spree/product:
+        original_price: "Original price"
         featured: "Featured on the home page"
         market_value: "Market value"
         show_on_banner: "Show on banner"
@@ -70,6 +73,7 @@ en:
       index_hint: "Package measurements, packaging included, to pick from on the product and variant forms. Freight is quoted from each product's own measurements, so editing or deleting a profile changes no product."
       form_hint: "Weight in kg and measurements in cm, of the package as shipped (packaging included)."
     product:
+      original_price_hint: "On sale only: the price before the discount. Above the price, it shows struck through over it on the product page, the cards and the cart; customers always pay the price. Blank means no sale."
       featured_hint: "Shown among the featured products at the top of the home page (up to 4, most recently edited first)."
       market_value_hint: "Featured products only. Shown struck through next to the price on the home page card, as if on sale; blank shows neither. Unchecking \"Featured on the home page\" clears it."
       show_on_banner_hint: "Shown in the home page banner, which steps through them with arrows (up to 3, most recently edited first). None checked: no banner."

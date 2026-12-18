@@ -37,4 +37,11 @@ class ProductCardComponent < ViewComponent::Base
   def display_price
     @display_price ||= price&.money
   end
+
+  # The card's price is its master's, so is the struck-through one
+  # (app/overrides/variant_original_price.rb): nil when not on sale.
+  def original_price
+    amount = product.master.original_price
+    Spree::Money.new(amount, currency: price.currency) if display_price && amount && amount > price.amount
+  end
 end

@@ -104,4 +104,25 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
     expect(page).to have_css("#product-price", text: "25,00")
     expect(page).to have_css("#cta_price", text: "25,00")
   end
+
+  it "shows the struck-through original price only on the tabs whose variant is on sale" do
+    nm_eng.update!(original_price: nm_eng.price + 50)
+    visit product_path(product)
+
+    within("#product-price") do
+      expect(page).to have_css("s", visible: true)
+      expect(page).to have_css(".text-sale")
+    end
+
+    click_button "SP / JPN"
+
+    within("#product-price") do
+      expect(page).to have_no_css("s", visible: true)
+      expect(page).to have_no_css(".text-sale")
+    end
+
+    click_button "NM / ENG"
+
+    within("#product-price") { expect(page).to have_css("s", visible: true) }
+  end
 end

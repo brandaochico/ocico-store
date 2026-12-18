@@ -53,6 +53,8 @@
             <%= f.text_field(:cost_price) %>
             <%= f.text_field(:cost_currency) %>
           </div>
+          <%# The master's "Preço original" (app/overrides/variant_original_price.rb). %>
+          <%= f.text_field(:original_price, type: :number, step: "0.01", min: "0.01", hint: t("admin.product.original_price_hint")) %>
         <% end %>
 
         <%= render component("ui/panel").new(title: t(".stock")) do |panel| %>

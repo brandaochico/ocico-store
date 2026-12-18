@@ -4,16 +4,29 @@
   </h1>
 
   <% if product.price_for_options(current_pricing_options)&.money and !product.price.nil? %>
-    <h2 class="font-body text-body-md" id="product-price" data-unavailable-text="<%= t('storefront.product.combination_unavailable') %>">
-      <%# The selected variant's price: the first tab's on load, then each
-          picked tab's (variant_price_controller.js). %>
-      <% variant = default_variant(product) %>
+    <%# The selected variant's price: the first tab's on load, then each
+        picked tab's (variant_price_controller.js). On sale, its original
+        price struck through above it in light gray and the price in Vintage
+        and dark green (PriceTagHelper, app/overrides/variant_original_price.rb);
+        the script shows, hides and restyles both as the tabs change. %>
+    <% variant = default_variant(product) %>
+    <% original = variant.original_price_money(current_pricing_options) %>
+    <% regular_class = "font-body text-body-md" %>
+    <% sale_class = "#{PriceTagHelper::SALE_CLASS} text-h6" %>
+    <h2 class="flex flex-col items-start leading-tight" id="product-price" data-unavailable-text="<%= t('storefront.product.combination_unavailable') %>">
+      <s class="font-body text-body-md <%= PriceTagHelper::ORIGINAL_CLASS %> <%= 'hidden' unless original %>"
+         data-variant-price-target="original">
+        <span class="sr-only"><%= t("storefront.product.original_price") %></span>
+        <span data-variant-price-target="originalAmount"><%= original&.to_html %></span>
+      </s>
+
       <%= content_tag(
         :span,
         display_price(variant),
         itemprop: 'price',
+        class: original ? sale_class : regular_class,
         content: (variant.price_for_options(current_pricing_options) || product.price_for_options(current_pricing_options))&.money&.to_d,
-        data: { js: 'price', variant_price_target: 'amount' }
+        data: { js: 'price', variant_price_target: 'amount salePrice', regular_class:, sale_class: }
       ) %>
 
       <%= content_tag(

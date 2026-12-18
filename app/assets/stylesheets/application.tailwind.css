@@ -33,6 +33,8 @@
   --color-yellow: #f5d463;
   --color-accent-blue: #79c8e7;
   --color-gray-mid: #dad3c9;
+  /* A sale price (PriceTagHelper): dark green, 6.4:1 on white. */
+  --color-sale: #1e6b3f;
 
   /* ocico store brand fonts, @font-face rules below.
      font-heading is Vintage, the owner's pick. Two consequences the stack

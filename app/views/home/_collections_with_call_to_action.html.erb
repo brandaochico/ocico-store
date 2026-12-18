@@ -32,7 +32,10 @@
               <%= product.name %>
             </span>
             <span class="text-body-sm md:text-body font-body price selling">
-              <%= product.display_price %>
+              <%# On sale, the original price struck through above it (PriceTagHelper). %>
+              <%= price_tag(product.display_price,
+                    original: product.master.original_price_money(current_pricing_options),
+                    align_class: "items-start md:items-end") %>
             </span>
           </div>
         </div>

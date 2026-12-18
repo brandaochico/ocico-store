@@ -1,0 +1,9 @@
+<%# "Preço original", on the product form (the master's) and the variant form
+    (app/overrides/admin_original_price_field.rb). A number field, so it posts
+    "89.90" whichever way the browser shows the decimals. %>
+<div class="field col-12" data-hook="original_price">
+  <%= f.label :original_price, Spree::Variant.human_attribute_name(:original_price) %>
+  <%= f.number_field :original_price, step: "0.01", min: "0.01", class: "fullwidth" %>
+  <%= f.error_message_on :original_price %>
+  <p class="field-hint"><%= t("admin.product.original_price_hint") %></p>
+</div>

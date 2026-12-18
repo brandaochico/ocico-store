@@ -1,4 +1,8 @@
 <% variant = line_item.variant %>
+<%# On sale, each price with the original struck through above it
+    (PriceTagHelper#line_item_original_prices). The cart's totals and checkout
+    show the prices alone. %>
+<% original_each, original_total = line_item_original_prices(line_item) %>
 
 <%= order_form.fields_for :line_items, line_item do |item_form| %>
   <article class="cart-item py-6 border-b-[1px] border-b-gray-200 grid-container">
@@ -17,10 +21,11 @@
         'orders/item_info',
         line_item: line_item,
         variant: variant,
+        original_each: original_each,
         classes: ['cart-item__info']
       ) %>
       <div class="cart-item__price md:hidden col-span-2">
-        <p class="font-sans-md"><%= line_item.display_amount.to_html unless line_item.quantity.nil? %></p>
+        <p class="font-sans-md"><%= price_tag(line_item.display_amount, original: original_total, align_class: "items-end") unless line_item.quantity.nil? %></p>
       </div>
     </div>
 
@@ -47,7 +52,7 @@
         <% end %>
 
         <div class="cart-item__price hidden md:block col-span-2">
-          <p class="font-sans-md"><%= line_item.display_amount.to_html unless line_item.quantity.nil? %></p>
+          <p class="font-sans-md"><%= price_tag(line_item.display_amount, original: original_total, align_class: "items-end") unless line_item.quantity.nil? %></p>
         </div>
 
         <div class="flex items-center justify-end md:hidden gap-x-2">

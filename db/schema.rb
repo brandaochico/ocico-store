@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1298,6 +1298,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
     t.bigint "shipping_category_id"
     t.string "gtin"
     t.string "condition"
+    t.decimal "original_price", precision: 10, scale: 2
     t.index ["position"], name: "index_spree_variants_on_position"
     t.index ["product_id"], name: "index_spree_variants_on_product_id"
     t.index ["shipping_category_id"], name: "index_spree_variants_on_shipping_category_id"

@@ -47,7 +47,16 @@
           <div class="flex flex-col items-center gap-4 text-center text-white md:max-w-md md:items-start md:text-left">
             <span class="rounded-full bg-white px-3 py-1 text-sm text-black"><%= t("storefront.product.badge_new") %></span>
             <h2 class="font-heading text-h5 md:text-h4"><%= product.name %></h2>
-            <span class="font-body text-body-lg price selling"><%= product.display_price %></span>
+            <%# On sale, the original price struck through above it. Not the
+                usual light gray and dark green: on the pink banner neither
+                reads, so white and black, the banner's own colours. %>
+            <%= price_tag(product.display_price,
+                  original: product.master.original_price_money(current_pricing_options),
+                  price_class: "font-body text-body-lg price selling",
+                  align_class: "items-center md:items-start",
+                  original_class: "font-body text-body-md text-white/75 decoration-white/75",
+                  sale_class: "font-heading text-h6 text-black",
+                  class: "price selling") %>
             <%= render "shared/call_to_action", { label: t("storefront.product.shop_now"), type: 'secondary', url: product_path(product) } %>
           </div>
         </div>

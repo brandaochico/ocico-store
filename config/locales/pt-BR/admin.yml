@@ -32,7 +32,10 @@
         country_iso: "País"
         sprite: "Sprite"
         sprite_credit_url: "Link do crédito"
+      spree/variant:
+        original_price: "Preço original"
       spree/product:
+        original_price: "Preço original"
         featured: "Destaque na home"
         market_value: "Valor de mercado"
         show_on_banner: "Mostrar no banner"
@@ -71,6 +74,7 @@
       index_hint: "Medidas de pacote, com embalagem, para escolher nos formulários de produto e de variante. O frete é cotado pelas medidas de cada produto, então editar ou excluir um perfil não altera nenhum produto."
       form_hint: "Peso em kg e medidas em cm, do pacote como é enviado (com embalagem)."
     product:
+      original_price_hint: "Só em promoção: o preço de antes do desconto. Acima do preço, aparece riscado sobre ele na página do produto, nos cards e no carrinho; o cliente sempre paga o preço. Em branco, sem promoção."
       featured_hint: "Aparece nos destaques do topo da página inicial (até 4, os editados mais recentemente primeiro)."
       market_value_hint: "Só para produtos em destaque. Aparece riscado ao lado do preço no card da página inicial, como numa promoção; em branco, nenhum dos dois aparece. Desmarcar \"Destaque na home\" apaga o valor."
       show_on_banner_hint: "Aparece no banner da página inicial, que passa de um para o outro com setas (até 3, os editados mais recentemente primeiro). Nenhum marcado: sem banner."

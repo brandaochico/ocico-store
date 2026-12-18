@@ -23,6 +23,13 @@ module ProductMarketValue
     (variants.first || master).price_for_options(pricing_options)&.money
   end
 
+  # The same variant's struck-through price when it's on sale
+  # (app/overrides/variant_original_price.rb), which the card shows instead of
+  # the market value.
+  def featured_card_original_price(pricing_options)
+    (variants.first || master).original_price_money(pricing_options)
+  end
+
   def market_value_money(pricing_options)
     Spree::Money.new(market_value, currency: pricing_options.currency) if market_value
   end

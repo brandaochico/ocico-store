@@ -69,8 +69,11 @@
         itemtype="http://schema.org/Offer"
       >
         <% if display_price %>
+          <%# On sale, the original price struck through above it, the two
+              lined up on the side the price sits on (helpers.price_tag). %>
           <span class="price selling" itemprop="price" content="<%= display_price.to_d %>">
-            <%= display_price.to_html %>
+            <%= helpers.price_tag(display_price, original: original_price,
+                  align_class: @home_collection ? "items-start lg:items-end" : "items-end") %>
           </span>
           <span itemprop="priceCurrency" content="<%= display_price.currency %>"></span>
         <% end %>

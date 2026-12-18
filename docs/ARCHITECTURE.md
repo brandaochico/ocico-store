@@ -340,6 +340,24 @@ off. Where the card is too narrow for the button, the market value and the
 price on one line (four across below about 1440px, and phones), a container
 query moves the two values to a line of their own above the button.
 
+**Sales: "Preço original", per variant** (`spree_variants.original_price`,
+`app/overrides/variant_original_price.rb`, `PriceTagHelper`). Above the
+variant's price, it puts the variant on sale: the original is shown struck
+through in light gray, the price under it in Vintage and dark green
+(`--color-sale`) — on the product page (following the tabs,
+`variant_price_controller.js`), the product cards, the home page's blocks
+and the cart's lines. The featured card keeps its own layout, the struck
+value beside the price, and strikes the original instead of the market
+value; the pink banner uses white and black, its own colours, since gray and
+green don't read on it. The price stays what's charged: to put a variant on
+sale the owner lowers its price and keeps the old one here, and checkout,
+the cart's totals, the order page and the emails show the price alone.
+**Not the cost price** (owner's call, 2026-12-18): that's the landed cost,
+for margins (see "Import duty"), and treating "cost below price" as a sale
+would have sold any product with a real cost filled in at cost. Edited on
+the classic product form (the master's), the variant form, and
+solidus_admin's product page.
+
 ## Payment (Fase 2 — cards on Stripe, Pix/Boleto on Mercado Pago)
 
 **Decision: cards on `solidus_stripe` (official gem, Payment Intents); Pix and

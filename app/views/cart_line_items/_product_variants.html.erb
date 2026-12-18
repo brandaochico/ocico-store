@@ -19,7 +19,10 @@
             "data" => quantity_stepper_stock_data(variant).merge(
               option_presentations: variant_option_presentations(variant).to_json,
               price: display_price(variant),
-              price_amount: variant.price_for_options(current_pricing_options)&.money&.to_d
+              price_amount: variant.price_for_options(current_pricing_options)&.money&.to_d,
+              # Its struck-through price when on sale, blank otherwise
+              # (variant_price_controller.js).
+              original_price: variant.original_price_money(current_pricing_options)&.to_html.to_s
             )
           ) %>
 

@@ -5,8 +5,14 @@ import { Controller } from "@hotwired/stimulus"
 // the hidden variant radio; its data-price is that variant's price). Replaces
 // the starter theme's product.js, which bound on DOMContentLoaded and so did
 // nothing after a Turbo navigation, and never touched the button's price.
+//
+// A variant on sale (its radio's data-original-price holds the struck-through
+// price's markup, blank otherwise) shows that price above the header's, and
+// the header's price takes its sale look — the classes in its
+// data-sale-class/data-regular-class (products/_product_header). The
+// button's price stays as it is: it's the price paid either way.
 export default class extends Controller {
-  static targets = ["amount"]
+  static targets = ["amount", "salePrice", "original", "originalAmount"]
 
   update(event) {
     const radio = event.target
@@ -17,6 +23,17 @@ export default class extends Controller {
       if (amount.hasAttribute("content") && radio.dataset.priceAmount) {
         amount.setAttribute("content", radio.dataset.priceAmount)
       }
+    })
+
+    const original = radio.dataset.originalPrice || ""
+    this.originalAmountTargets.forEach((amount) => { amount.innerHTML = original })
+    this.originalTargets.forEach((element) => element.classList.toggle("hidden", !original))
+    this.salePriceTargets.forEach((price) => {
+      const [on, off] = original
+        ? [price.dataset.saleClass, price.dataset.regularClass]
+        : [price.dataset.regularClass, price.dataset.saleClass]
+      price.classList.remove(...off.split(" "))
+      price.classList.add(...on.split(" "))
     })
   }
 }
