@@ -6,7 +6,9 @@ import { Controller } from "@hotwired/stimulus"
 // Variants: the arrows, or a sideways swipe on a touch screen, go through the
 // product's variants (the product page's tabs) round and round — past the
 // last back to the first, and the other way. The card's photo, its price and
-// both links (to the page open on that variant's tab) follow.
+// both links (to the page open on that variant's tab) follow. The photo slides:
+// "next" pushes the shown one out to the left and the next variant's in from
+// the right, "previous" the other way (a swipe goes the way the finger did).
 //
 // Photos: hovering with a mouse shows the variant's photos in turn, each for
 // PHOTO_MS, cross-fading, with a dot per photo (the current one pink); leaving
@@ -14,6 +16,7 @@ import { Controller } from "@hotwired/stimulus"
 // loads with the page; each other one loads when it's about to show, and the
 // fade waits for it.
 const PHOTO_MS = 1500
+const SLIDE_MS = 350
 const SWIPE = 40 // px sideways that count as a swipe
 const CLICK_AFTER_SWIPE_MS = 400
 
@@ -26,33 +29,39 @@ export default class extends Controller {
     this.photo = 0
     if (!this.hasPhotoTarget) return
 
-    // Two stacked layers: the next photo fades in on the one not showing.
+    // Two stacked layers: the next photo fades or slides in on the one not
+    // showing.
     this.front = this.photoTarget
-    this.back = this.front.cloneNode(false)
-    this.back.removeAttribute("itemprop")
-    this.back.removeAttribute("data-product-card-target")
-    this.back.removeAttribute("src")
-    this.back.alt = ""
-    this.back.style.opacity = "0"
-    this.front.after(this.back)
+    this.clone = this.front.cloneNode(false)
+    this.clone.removeAttribute("itemprop")
+    this.clone.removeAttribute("data-product-card-target")
+    this.clone.removeAttribute("src")
+    this.clone.alt = ""
+    this.clone.style.opacity = "0"
+    this.front.after(this.clone)
+    this.back = this.clone
   }
 
   disconnect() {
     this.#stopSlideshow()
-    this.back?.remove()
+    this.#settle()
+    clearTimeout(this.slideTimer)
+    // Back to the page's own photo, the way Turbo's cache should keep it.
+    this.photoTarget.style.cssText = ""
+    this.clone?.remove()
   }
 
   // --- variants
 
   previous() {
-    this.#showVariant(this.variant - 1)
+    this.#showVariant(this.variant - 1, -1)
   }
 
   next() {
-    this.#showVariant(this.variant + 1)
+    this.#showVariant(this.variant + 1, 1)
   }
 
-  #showVariant(index) {
+  #showVariant(index, direction) {
     const count = this.variantsValue.length
     if (count < 2) return
 
@@ -62,7 +71,7 @@ export default class extends Controller {
     this.priceTargets.forEach((price, position) => { price.hidden = position !== this.variant })
 
     this.photo = 0
-    this.#show(this.#photos[0])
+    this.#slide(this.#photos[0], direction)
     this.#renderDots()
     if (this.hovering) this.#startSlideshow()
   }
@@ -137,20 +146,70 @@ export default class extends Controller {
   // Fades the photo in on the layer not showing, once it's decoded; a later
   // call wins over one still loading.
   async #show(photo) {
-    if (!photo || !this.back) return
+    const incoming = await this.#load(photo)
+    if (!incoming) return
+
+    incoming.style.opacity = "1"
+    this.front.style.opacity = "0"
+    this.#swap()
+  }
+
+  // Slides the photo in on the layer not showing, from the side `direction`
+  // points to (1: from the right), pushing the shown one out the other side.
+  async #slide(photo, direction) {
+    const incoming = await this.#load(photo)
+    if (!incoming) return
+
+    const outgoing = this.front
+    for (const layer of [ incoming, outgoing ]) layer.style.transition = "none"
+    incoming.style.transform = `translateX(${direction * 100}%)`
+    incoming.style.opacity = "1"
+    void incoming.offsetWidth // start from there, not from where it was
+
+    const slide = `transform ${SLIDE_MS}ms ease-in-out`
+    incoming.style.transition = slide
+    outgoing.style.transition = slide
+    incoming.style.transform = "translateX(0)"
+    outgoing.style.transform = `translateX(${-direction * 100}%)`
+    this.#swap()
+    this.slideTimer = setTimeout(() => this.#settle(), SLIDE_MS)
+  }
+
+  // Puts the photo on the layer not showing and waits for it to decode; a
+  // later call wins over one still loading (null for the one that lost). A
+  // slide still running is finished first.
+  async #load(photo) {
+    if (!photo || !this.back) return null
 
     const token = (this.showing = (this.showing || 0) + 1)
+    clearTimeout(this.slideTimer)
+    this.#settle()
     const incoming = this.back
     incoming.className = `${this.#baseClasses} ${photo.fit}`
     incoming.alt = photo.alt
     if (incoming.getAttribute("src") !== photo.src) incoming.src = photo.src
-    try { await incoming.decode() } catch { /* still shown: the fade just doesn't wait */ }
-    if (token !== this.showing) return
+    try { await incoming.decode() } catch { /* still shown: the change just doesn't wait */ }
+    return token === this.showing ? incoming : null
+  }
 
-    incoming.style.opacity = "1"
-    this.front.style.opacity = "0"
-    this.back = this.front
-    this.front = incoming
+  // The layer just brought in is the one showing now.
+  #swap() {
+    [ this.front, this.back ] = [ this.back, this.front ]
+  }
+
+  // After a slide: the layer pushed out goes back, hidden, to where the next
+  // fade or slide expects it, without animating its way there.
+  #settle() {
+    if (!this.back || !this.front) return
+
+    const hidden = this.back
+    hidden.style.transition = "none"
+    hidden.style.opacity = "0"
+    hidden.style.transform = ""
+    this.front.style.transform = ""
+    void hidden.offsetWidth
+    hidden.style.transition = ""
+    this.front.style.transition = ""
   }
 
   #preload(photo) {

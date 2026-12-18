@@ -381,8 +381,9 @@ variant, a pink count at its top left and white arrows over the photo's sides
 go through the variants (`Spree::Product#card_variants`, the page's tabs) round
 and round, as does a sideways swipe on a touch screen (`touch-action: pan-y
 pinch-zoom` on the card; a swipe ending on a link doesn't follow it). The
-photo, the price (one server-rendered per variant, the others hidden) and
-both links follow: past the first variant they carry `?variante=<id>`, which
+photo (sliding: "next" pushes it out to the left and the next variant's in
+from the right, "previous" the other way — owner, 2026-12-18), the price (one
+server-rendered per variant, the others hidden) and both links follow: past the first variant they carry `?variante=<id>`, which
 `variant_tabs_controller.js` reads to open the page on that tab — on the
 client, since the page is fragment-cached whole. A variant with no photos of
 its own shows the first variant's, as its tab does. Hovered with a mouse
