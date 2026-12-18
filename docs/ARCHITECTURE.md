@@ -231,6 +231,31 @@ its subqueries (MIN() instead of ORDER BY ... LIMIT 1): on a category's page
 Rails copies the order terms into an ids-only DISTINCT query and strips those
 words from them, subqueries included — see the top of `ProductSort`.
 
+**The price range** sits on a line of its own under "Filtros"/"Ordenar",
+exactly as wide as the two (`shared/search/_toolbar`, `_price_range`,
+`price_range_controller.js`, `app/models/price_range.rb`). A two-handle
+slider over 20 stops — every R$100 up to R$1.000, then every R$1.000 up to
+R$10.000 — all equally spaced; the handles are two range inputs over one
+track, so they snap and work from the keyboard, and the top one always stays
+a stop above the bottom one. A handle at either end leaves its bound empty:
+no floor, or no ceiling (the right end means "R$10.000 and above", so the
+page starts out listing everything). "Valor personalizado" opens De/Até,
+typed the bank-app way (digits fill in from the cents: 0,03 → 0,39 → 3,99 →
+39,90) and synced with the slider both ways — dragging fills them, typing
+moves the handle to the nearest stop covering the amount (down for De, up
+for Até) while the filter uses the exact amount. Até at or below De is
+flagged and not applied.
+
+**Filtered on the server, refreshed without a reload** (owner's call,
+2026-12-18, over a front-end-only filter): each change waits 300ms, fetches
+the page with `?preco_min=&preco_max=` and swaps only `#products-results`,
+then puts the bounds in the address bar, the filter box's hidden fields and
+the links marked `data-price-range-carry` ("Ordenar", "Limpar Filtros"). A
+front-end filter would only have seen the page on screen — the listings are
+paginated, now 48 a page (`products_per_page`, Solidus's default is 12).
+Prices are the cards' (`ProductSort.card_price`); the range doesn't narrow
+the filter box's options.
+
 **Breadcrumbs follow the header, not the taxonomy tree**
 (`app/components/breadcrumbs_component.rb`). The generator's version put a
 "Produtos" crumb before every category and linked each taxonomy's *root*

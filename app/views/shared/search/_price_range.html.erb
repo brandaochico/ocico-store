@@ -1,0 +1,75 @@
+<%
+  # The price range (PriceRange): a two-handle slider whose stops sit at equal
+  # distances whatever their step (R$100 up to R$1.000, then R$1.000), and
+  # "Valor personalizado" for exact amounts. Both drive the same two bounds,
+  # kept in sync, and every change refreshes the product grid in place after
+  # a short pause (price_range_controller.js). The handles are two range
+  # inputs laid over one track (.price-range in application.tailwind.css),
+  # moving over the stops' indexes, so they snap and work from the keyboard.
+  price = PriceRange.from(params)
+  last_stop = PriceRange::STEPS.size - 1
+%>
+
+<%# w-0 min-w-full: as wide as the buttons above (shared/search/_toolbar)
+    without the De/Até inputs' own width stretching the row past them. %>
+<div
+  class="price-range w-0 min-w-full"
+  data-controller="price-range"
+  data-price-range-steps-value="<%= PriceRange::STEPS.to_json %>"
+  data-price-range-min-value="<%= price[:min] && PriceRange.to_param(price[:min]) %>"
+  data-price-range-max-value="<%= price[:max] && PriceRange.to_param(price[:max]) %>"
+  data-price-range-min-param-value="<%= PriceRange::MIN_PARAM %>"
+  data-price-range-max-param-value="<%= PriceRange::MAX_PARAM %>"
+>
+  <div class="price-range__slider" data-price-range-target="slider">
+    <span class="price-range__label price-range__label--above" data-price-range-target="minLabel" aria-hidden="true"></span>
+
+    <div class="price-range__track" aria-hidden="true">
+      <div class="price-range__fill" data-price-range-target="fill"></div>
+    </div>
+
+    <input type="range" min="0" max="<%= last_stop %>" step="1" value="0"
+           class="price-range__input"
+           aria-label="<%= t("storefront.price_range.min") %>"
+           data-price-range-target="minRange"
+           data-action="input->price-range#slideMin pointerdown->price-range#raise">
+    <input type="range" min="0" max="<%= last_stop %>" step="1" value="<%= last_stop %>"
+           class="price-range__input"
+           aria-label="<%= t("storefront.price_range.max") %>"
+           data-price-range-target="maxRange"
+           data-action="input->price-range#slideMax pointerdown->price-range#raise">
+
+    <span class="price-range__label price-range__label--below" data-price-range-target="maxLabel" aria-hidden="true"></span>
+  </div>
+
+  <button type="button"
+          class="mt-1 flex items-center gap-x-1 text-body-sm cursor-pointer hover:text-primary-dark transition-colors duration-150"
+          aria-expanded="false" aria-controls="price-range-custom"
+          data-price-range-target="toggle" data-action="price-range#toggleCustom">
+    <svg class="w-4 h-4 fill-current transition-transform duration-150" aria-hidden="true" data-price-range-target="chevron">
+      <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-right-s-line"></use>
+    </svg>
+    <%= t("storefront.price_range.custom") %>
+  </button>
+
+  <div id="price-range-custom" class="mt-3 hidden" data-price-range-target="custom">
+    <div class="grid grid-cols-2 gap-3">
+      <% { min: t("storefront.price_range.from"), max: t("storefront.price_range.to") }.each do |bound, label| %>
+        <label class="flex flex-col gap-y-1 text-body-sm">
+          <%= label %>
+          <span class="flex items-center gap-x-1 rounded-lg border border-gray-mid bg-white px-3 py-2 focus-within:border-primary"
+                data-price-range-target="<%= bound %>Box">
+            <span class="text-gray-500" aria-hidden="true">R$</span>
+            <input type="text" inputmode="numeric" autocomplete="off" placeholder="0,00"
+                   class="w-full min-w-0 bg-transparent outline-none"
+                   data-price-range-target="<%= bound %>Input"
+                   data-action="input->price-range#type<%= bound.to_s.capitalize %>">
+          </span>
+        </label>
+      <% end %>
+    </div>
+    <p class="mt-2 hidden text-body-xs text-red-600" role="alert" data-price-range-target="error">
+      <%= t("storefront.price_range.invalid") %>
+    </p>
+  </div>
+</div>

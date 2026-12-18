@@ -1,9 +1,9 @@
 <div class="products wrapper mt-8 mb-20">
-  <div class="mb-6 flex flex-wrap items-start gap-3">
+  <%= render 'shared/search/toolbar' do %>
     <%= render 'shared/search/filters', taxon: @taxon, sealed_only: @sealed_only %>
     <%= render 'shared/search/sort', default: "a-z" %>
-  </div>
-  <section class="products_section">
+  <% end %>
+  <section class="products_section" id="products-results">
     <% if params[:keywords] && @products.empty? %>
       <span class="font-heading text-h6 md:text-h5 lg:text-h3">
         <%= t('spree.no_products_found') %>

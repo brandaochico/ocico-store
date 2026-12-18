@@ -339,6 +339,94 @@
     @apply w-fit py-3 px-7 rounded-full text-body-sm font-sans-md tracking-wider leading-none uppercase whitespace-nowrap transition-colors duration-200 bg-primary text-black hover:bg-primary-dark;
   }
 
+  /* The price range's slider (shared/search/_price_range): two range inputs
+     laid over one track. The inputs ignore the pointer and only their white
+     thumbs take it, so each handle drags on its own; the pink fill between
+     them and the value labels are positioned by price_range_controller.js.
+     The track is inset half a thumb on each side, where the thumbs' centres
+     stop, so the fill's percentages line up with them. */
+  .price-range__slider {
+    --thumb: 1.25rem;
+    @apply relative h-[4.25rem];
+  }
+
+  .price-range__track {
+    @apply absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gray-mid;
+    left: calc(var(--thumb) / 2);
+    right: calc(var(--thumb) / 2);
+  }
+
+  .price-range__fill {
+    @apply absolute inset-y-0 rounded-full bg-primary;
+  }
+
+  .price-range__input {
+    @apply absolute inset-x-0 top-1/2 m-0 w-full -translate-y-1/2 appearance-none bg-transparent outline-none;
+    height: var(--thumb);
+    pointer-events: none;
+  }
+
+  .price-range__input::-webkit-slider-runnable-track {
+    background: transparent;
+  }
+
+  .price-range__input::-moz-range-track {
+    background: transparent;
+  }
+
+  .price-range__input::-webkit-slider-thumb {
+    appearance: none;
+    pointer-events: auto;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 9999px;
+    border: 1px solid var(--color-gray-mid);
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(21 20 19 / 0.25);
+    cursor: grab;
+  }
+
+  .price-range__input::-moz-range-thumb {
+    pointer-events: auto;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 9999px;
+    border: 1px solid var(--color-gray-mid);
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(21 20 19 / 0.25);
+    cursor: grab;
+  }
+
+  .price-range__input:active::-webkit-slider-thumb {
+    cursor: grabbing;
+  }
+
+  .price-range__input:active::-moz-range-thumb {
+    cursor: grabbing;
+  }
+
+  .price-range__input:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .price-range__input:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .price-range__label {
+    @apply absolute whitespace-nowrap font-sans-md text-body-xs leading-none;
+  }
+
+  .price-range__label--above {
+    @apply top-0;
+  }
+
+  .price-range__label--below {
+    @apply bottom-0;
+  }
+
   /* Beside a .button-primary, for the lesser action (the filter box's
      "Limpar Filtros"): same shape and type, outlined instead of filled. */
   .button-secondary {

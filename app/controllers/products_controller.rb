@@ -25,6 +25,7 @@ class ProductsController < StoreController
     products = @searcher.retrieve_products
     singles_ids = SinglesCatalog.product_ids if @sealed_only
     products = products.where.not(id: singles_ids) if singles_ids
+    products = PriceRange.apply(products, **PriceRange.from(params))
     @products = ProductSort.apply(products, ProductSort.slug(params[ProductSort::PARAM]) || "a-z")
   end
 

@@ -56,6 +56,13 @@
       title: "Filtros"
       clear: "Limpar Filtros"
       artist: "Artista"
+    price_range:
+      min: "Preço mínimo"
+      max: "Preço máximo"
+      custom: "Valor personalizado"
+      from: "De:"
+      to: "Até:"
+      invalid: "O valor máximo deve ser maior que o mínimo."
     sort:
       title: "Ordenar"
       name_asc: "A-Z"

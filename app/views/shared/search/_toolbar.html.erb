@@ -1,0 +1,10 @@
+<%# Above a listing: the buttons passed in ("Filtros", "Ordenar") in a row,
+    and the price range on a line of its own below, exactly as wide as that
+    row — the wrapper shrinks to the buttons (inline-flex) and the range fills
+    it. min-w keeps the range usable should "Filtros" have nothing to offer. %>
+<div class="mb-6 inline-flex min-w-64 flex-col gap-y-3">
+  <div class="flex items-start gap-3">
+    <%= yield %>
+  </div>
+  <%= render 'shared/search/price_range' %>
+</div>
