@@ -12,6 +12,11 @@ Spree.config do |config|
   # Pre-selected country in address forms.
   config.default_country_iso = "BR"
 
+  # Products per listing page (owner's call, 2026-12-18; Solidus's default
+  # is 12). Also leaves the price range (PriceRange) fewer pages to spread
+  # its results over.
+  config.products_per_page = 48
+
   # Uncomment to stop tracking inventory levels in the application
   # config.track_inventory_levels = false
 
