@@ -18,6 +18,11 @@ module SinglesCatalog
     taxon.name == MainNavigationHelper::SINGLES_TAXON_NAME && taxon.taxonomy.name == "Tipo"
   end
 
+  # Whether the product is a single card: filed under the singles taxon.
+  def single?(product)
+    product.taxons.any? { |taxon| singles_taxon?(taxon) }
+  end
+
   # Ids of the products filed under the singles taxon (or its children), as a
   # subquery; nil when the taxon doesn't exist.
   def product_ids(singles_taxon = taxon)

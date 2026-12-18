@@ -25,6 +25,9 @@ en:
       previous: "Previous variant"
       next: "Next variant"
     product:
+      stock:
+        last_unit: "🔥 Last unit"
+        available: "Units available: %{count}"
       shop_now: "Buy now"
       original_price: "Original price:"
       sale_price: "Sale price:"

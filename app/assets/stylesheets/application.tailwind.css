@@ -35,6 +35,9 @@
   --color-gray-mid: #dad3c9;
   /* A sale price (PriceTagHelper): dark green, 6.4:1 on white. */
   --color-sale: #1e6b3f;
+  /* The fire emoji's orange (Twemoji's 🔥): "🔥 Última Unidade" on the
+     product page (StockNoticeHelper). */
+  --color-ember: #f4900c;
 
   /* ocico store brand fonts, @font-face rules below.
      font-heading is Vintage, the owner's pick. Two consequences the stack

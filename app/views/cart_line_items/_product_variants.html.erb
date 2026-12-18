@@ -22,7 +22,10 @@
               price_amount: variant.price_for_options(current_pricing_options)&.money&.to_d,
               # Its struck-through price when on sale, blank otherwise
               # (variant_price_controller.js).
-              original_price: variant.original_price_money(current_pricing_options)&.to_html.to_s
+              original_price: variant.original_price_money(current_pricing_options)&.to_html.to_s,
+              # The line above the name about its units on hand, blank for none
+              # (StockNoticeHelper).
+              stock_notice: stock_notice(product, variant).to_s
             )
           ) %>
 

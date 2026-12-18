@@ -43,6 +43,9 @@
       previous: "Variante anterior"
       next: "Próxima variante"
     product:
+      stock:
+        last_unit: "🔥 Última Unidade"
+        available: "Unidades disponíveis: %{count}"
       origin: "Origem"
       shop_now: "Comprar"
       original_price: "Preço original:"

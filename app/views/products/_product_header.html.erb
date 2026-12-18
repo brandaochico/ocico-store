@@ -1,7 +1,13 @@
 <header class="product-header">
-  <h1 class="font-heading text-h4 lg:text-h3 mt-12 mb-3 lg:mt-3" itemprop="name">
-    <%= product.name %>
-  </h1>
+  <% variant = default_variant(product) %>
+  <div class="mt-12 lg:mt-3">
+    <%# Units on hand of the variant shown, when worth saying (StockNoticeHelper);
+        variant_price_controller.js swaps in each tab's. Empty, it takes no room. %>
+    <p class="mb-1 empty:hidden" data-variant-price-target="stockNotice"><%= stock_notice(product, variant) %></p>
+    <h1 class="font-heading text-h4 lg:text-h3 mb-3" itemprop="name">
+      <%= product.name %>
+    </h1>
+  </div>
 
   <% if product.price_for_options(current_pricing_options)&.money and !product.price.nil? %>
     <%# The selected variant's price: the first tab's on load, then each
@@ -9,7 +15,6 @@
         price struck through above it in light gray and the price in Vintage
         and dark green (PriceTagHelper, app/overrides/variant_original_price.rb);
         the script shows, hides and restyles both as the tabs change. %>
-    <% variant = default_variant(product) %>
     <% original = variant.original_price_money(current_pricing_options) %>
     <%# Off sale the price is the body font at 1.5rem, the sale price's size. %>
     <% regular_class = "font-body text-body-lg" %>

@@ -11,8 +11,11 @@ import { Controller } from "@hotwired/stimulus"
 // the header's price takes its sale look — the classes in its
 // data-sale-class/data-regular-class (products/_product_header). The
 // button's price stays as it is: it's the price paid either way.
+//
+// The line above the name about the units left (StockNoticeHelper) follows
+// too: each radio's data-stock-notice holds its markup, blank for none.
 export default class extends Controller {
-  static targets = ["amount", "salePrice", "original", "originalAmount"]
+  static targets = ["amount", "salePrice", "original", "originalAmount", "stockNotice"]
 
   update(event) {
     const radio = event.target
@@ -24,6 +27,9 @@ export default class extends Controller {
         amount.setAttribute("content", radio.dataset.priceAmount)
       }
     })
+
+    const notice = radio.dataset.stockNotice || ""
+    this.stockNoticeTargets.forEach((target) => { target.innerHTML = notice })
 
     const original = radio.dataset.originalPrice || ""
     this.originalAmountTargets.forEach((amount) => { amount.innerHTML = original })

@@ -374,6 +374,17 @@ showed at its master's old price, unstruck (Booster Gem Pack Vol. 6,
 70 of the 72 products with variants then; the other one, Sliggoo, lists at its
 first tab's R$7,50, not its cheaper SP's R$7,00.
 
+**Units left, above a product's name** (`StockNoticeHelper`,
+`products/_product_header`; owner's spec, 2026-12-18): one unit on hand says
+"🔥 Última Unidade" in Vintage and the fire emoji's orange (`--color-ember`),
+more says "Unidades disponíveis: X" in Compagnon and the sale green. It's the
+variant shown's, swapped per tab by `variant_price_controller.js` from each
+radio's `data-stock-notice`. Nothing for single cards (almost always one of
+each, so every card would read "last unit"), sold-out variants or variants that
+don't track inventory. Units on hand, not minus the visitor's cart. The page is
+fragment-cached, but every stock change touches the variant and so the product
+(no `inventory_cache_threshold`), so the count is never stale.
+
 **A listing's card can be browsed in place** (`ProductCardComponent`,
 `browsable: true` from `products/_products_grid` only;
 `product_card_controller.js`; owner's spec, 2026-12-18). With more than one

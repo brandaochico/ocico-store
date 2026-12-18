@@ -125,4 +125,15 @@ RSpec.describe 'Variant tabs', type: :system, js: true do
 
     within("#product-price") { expect(page).to have_css("s", visible: true) }
   end
+
+  it "says how many units the picked tab's variant has left" do
+    sp_jpn.stock_items.update_all(count_on_hand: 1)
+    sp_jpn.touch
+    visit product_path(product)
+    expect(page).to have_css("[data-variant-price-target=stockNotice]", text: "Unidades disponíveis: 5")
+
+    click_button "SP / JPN"
+
+    expect(page).to have_css("[data-variant-price-target=stockNotice]", text: "🔥 Última Unidade")
+  end
 end
