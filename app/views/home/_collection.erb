@@ -11,11 +11,14 @@
         pode gostar", on the product page, keeps plain cards. Room above and
         below for what sticks out of a card — the last-unit tag over its top
         edge, the lift and shadow on hover — which a row that scrolls
-        sideways (md up) would otherwise clip; the negative margins keep the
-        row where it was. %>
+        sideways (md up) would otherwise clip: the tag reaches ~24px above a
+        hovered card (half its height, plus the 6px lift and 2% growth), the
+        shadow ~30px below. The negative margins keep the row where it was
+        (-mt-7, not -mt-8: the title's mb-7, so the row's padding never covers
+        the "Ver tudo" button). %>
     <% browsable = local_assigns.fetch(:browsable, false) %>
 
-    <ul class="<%= mobile_classes %> <%= desktop_classes %> no-scrollbar pt-4 -mt-4 pb-6 -mb-6 md:px-2 md:-mx-2">
+    <ul class="<%= mobile_classes %> <%= desktop_classes %> no-scrollbar pt-8 -mt-7 pb-10 -mb-10 md:px-2 md:-mx-2">
       <% products.each do |product| %>
         <%= cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, @taxon, browsable, product] do %>
           <%= render ProductCardComponent.new(
