@@ -1,5 +1,15 @@
 <div class="products wrapper mt-6 mb-20 lg:mt-8">
-  <h1 class="products__taxon-title mb-4 font-heading text-h3 lg:text-h2"><%= @taxon.name %></h1>
+  <%# A collection's page shows its sprite right of the name, as its card on
+      /colecoes does; the box holds the stack, whose two trailing copies
+      overflow it below-right. %>
+  <div class="mb-4 flex items-center gap-x-4 lg:gap-x-6">
+    <h1 class="products__taxon-title font-heading text-h3 lg:text-h2"><%= @taxon.name %></h1>
+    <% if @taxon.sprite.attached? %>
+      <div class="relative size-14 shrink-0 lg:size-20">
+        <%= render "collections/sprite_stack", collection: @taxon, classes: "inset-0" %>
+      </div>
+    <% end %>
+  </div>
 
   <%= render 'shared/search/toolbar' do %>
     <%= render 'shared/search/filters', taxon: @taxon %>

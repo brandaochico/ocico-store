@@ -30,13 +30,7 @@
                 text alone, and a sprite taller/wider than the available space
                 is meant to overflow past the card's edge rather than being
                 shrunk or forcing the card taller to fit it. %>
-            <% if collection.sprite.attached? %>
-              <div class="sprite-stack top-1/2 right-5 -translate-y-1/2 w-24 h-24" aria-hidden="true">
-                <% 3.times do %>
-                  <%= image_tag main_app.rails_storage_proxy_path(collection.sprite), class: "sprite-stack__layer", alt: "" %>
-                <% end %>
-              </div>
-            <% end %>
+            <%= render "collections/sprite_stack", collection:, classes: "top-1/2 right-5 -translate-y-1/2 w-24 h-24" %>
           </div>
 
           <% if collection.sprite.attached? && collection.sprite_credit_name %>

@@ -10,7 +10,8 @@
 #   which is the English/Portuguese release, so it shows both the Brazilian
 #   and the US flag.
 # - `sprite` plus `sprite_credit_name`/`sprite_credit_url`: the pixel art on
-#   the set's card on /colecoes and who to credit for it.
+#   the set's card on /colecoes and beside its page's title, and who to
+#   credit for it.
 #
 # The columns live on every taxon but are only ever set on collections.
 # Constants shared with the rest of the app are in app/models/collections.rb.

@@ -28,4 +28,27 @@ RSpec.describe "The collections page", type: :request do
     expect(response.body).to include("/rails/active_storage/", "151.png")
     expect(response.body).to include("kiriaura", "https://example.com/mew")
   end
+
+  describe "a collection's own page" do
+    let!(:collection) { create(:taxon, taxonomy:, parent: taxonomy.root, name: "151") }
+
+    def title_row
+      Nokogiri::HTML(response.body).at_css("h1.products__taxon-title").parent
+    end
+
+    it "shows the sprite right of the collection's name" do
+      collection.sprite.attach(io: file_fixture("sprite.png").open, filename: "151.png", content_type: "image/png")
+
+      get "/colecoes/151"
+
+      expect(title_row.at_css("h1").text).to eq("151")
+      expect(title_row.css(".sprite-stack img").map { |img| img["src"] }).to all(include("151.png"))
+    end
+
+    it "shows the name alone when the collection has no sprite" do
+      get "/colecoes/151"
+
+      expect(title_row.css(".sprite-stack")).to be_empty
+    end
+  end
 end

@@ -120,7 +120,9 @@ list/form instead. The extra fields (`app/overrides/collection_taxon.rb`):
   growing the canvas so an edge-touching sprite is outlined all round) and
   stores the result as PNG, so the original is what gets uploaded. Unlike
   product photos (processed outside the store, see the photo toolkit), this is
-  a fixed, deterministic filter with nothing to review by eye.
+  a fixed, deterministic filter with nothing to review by eye. The sprite shows
+  on the collection's card on `/colecoes` and right of the name on the
+  collection's own page (`collections/_sprite_stack.html.erb`, both places).
 
 The sprites used to be loose files in `app/assets/images/collections` matched
 to collections by slug in code; `bin/rails collections:import_sprites` attaches
@@ -1083,7 +1085,7 @@ below).
   offset by 13px on both X and Y axes, the copies behind the original, each
   with its own soft shadow. The header logo (`store-logo.png`) has it baked
   into the artwork; in CSS it's `.photo-stack` (the home banner's product
-  photo, 13px, 2026-12-10) and `.sprite-stack` (the `/colecoes` sprites, tuned
+  photo, 13px, 2026-12-10) and `.sprite-stack` (the collection sprites, tuned
   down to 5px at their small size). A separate tool to help generate on-brand
   graphic assets is a deferred future idea, out of scope for this project.
 

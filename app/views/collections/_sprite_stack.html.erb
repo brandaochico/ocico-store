@@ -1,0 +1,11 @@
+<%# A collection's sprite, tripled and stacked (.sprite-stack in
+    application.tailwind.css). Absolutely positioned: the caller's `classes`
+    place and size it, and the box it sits in must be positioned. Nothing
+    when the collection has no sprite. %>
+<% if collection.sprite.attached? %>
+  <div class="sprite-stack <%= classes %>" aria-hidden="true">
+    <% 3.times do %>
+      <%= image_tag main_app.rails_storage_proxy_path(collection.sprite), class: "sprite-stack__layer", alt: "" %>
+    <% end %>
+  </div>
+<% end %>

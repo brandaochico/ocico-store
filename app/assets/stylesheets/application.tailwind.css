@@ -703,23 +703,6 @@
     @apply grid-cols-none;
   }
 
-  /* Brand graphic motif (see visual identity memory): any logo/banner-style
-     graphic is tripled and stacked, each copy with its own soft shadow —
-     first real use of it is the per-collection sprite on /colecoes. The
-     documented brand default is a 13px offset, but at the scale these sprites
-     render at that read as too spread out, so this use is tuned to 5px;
-     revisit per asset size rather than assuming one constant fits every use.
-     The outline itself is baked into each sprite file
-     (script/collections/add_sprite_outline.py), not drawn here; this class
-     only does the stacking + per-layer shadow. The first (unoffset) layer is
-     the frontmost one — the two offset copies sit BEHIND it, peeking out
-     below-right, so they read as trailing shadow layers rather than the
-     sprite appearing to duplicate forward/on top of itself. Sized/positioned
-     per use (see collections/index.html.erb) — this only holds the parts
-     that don't change between uses. object-contain keeps non-square sprites
-     from stretching; image-rendering:pixelated keeps pixel art crisp when
-     the browser scales these sprites up from their tiny native size instead
-     of blurring them. */
   /* Product listing pagination (app/views/kaminari). Page numbers are round
      chips in the heading font; the current one is filled in the brand pink.
      "Anterior"/"Próxima" are the same chip, widened by their text. */
@@ -742,6 +725,24 @@
     @apply px-1 text-gray-500 dark:text-sand;
   }
 
+  /* Brand graphic motif (see visual identity memory): any logo/banner-style
+     graphic is tripled and stacked, each copy with its own soft shadow —
+     first real use of it is the per-collection sprite, on /colecoes and
+     beside a collection page's title. The documented brand default is a 13px
+     offset, but at the scale these sprites render at that read as too spread
+     out, so this use is tuned to 5px;
+     revisit per asset size rather than assuming one constant fits every use.
+     The outline itself is baked into each sprite file
+     (script/collections/add_sprite_outline.py), not drawn here; this class
+     only does the stacking + per-layer shadow. The first (unoffset) layer is
+     the frontmost one — the two offset copies sit BEHIND it, peeking out
+     below-right, so they read as trailing shadow layers rather than the
+     sprite appearing to duplicate forward/on top of itself. Sized/positioned
+     per use (by the callers of collections/_sprite_stack.html.erb) — this
+     only holds the parts that don't change between uses. object-contain keeps non-square sprites
+     from stretching; image-rendering:pixelated keeps pixel art crisp when
+     the browser scales these sprites up from their tiny native size instead
+     of blurring them. */
   .sprite-stack {
     @apply absolute pointer-events-none;
   }
