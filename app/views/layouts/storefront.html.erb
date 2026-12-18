@@ -14,8 +14,9 @@
 
     <%= javascript_importmap_tags %>
 
-    <%= favicon_link_tag '/storefront_favicon.svg', type: 'image/svg+xml', rel: 'icon' %>
-    <%= favicon_link_tag '/storefront_favicon.ico', rel: 'icon', type: 'image/ico' %>
+    <%= favicon_link_tag '/favicon.ico', rel: 'icon', sizes: '48x48', type: nil %>
+    <%= favicon_link_tag '/icon.png', rel: 'icon', type: 'image/png', sizes: '192x192' %>
+    <%= favicon_link_tag '/apple-touch-icon.png', rel: 'apple-touch-icon', type: nil %>
 
     <script>
       const lsTheme = localStorage.getItem('theme') || 'light'
