@@ -315,7 +315,7 @@ products in database order, split in fours):
 | Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4; one with a **Valor de mercado** (`spree_products.market_value`) shows it struck through next to its first variant's price, as a sale |
 | Cartas em Destaque | newest singles ("Cartas Avulsas"); "Ver tudo" links to that listing |
 | Catalog call to action | newest sealed products (everything not a single) |
-| Chegaram Agora | newest products overall |
+| Chegaram Agora | newest sealed products after the call to action's — never singles, which Cartas em Destaque already covers (owner, 2026-12-18) |
 | Banner (one at a time, arrows to step through) | marked **Show on banner** in the admin (`spree_products.show_on_banner`), most recently edited first, up to 3; none marked, no banner |
 
 "Newest" = `available_on`. A product appears once on the page — each block

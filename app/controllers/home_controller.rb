@@ -6,7 +6,8 @@
 #   destaques             products marked "Destaque na home" in the admin
 #   Cartas em Destaque    the newest singles ("Cartas Avulsas")
 #   catalog call to action  the newest sealed products (anything else)
-#   Chegaram Agora        the newest products of all
+#   Chegaram Agora        the newest sealed products after those, never singles:
+#                         Cartas em Destaque already shows the newest singles
 #   banner                products marked "Show on banner" in the admin, up to
 #                         three, stepped through with arrows
 #
@@ -34,7 +35,7 @@ class HomeController < StoreController
     @collection_products = singles_ids ? pick.(newest(available.where(id: singles_ids)), ROW_LIMIT) : []
     sealed = singles_ids ? available.where.not(id: singles_ids) : available
     @cta_collection_products = pick.(newest(sealed), CTA_LIMIT)
-    @new_arrivals = pick.(newest(available), ROW_LIMIT)
+    @new_arrivals = pick.(newest(sealed), ROW_LIMIT)
     @banner_products = available.on_banner.reorder(updated_at: :desc).limit(BANNER_LIMIT).to_a
   end
 

@@ -95,15 +95,25 @@ RSpec.describe 'Home page', type: :request do
     expect(names(:cta_collection_products)).to eq([ "Booster Box", "ETB" ])
   end
 
-  it "shows the newest products in 'Chegaram Agora' without repeating ones already on the page" do
+  it "shows the newest sealed products in 'Chegaram Agora' without repeating ones already on the page" do
     product("Destaque", days_ago: 0, featured: true)
-    5.times { |i| product("Carta #{i}", days_ago: i + 1, single: true) }
+    5.times { |i| product("Lacrado #{i}", days_ago: i + 1) }
 
     get root_path
 
-    expect(names(:new_arrivals)).to eq([ "Carta 4" ])
+    expect(names(:new_arrivals)).to eq([ "Lacrado 3", "Lacrado 4" ])
     shown = %i[featured_products collection_products cta_collection_products new_arrivals].flat_map { names(it) }
     expect(shown).to eq(shown.uniq)
+  end
+
+  it "never shows singles in 'Chegaram Agora', which Cartas em Destaque already covers" do
+    6.times { |i| product("Carta #{i}", days_ago: i + 1, single: true) }
+    product("Booster Box", days_ago: 9)
+
+    get root_path
+
+    expect(names(:collection_products)).to eq([ "Carta 0", "Carta 1", "Carta 2", "Carta 3" ])
+    expect(names(:new_arrivals)).to be_empty
   end
 
   describe "banner" do
