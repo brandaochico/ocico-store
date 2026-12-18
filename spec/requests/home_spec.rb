@@ -107,13 +107,26 @@ RSpec.describe 'Home page', type: :request do
   end
 
   it "never shows singles in 'Chegaram Agora', which Cartas em Destaque already covers" do
-    6.times { |i| product("Carta #{i}", days_ago: i + 1, single: true) }
-    product("Booster Box", days_ago: 9)
+    14.times { |i| product("Carta #{i}", days_ago: i + 1, single: true) }
+    product("Booster Box", days_ago: 20)
 
     get root_path
 
-    expect(names(:collection_products)).to eq([ "Carta 0", "Carta 1", "Carta 2", "Carta 3" ])
+    expect(names(:collection_products)).to eq((0..11).map { "Carta #{it}" })
     expect(names(:new_arrivals)).to be_empty
+  end
+
+  it "fills its two rows with up to 12 products each, paged with arrows" do
+    13.times { |i| product("Carta #{i}", days_ago: i + 1, single: true) }
+    16.times { |i| product("Lacrado #{i}", days_ago: i + 1) }
+
+    get root_path
+
+    expect(names(:collection_products).size).to eq(12)
+    expect(names(:new_arrivals).size).to eq(12)
+    rows = Nokogiri::HTML(response.body).css("[data-controller='row-pager']")
+    expect(rows.size).to eq(2)
+    expect(rows.map { it.css("[data-row-pager-target=previous], [data-row-pager-target=next]").size }).to eq([ 2, 2 ])
   end
 
   it "makes the cards in its rows and beside the call to action browsable, unlike 'Você também pode gostar'" do

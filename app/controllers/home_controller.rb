@@ -21,7 +21,9 @@ class HomeController < StoreController
   respond_to :html
 
   FEATURED_LIMIT = 4
-  ROW_LIMIT = 4
+  # Cartas em Destaque and Chegaram Agora: a row paged with arrows on
+  # desktop, scrolled sideways on phones (home/_collection).
+  ROW_LIMIT = 12
   CTA_LIMIT = 3
   BANNER_LIMIT = 3
 

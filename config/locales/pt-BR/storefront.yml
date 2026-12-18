@@ -6,6 +6,8 @@
     home:
       shop_collection: "Cartas em Destaque"
       new_arrivals: "Chegaram Agora"
+      row_previous: "Produtos anteriores"
+      row_next: "Mais produtos"
       cta_headline: "Lacrados e raridades direto para a sua coleção."
       cta_label: "Ver Catálogo"
       banner:

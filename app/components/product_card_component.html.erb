@@ -15,7 +15,7 @@
     last-unit tag can stick out over its top edge (and lift with it); the
     <article> inside clips the photo to the rounded corners. %>
 <li
-  class="@container relative flex flex-col bg-gray-50 w-full rounded-lg md:rounded-xl lg:rounded-2xl <%= "product-card" if browsable? %> <%= "product-card--in-row" if browsable? && in_row? %> <%= additional_classes %>"
+  class="@container relative flex flex-col bg-gray-50 rounded-lg md:rounded-xl lg:rounded-2xl <%= "product-card" if browsable? %> <%= "product-card--in-row" if browsable? && in_row? %> <%= additional_classes %>"
   itemscope
   itemtype="http://schema.org/Product"
   id="product_<%= product.id %>"

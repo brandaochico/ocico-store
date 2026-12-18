@@ -5,31 +5,65 @@
       <%= render "shared/call_to_action", { label: t("storefront.home.shop_all"), type: 'secondary', url: local_assigns[:url] || products_path } %>
     </div>
 
-    <% mobile_classes = 'grid grid-cols-2 gap-4' %>
-    <% desktop_classes = 'md:gap-0 md:flex md:snap-x md:justify-between md:snap-mandatory md:overflow-x-auto md:space-x-6' %>
-    <%# The home page's rows are browsable (ProductCardComponent); "Você também
-        pode gostar", on the product page, keeps plain cards. Room above and
-        below for what sticks out of a card — the last-unit tag over its top
-        edge, the lift and shadow on hover — which a row that scrolls
-        sideways (md up) would otherwise clip: the tag reaches ~24px above a
+    <%# The home page's rows (paged: Cartas em Destaque, Chegaram Agora) hold
+        up to 12 cards in one sideways-scrolling row: from md up, four at a
+        time, gone through with arrows at its sides (row_pager_controller.js),
+        not circular, each hidden at its end; on phones, two and a bit, scrolled
+        with a finger, no arrows. "Você também pode gostar", on the product
+        page, stays as it was: a 2-column grid on phones, a row from md up,
+        plain cards.
+
+        Room above and below for what sticks out of a card — the last-unit
+        tag over its top edge, the lift and shadow on hover — which a row that
+        scrolls sideways would otherwise clip: the tag reaches ~24px above a
         hovered card (half its height, plus the 6px lift and 2% growth), the
         shadow ~30px below. The negative margins keep the row where it was
         (-mt-7, not -mt-8: the title's mb-7, so the row's padding never covers
         the "Ver tudo" button). %>
     <% browsable = local_assigns.fetch(:browsable, false) %>
+    <% paged = local_assigns.fetch(:paged, false) %>
+    <%
+      list_classes, card_classes =
+        if paged
+          [ "flex gap-4 overflow-x-auto snap-x snap-mandatory md:gap-0 md:space-x-6 md:px-2 md:scroll-px-2",
+            "snap-start shrink-0 w-[44%] md:w-collection-card h-min-content" ]
+        else
+          [ "grid grid-cols-2 gap-4 md:gap-0 md:flex md:snap-x md:justify-between md:snap-mandatory md:overflow-x-auto md:space-x-6 md:px-2",
+            "snap-start shrink-0 md:w-collection-card h-min-content" ]
+        end
+    %>
 
-    <ul class="<%= mobile_classes %> <%= desktop_classes %> no-scrollbar pt-8 -mt-7 pb-10 -mb-10 md:px-2 md:-mx-2">
-      <% products.each do |product| %>
-        <%= cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, @taxon, browsable, product] do %>
-          <%= render ProductCardComponent.new(
-            product,
-            pricing_options: current_pricing_options,
-            additional_classes: 'snap-start shrink-0 md:w-collection-card h-min-content',
-            layout: :row,
-            browsable:
-          ) %>
+    <div class="relative -mt-7 -mb-10 md:-mx-2"
+         <% if paged %>data-controller="row-pager"<% end %>>
+      <ul class="<%= list_classes %> no-scrollbar pt-8 pb-10"
+          <% if paged %>data-row-pager-target="track" data-action="scroll->row-pager#update"<% end %>>
+        <% products.each do |product| %>
+          <%= cache [I18n.locale, ProductCardComponent.cache_version, current_pricing_options, @taxon, browsable, paged, product] do %>
+            <%= render ProductCardComponent.new(
+              product,
+              pricing_options: current_pricing_options,
+              additional_classes: card_classes,
+              layout: :row,
+              browsable:
+            ) %>
+          <% end %>
+        <% end %>
+      </ul>
+
+      <% if paged %>
+        <% { previous: "ri-arrow-left-s-line", next: "ri-arrow-right-s-line" }.each do |direction, icon| %>
+          <button type="button"
+                  class="product-card__arrow row-pager__arrow row-pager__arrow--<%= direction %>"
+                  aria-label="<%= t("storefront.home.row_#{direction}") %>"
+                  hidden
+                  data-row-pager-target="<%= direction %>"
+                  data-action="row-pager#<%= direction %>">
+            <svg class="h-5 w-5 fill-current" aria-hidden="true">
+              <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#<%= icon %>"></use>
+            </svg>
+          </button>
         <% end %>
       <% end %>
-    </ul>
+    </div>
   </section>
 <% end %>

@@ -10,6 +10,8 @@ en:
     home:
       shop_collection: "Featured Cards"
       new_arrivals: "New Arrivals"
+      row_previous: "Previous products"
+      row_next: "More products"
       cta_headline: "Sealed products and rarities straight to your collection."
       cta_label: "Browse the catalog"
       banner:

@@ -10,9 +10,8 @@ import { Controller } from "@hotwired/stimulus"
 // "next" pushes the shown one out to the left and the next variant's in from
 // the right, "previous" the other way (a swipe goes the way the finger did).
 // The "🔥 Última unidade!" tag shows for the variants with one unit left. In a
-// home row, which scrolls sideways from md up, a swipe there is the row's: the
-// card leaves it alone (and .product-card--in-row gives the browser back the
-// sideways pan).
+// home row, which scrolls sideways, a swipe is the row's: the card leaves it
+// alone (and .product-card--in-row gives the browser back the sideways pan).
 //
 // Photos: hovering with a mouse shows the variant's photos in turn, each for
 // PHOTO_MS, cross-fading, with a dot per photo (the current one pink); leaving
@@ -23,7 +22,6 @@ const PHOTO_MS = 1500
 const SLIDE_MS = 350
 const SWIPE = 40 // px sideways that count as a swipe
 const CLICK_AFTER_SWIPE_MS = 400
-const ROW_SCROLLS = "(min-width: 48rem)" // Tailwind's md: home/_collection scrolls sideways
 
 export default class extends Controller {
   static targets = ["photo", "link", "price", "dots", "lastUnit"]
@@ -230,7 +228,7 @@ export default class extends Controller {
 
   touchStart(event) {
     if (event.pointerType === "mouse") return
-    if (this.inRowValue && window.matchMedia(ROW_SCROLLS).matches) return
+    if (this.inRowValue) return
     this.touch = { x: event.clientX, y: event.clientY }
   }
 

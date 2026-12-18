@@ -79,8 +79,8 @@ class ProductCardComponent < ViewComponent::Base
   # turn. "Você também pode gostar" keeps a plain card.
   def browsable? = @browsable
 
-  # A home row scrolls sideways from md up, so there a swipe is the row's,
-  # not the card's (product_card_controller.js, .product-card--in-row).
+  # A home row scrolls sideways, so there a swipe is the row's, not the
+  # card's (product_card_controller.js, .product-card--in-row).
   def in_row? = @layout_name == :row
 
   # "🔥 Última unidade!" over the card's top right edge: the variant shown

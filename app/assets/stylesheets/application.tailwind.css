@@ -746,10 +746,8 @@
   .product-card [hidden] {
     display: none;
   }
-  @media (min-width: 48rem) {
-    .product-card--in-row {
-      touch-action: auto;
-    }
+  .product-card--in-row {
+    touch-action: auto;
   }
   /* "🔥 Última unidade!": the variant shown has one unit left. Half over the
      card's top edge, half above it, from just right of its middle to just
@@ -776,6 +774,28 @@
   }
   .product-card__arrow--next {
     @apply right-2;
+  }
+  /* The home rows' arrows (home/_collection, row_pager_controller.js): the
+     cards' arrows, at the row's sides, level with the cards' middle (the row's,
+     less its 32px of room above and 40px below). Desktop only: phones scroll
+     the row with a finger. Hidden at either end — the row isn't circular. */
+  .row-pager__arrow {
+    display: none;
+    top: calc(50% - 0.25rem);
+  }
+  @media (min-width: 48rem) {
+    .row-pager__arrow {
+      display: flex;
+    }
+    .row-pager__arrow[hidden] {
+      display: none;
+    }
+  }
+  .row-pager__arrow--previous {
+    left: 0;
+  }
+  .row-pager__arrow--next {
+    right: 0;
   }
   .product-card__dots {
     @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5;

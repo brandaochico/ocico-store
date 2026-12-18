@@ -313,10 +313,17 @@ products in database order, split in fours):
 | Block | Products |
 |---|---|
 | Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4; one with a **Valor de mercado** (`spree_products.market_value`) shows it struck through next to its first variant's price, as a sale |
-| Cartas em Destaque | newest singles ("Cartas Avulsas"); "Ver tudo" links to that listing |
+| Cartas em Destaque | newest singles ("Cartas Avulsas"), up to 12; "Ver tudo" links to that listing |
 | Catalog call to action | newest sealed products (everything not a single) |
-| Chegaram Agora | newest sealed products after the call to action's — never singles, which Cartas em Destaque already covers (owner, 2026-12-18) |
+| Chegaram Agora | newest sealed products after the call to action's, up to 12 — never singles, which Cartas em Destaque already covers (owner, 2026-12-18) |
 | Banner (one at a time, arrows to step through) | marked **Show on banner** in the admin (`spree_products.show_on_banner`), most recently edited first, up to 3; none marked, no banner |
+
+The two rows (`home/_collection`, `paged: true`) are one sideways-scrolling
+row each: from md up four cards show at a time, paged with arrows like the
+cards' own at the row's sides (`row_pager_controller.js`), not circular — each
+arrow hides at its end, both when everything fits; on phones two and a bit
+show, scrolled with a finger, no arrows (owner, 2026-12-18). A card in a row
+never takes a swipe for its variants: that's the row's scroll.
 
 "Newest" = `available_on`. A product appears once on the page — each block
 skips what an earlier one shows — and an empty block isn't rendered. The
@@ -408,8 +415,8 @@ every 1.5 s with a dot each, the current one pink; leaving goes back to the
 first. Only the photo on show loads with the page; the others load when
 they're about to show. "Você também pode gostar" (`home/_collection` on the
 product page) keeps the plain card (owner's call). A home row scrolls sideways
-from md up, so there a swipe is left to the row (`.product-card--in-row`); the
-row has room above and below for what sticks out of a card, which its
+(at every width), so there a swipe is left to the row (`.product-card--in-row`);
+the row has room above and below for what sticks out of a card, which its
 scrolling would otherwise clip.
 
 **"🔥 Última unidade!" on a card** (owner's spec, 2026-12-18): over the top
