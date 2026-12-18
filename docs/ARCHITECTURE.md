@@ -374,6 +374,26 @@ showed at its master's old price, unstruck (Booster Gem Pack Vol. 6,
 70 of the 72 products with variants then; the other one, Sliggoo, lists at its
 first tab's R$7,50, not its cheaper SP's R$7,00.
 
+**A listing's card can be browsed in place** (`ProductCardComponent`,
+`browsable: true` from `products/_products_grid` only;
+`product_card_controller.js`; owner's spec, 2026-12-18). With more than one
+variant, a pink count at its top left and white arrows over the photo's sides
+go through the variants (`Spree::Product#card_variants`, the page's tabs) round
+and round, as does a sideways swipe on a touch screen (`touch-action: pan-y
+pinch-zoom` on the card; a swipe ending on a link doesn't follow it). The
+photo, the price (one server-rendered per variant, the others hidden) and
+both links follow: past the first variant they carry `?variante=<id>`, which
+`variant_tabs_controller.js` reads to open the page on that tab — on the
+client, since the page is fragment-cached whole. A variant with no photos of
+its own shows the first variant's, as its tab does. Hovered with a mouse
+(pointer events, `pointerType` "mouse", so a tap never triggers it), the card
+lifts and grows a little with a soft pink shadow (`.product-card--hovered`)
+and, when the variant shown has more than one photo, cross-fades through them
+every 1.5 s with a dot each, the current one pink; leaving goes back to the
+first. Only the photo on show loads with the page; the others load when
+they're about to show. The "Você também pode gostar" row (`home/_collection`)
+keeps the plain card (owner's call).
+
 ## Payment (Fase 2 — cards on Stripe, Pix/Boleto on Mercado Pago)
 
 **Decision: cards on `solidus_stripe` (official gem, Payment Intents); Pix and

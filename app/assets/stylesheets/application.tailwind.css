@@ -721,6 +721,53 @@
   .lightbox__arrow--next {
     @apply right-2 lg:right-6;
   }
+
+  /* A listing's browsable product card (ProductCardComponent,
+     product_card_controller.js). Hovered with a mouse it lifts a little,
+     grows a touch and casts a soft pink shadow (--hovered, set by the
+     controller for a mouse pointer only: a tap on a touch screen never
+     gets it). touch-action lets a sideways swipe reach the controller (it
+     changes variants) while vertical scrolling and pinching stay the
+     browser's. The count, arrows and dots sit over the photo's square
+     without moving the photo. */
+  .product-card {
+    @apply relative;
+    touch-action: pan-y pinch-zoom;
+    transition: translate 300ms ease-out, scale 300ms ease-out, box-shadow 300ms ease-out;
+  }
+  .product-card--hovered {
+    translate: 0 -6px;
+    scale: 1.02;
+    box-shadow: 0 16px 28px -14px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+  .product-card [hidden] {
+    display: none;
+  }
+  .product-card__photo {
+    transition: opacity 400ms ease-in-out;
+  }
+  .product-card__count {
+    @apply pointer-events-none absolute top-3 left-3 z-10 flex h-9 min-w-9 items-center justify-center rounded-full bg-primary px-2 pt-0.5 font-heading text-body-lg leading-none text-white shadow-sm;
+  }
+  .product-card__arrow {
+    @apply absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-mid bg-white text-primary transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    box-shadow: 0 2px 8px rgb(21 20 19 / 0.12);
+  }
+  .product-card__arrow--previous {
+    @apply left-2;
+  }
+  .product-card__arrow--next {
+    @apply right-2;
+  }
+  .product-card__dots {
+    @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5;
+  }
+  .product-card__dot {
+    @apply h-2 w-2 rounded-full bg-gray-300 transition-colors duration-300;
+  }
+  .product-card__dot--current {
+    @apply bg-primary;
+  }
 }
 
 @layer utilities {

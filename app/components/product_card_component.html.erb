@@ -11,13 +11,6 @@
       'lg:flex justify-between items-end' :
       'flex justify-between items-end'
   
-  # A cut-out keeps the room it always had around it; the text keeps its
-  # inset. A photo has none: it fills its square.
-  image_padding_classes =
-    @home_collection ?
-      'p-3 md:p-6' :
-      'p-6'
-
   text_padding_classes =
     @home_collection ?
       'px-3 pb-3 pt-2 md:px-6 md:pb-6 md:pt-4' :
@@ -29,23 +22,56 @@
     in it with room around (Spree::Image#frame_fit_classes). The card used to
     be square overall, which left the photo area wider than tall: a 1:1 photo
     filling it would have lost its top and bottom. %>
+<%# A listing's card is browsable (product_card_controller.js; .product-card
+    in application.tailwind.css): with several variants, a count at its top
+    left and arrows beside the photo go through them, round and round — the
+    photo, price and link follow — as does a sideways swipe on a phone.
+    Hovering it with a mouse lifts it and, when the variant shown has several
+    photos, shows them in turn with dots under them. %>
 <li
-  class="flex flex-col overflow-hidden bg-gray-50 w-full rounded-lg md:rounded-xl lg:rounded-2xl <%= additional_classes %>"
+  class="flex flex-col overflow-hidden bg-gray-50 w-full rounded-lg md:rounded-xl lg:rounded-2xl <%= "product-card" if browsable? %> <%= additional_classes %>"
   itemscope
   itemtype="http://schema.org/Product"
   id="product_<%= product.id %>"
+  <% if browsable? %>
+    data-controller="product-card"
+    data-product-card-variants-value="<%= variants_data %>"
+    data-action="pointerenter->product-card#hover pointerleave->product-card#leave pointerdown->product-card#touchStart pointerup->product-card#touchEnd pointercancel->product-card#touchCancel click->product-card#click:capture"
+  <% end %>
 >
   <article class="h-full flex flex-col">
     <section class="product-card_image relative aspect-square w-full">
-      <%= link_to product_path(product), itemprop: 'url', class: 'absolute inset-0 block' do %>
+      <%= link_to product_path(product), itemprop: 'url', class: 'absolute inset-0 block', data: { product_card_target: "link" } do %>
         <%= render(
           ImageComponent.new(
             image: main_image,
             size: :product,
             itemprop: "image",
-            classes: "h-full w-full #{main_image&.frame_fit_classes(padding: image_padding_classes)}"
+            classes: "product-card__photo absolute inset-0 h-full w-full #{main_image && image_fit(main_image)}",
+            data: { product_card_target: "photo" }
           )
         ) %>
+      <% end %>
+
+      <% if browsable? && several_variants? %>
+        <span class="product-card__count" aria-label="<%= t("storefront.product_card.variants", count: variants.size) %>">
+          <%= variants.size %>
+        </span>
+
+        <% { previous: "ri-arrow-left-s-line", next: "ri-arrow-right-s-line" }.each do |direction, icon| %>
+          <button type="button"
+                  class="product-card__arrow product-card__arrow--<%= direction %>"
+                  aria-label="<%= t("storefront.product_card.#{direction}") %>"
+                  data-action="product-card#<%= direction %>">
+            <svg class="h-5 w-5 fill-current" aria-hidden="true">
+              <use xlink:href="<%= helpers.image_path('remixicon.symbol.svg') %>#<%= icon %>"></use>
+            </svg>
+          </button>
+        <% end %>
+      <% end %>
+
+      <% if browsable? %>
+        <div class="product-card__dots" aria-hidden="true" data-product-card-target="dots"></div>
       <% end %>
     </section>
     <section
@@ -58,7 +84,8 @@
             product_path(product),
             class: 'info',
             itemprop: "name",
-            title: product.name
+            title: product.name,
+            data: { product_card_target: "link" }
           ) %>
         </span>
       </header>
@@ -69,12 +96,22 @@
         itemtype="http://schema.org/Offer"
       >
         <% if display_price %>
-          <%# On sale, the original price struck through above it, the two
-              lined up on the side the price sits on (helpers.price_tag). %>
-          <span class="price selling" itemprop="price" content="<%= display_price.to_d %>">
-            <%= helpers.price_tag(display_price, original: original_price,
-                  align_class: @home_collection ? "items-start lg:items-end" : "items-end") %>
-          </span>
+          <%# One price per variant the card goes through, the one shown first
+              marked up for search engines. On sale, the original price struck
+              through above it, the two lined up on the side the price sits on
+              (helpers.price_tag). %>
+          <% (browsable? ? variants : variants.first(1)).each_with_index do |variant, index| %>
+            <% price = variant_price(variant) %>
+            <span class="price selling"
+                  <%= "hidden" unless index.zero? %>
+                  data-product-card-target="price"
+                  <% if index.zero? %>itemprop="price" content="<%= price&.to_d %>"<% end %>>
+              <% if price %>
+                <%= helpers.price_tag(price, original: variant_original_price(variant),
+                      align_class: @home_collection ? "items-start lg:items-end" : "items-end") %>
+              <% end %>
+            </span>
+          <% end %>
           <span itemprop="priceCurrency" content="<%= display_price.currency %>"></span>
         <% end %>
       </section>

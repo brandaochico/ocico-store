@@ -36,6 +36,12 @@
         shipping: "Entrega"
         shipments: "Envio"
         payment: "Pagamento"
+    product_card:
+      variants:
+        one: "%{count} variante"
+        other: "%{count} variantes"
+      previous: "Variante anterior"
+      next: "Próxima variante"
     product:
       origin: "Origem"
       shop_now: "Comprar"

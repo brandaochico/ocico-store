@@ -4,7 +4,8 @@
       <%= render ProductCardComponent.new(
         product,
         pricing_options: current_pricing_options,
-        additional_classes: "col-span-full md:col-span-6 lg:col-span-3"
+        additional_classes: "col-span-full md:col-span-6 lg:col-span-3",
+        browsable: true
       ) %>
     <% end %>
   <% end %>

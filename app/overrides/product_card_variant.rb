@@ -13,9 +13,16 @@
 # range. ProductOptionsHelper#default_variant (the tab the page opens on) is
 # this.
 module ProductCardVariant
-  def card_variant(pricing_options = ::Spree::Config.default_pricing_options)
+  # Every variant the product page has a tab for, in tab order — the ones a
+  # listing card pages through (ProductCardComponent) — or just the master for
+  # a product without variants.
+  def card_variants(pricing_options = ::Spree::Config.default_pricing_options)
     @card_variants ||= {}
-    @card_variants[pricing_options.cache_key] ||= variants_and_option_values_for(pricing_options).first || master
+    @card_variants[pricing_options.cache_key] ||= variants_and_option_values_for(pricing_options).presence || [ master ]
+  end
+
+  def card_variant(pricing_options = ::Spree::Config.default_pricing_options)
+    card_variants(pricing_options).first
   end
 
   def card_price(pricing_options = ::Spree::Config.default_pricing_options)
