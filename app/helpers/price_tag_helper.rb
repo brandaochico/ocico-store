@@ -15,9 +15,10 @@ module PriceTagHelper
   # original_class/sale_class: the colours, for a background they don't suit.
   def price_tag(price, original: nil, price_class: nil, align_class: "items-start",
                 original_class: ORIGINAL_CLASS, sale_class: SALE_CLASS, **options)
-    return content_tag(:span, price.to_html, class: price_class, **options) unless original
+    extra_class = options.delete(:class)
+    return content_tag(:span, price.to_html, class: class_names(price_class, extra_class), **options) unless original
 
-    content_tag(:span, class: class_names("inline-flex flex-col leading-tight", align_class, options.delete(:class)), **options) do
+    content_tag(:span, class: class_names("inline-flex flex-col leading-tight", align_class, extra_class), **options) do
       safe_join([
         content_tag(:s, class: original_class) do
           content_tag(:span, t("storefront.product.original_price"), class: "sr-only") + original.to_html
