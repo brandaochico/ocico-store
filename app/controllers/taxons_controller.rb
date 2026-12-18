@@ -9,7 +9,8 @@ class TaxonsController < StoreController
 
   def show
     @searcher = build_searcher(params.merge(taxon: @taxon.id, include_images: true))
-    @products = @searcher.retrieve_products
+    # Without ?ordem=, the order products were filed under the taxon in.
+    @products = ProductSort.apply(@searcher.retrieve_products, params[ProductSort::PARAM])
   end
 
   private

@@ -56,6 +56,14 @@
       title: "Filtros"
       clear: "Limpar Filtros"
       artist: "Artista"
+    sort:
+      title: "Ordenar"
+      name_asc: "A-Z"
+      name_desc: "Z-A"
+      price_asc: "Menor preço"
+      price_desc: "Maior preço"
+      newest: "Mais novo"
+      oldest: "Mais antigo"
     navigation:
       open_menu: "Abrir menu principal"
       close_menu: "Fechar menu principal"

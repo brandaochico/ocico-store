@@ -1,8 +1,9 @@
 <div class="products wrapper mt-6 mb-20 lg:mt-8">
   <h1 class="products__taxon-title mb-4 font-heading text-h3 lg:text-h2"><%= @taxon.name %></h1>
 
-  <div class="mb-6">
+  <div class="mb-6 flex flex-wrap items-start gap-3">
     <%= render 'shared/search/filters', taxon: @taxon %>
+    <%= render 'shared/search/sort' %>
   </div>
 
   <section class="products_section">

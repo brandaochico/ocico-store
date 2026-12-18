@@ -1,0 +1,52 @@
+<%
+  # The "Ordenar" dropdown beside "Filtros": one link per order (ProductSort),
+  # keeping the ticked filters and going back to the first page. default: the
+  # order the page uses without ?ordem= when it's one of them (all products
+  # is A-Z), so the menu can mark it.
+  current = ProductSort.slug(params[ProductSort::PARAM]) || local_assigns[:default]
+  query = request.query_parameters.except("page", ProductSort::PARAM.to_s)
+%>
+
+<%# Same open/close behaviour as the filter box (shared/search/_filters). %>
+<div
+  class="relative inline-block"
+  data-controller="nav-dropdown"
+  data-action="click@window->nav-dropdown#closeOnOutsideClick keydown.esc@window->nav-dropdown#unpinAndClose"
+>
+  <button
+    type="button"
+    class="flex items-center gap-x-2 font-sans-md cursor-pointer border border-gray-mid rounded-full px-5 py-2.5 hover:border-primary transition-colors duration-150"
+    aria-haspopup="true"
+    aria-expanded="false"
+    data-nav-dropdown-target="button"
+    data-action="nav-dropdown#toggle"
+  >
+    <%= t("storefront.sort.title") %>
+    <svg class="w-4 h-4 fill-current" aria-hidden="true">
+      <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-down-s-line"></use>
+    </svg>
+  </button>
+
+  <div
+    class="hidden absolute left-0 top-full z-20 mt-2 w-52 rounded-xl bg-white py-2 shadow-lg"
+    data-nav-dropdown-target="menu"
+  >
+    <ul class="flex flex-col">
+      <% ProductSort::SORTS.each_key do |slug| %>
+        <% selected = slug == current %>
+        <li>
+          <%= link_to "#{request.path}?#{query.merge(ProductSort::PARAM.to_s => slug).to_query}",
+                class: "flex items-center justify-between gap-x-3 px-4 py-2 text-body-sm cursor-pointer hover:text-primary transition-colors duration-150 #{'font-sans-md' if selected}",
+                aria: { current: ("true" if selected) } do %>
+            <%= ProductSort.label(slug) %>
+            <% if selected %>
+              <svg class="w-4 h-4 fill-current text-primary" aria-hidden="true">
+                <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-check-line"></use>
+              </svg>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

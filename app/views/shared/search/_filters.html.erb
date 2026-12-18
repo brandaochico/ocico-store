@@ -1,4 +1,7 @@
-<% filters = applicable_filters_for(taxon, sealed_only: local_assigns[:sealed_only]) %>
+<%
+  filters = applicable_filters_for(taxon, sealed_only: local_assigns[:sealed_only])
+  sort = ProductSort.slug(params[ProductSort::PARAM])
+%>
 
 <% unless filters.empty? %>
   <%# Collapsed by default on every device — nav-dropdown (shared/navigation/_main_nav)
@@ -37,8 +40,11 @@
     >
       <%= form_tag '', method: :get, id: 'sidebar_products_search', class: "flex flex-col h-full min-h-0" do %>
         <%= hidden_field_tag 'per_page', params[:per_page] %>
+        <%# The order picked in "Ordenar" (shared/search/_sort) survives a search. %>
+        <%= hidden_field_tag ProductSort::PARAM, sort if sort %>
 
-        <%= link_to t("storefront.filters.clear"), request.path,
+        <%= link_to t("storefront.filters.clear"),
+              sort ? "#{request.path}?#{{ ProductSort::PARAM => sort }.to_query}" : request.path,
               class: "shrink-0 px-4 pt-4 pb-3 text-left text-body-sm text-gray-500 cursor-pointer hover:text-gray-700 border-b border-gray-mid" %>
 
         <div class="flex-1 min-h-0 overflow-y-auto px-4">

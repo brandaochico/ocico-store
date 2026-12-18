@@ -217,6 +217,18 @@ option doesn't make the others vanish. A collection's page has no Coleções
 section. The price range is out of the box (to get a place of its own on the
 page); `app/overrides/price_product_filter.rb` still defines it.
 
+**"Ordenar"** sits beside "Filtros" (`shared/search/_sort`, `app/models/product_sort.rb`):
+A-Z, Z-A, by price (the card's: the master's default price) and by the
+release date of the product's first collection (the first it was filed
+under), passed as `?ordem=a-z` etc. Products without a price or a collection
+go last either way; ties go to the name. All products defaults to A-Z (the
+owner's rule); a category's page keeps Solidus's order (the order products
+were filed under it) until one is picked. The filter box's search and its
+"Limpar Filtros" keep the order. Every sort expression avoids ASC/DESC inside
+its subqueries (MIN() instead of ORDER BY ... LIMIT 1): on a category's page
+Rails copies the order terms into an ids-only DISTINCT query and strips those
+words from them, subqueries included — see the top of `ProductSort`.
+
 **Breadcrumbs follow the header, not the taxonomy tree**
 (`app/components/breadcrumbs_component.rb`). The generator's version put a
 "Produtos" crumb before every category and linked each taxonomy's *root*

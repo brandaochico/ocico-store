@@ -104,7 +104,7 @@ module TaxonFiltersHelper
   end
 
   # As people read them: case and accents ignored ("Énergie" by "Energy"),
-  # the way the product listing collates names (ProductsController::COLLATED_NAME).
+  # the way the product listing collates names (ProductSort::COLLATED_NAME).
   def alphabetical(filter)
     filter.merge(labels: filter[:labels].sort_by { |label, _value| [ I18n.transliterate(label).downcase, label ] })
   end
