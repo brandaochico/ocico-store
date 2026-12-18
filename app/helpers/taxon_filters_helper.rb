@@ -34,8 +34,10 @@ module TaxonFiltersHelper
   def applicable_filters_for(taxon, sealed_only: false)
     filter_names = SIDEBAR_FILTERS
     filter_names -= %i[condition_filter] if sealed_only
-    # A collection's page already is that collection.
+    # A collection's page already is that collection, and a product type's
+    # page (Cartas Avulsas included) that type.
     filter_names -= %i[collection_filter] if collection?(taxon)
+    filter_names -= %i[product_type_filter] if product_type?(taxon)
     filter_names += %i[artist_filter] if artist_filter_for?(taxon)
 
     filter_names.filter_map do |filter_name|
@@ -67,7 +69,15 @@ module TaxonFiltersHelper
   end
 
   def collection?(taxon)
-    taxon.present? && !taxon.root? && taxon.taxonomy.name == Collections::TAXONOMY_NAME
+    in_taxonomy?(taxon, Collections::TAXONOMY_NAME)
+  end
+
+  def product_type?(taxon)
+    in_taxonomy?(taxon, "Tipo")
+  end
+
+  def in_taxonomy?(taxon, taxonomy_name)
+    taxon.present? && !taxon.root? && taxon.taxonomy.name == taxonomy_name
   end
 
   # The option values of a filter that the page's own products carry — the

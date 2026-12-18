@@ -86,6 +86,22 @@ RSpec.describe TaxonFiltersHelper, type: :helper do
         expect(filter_names(filters)).not_to include("Brands")
       end
 
+      describe "the product types" do
+        it "aren't offered on a product type's own page" do
+          boxes = taxons["Tipo"]["Booster Box"]
+
+          expect(filter_names(applicable_filters_for(boxes))).not_to include(I18n.t("storefront.navigation.products"))
+        end
+
+        it "aren't offered on the singles page either" do
+          expect(filter_names(applicable_filters_for(singles))).not_to include(I18n.t("storefront.navigation.products"))
+        end
+
+        it "are offered on other pages" do
+          expect(filter_names(applicable_filters_for(japan))).to include(I18n.t("storefront.navigation.products"))
+        end
+      end
+
       describe "the collections" do
         it "are only the ones the page's products belong to" do
           expect(labels_of(applicable_filters_for(brazil), I18n.t("storefront.navigation.collections")))
