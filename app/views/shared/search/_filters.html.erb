@@ -43,18 +43,18 @@
         <%# The order picked in "Ordenar" (shared/search/_sort) survives a search. %>
         <%= hidden_field_tag ProductSort::PARAM, sort if sort %>
 
-        <%= link_to t("storefront.filters.clear"),
-              sort ? "#{request.path}?#{{ ProductSort::PARAM => sort }.to_query}" : request.path,
-              class: "shrink-0 px-4 pt-4 pb-3 text-left text-body-sm text-gray-500 cursor-pointer hover:text-gray-700 border-b border-gray-mid" %>
-
         <div class="flex-1 min-h-0 overflow-y-auto px-4">
           <% filters.each do |filter| %>
             <%= render(FilterComponent.new(filter: filter, search_params: params[:search])) %>
           <% end %>
         </div>
 
-        <div class="shrink-0 p-4 border-t border-gray-mid">
-          <%= button_tag t("spree.search"), class: 'button-primary button-primary--full-width' %>
+        <%# Clearing drops the ticked filters but keeps the order. %>
+        <div class="shrink-0 flex items-center justify-between gap-x-3 p-4 border-t border-gray-mid">
+          <%= link_to t("storefront.filters.clear"),
+                sort ? "#{request.path}?#{{ ProductSort::PARAM => sort }.to_query}" : request.path,
+                class: "button-secondary" %>
+          <%= button_tag t("spree.search"), class: "button-primary cursor-pointer" %>
         </div>
       <% end %>
     </div>

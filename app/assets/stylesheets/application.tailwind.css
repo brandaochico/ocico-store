@@ -339,6 +339,12 @@
     @apply w-fit py-3 px-7 rounded-full text-body-sm font-sans-md tracking-wider leading-none uppercase whitespace-nowrap transition-colors duration-200 bg-primary text-black hover:bg-primary-dark;
   }
 
+  /* Beside a .button-primary, for the lesser action (the filter box's
+     "Limpar Filtros"): same shape and type, outlined instead of filled. */
+  .button-secondary {
+    @apply w-fit py-3 px-5 rounded-full border border-gray-mid text-body-sm font-sans-md tracking-wider leading-none uppercase whitespace-nowrap cursor-pointer transition-colors duration-200 text-black hover:border-primary hover:text-primary-dark;
+  }
+
   /* Direct child only: this styles the nav's own list, and an unscoped
      descendant selector also caught the dropdown panels' lists, whose
      lg:items-center shrank each row to its content so justify-between had
