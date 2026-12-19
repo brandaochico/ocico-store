@@ -23,6 +23,32 @@ RSpec.describe 'Home page', type: :request do
     expect(response).to render_template(layout: 'layouts/storefront')
   end
 
+  describe "top banner" do
+    # The real art is git-ignored (HomeBannerHelper), so stand in any image
+    # the repo does carry.
+    it "shows the banner above the featured row when its image is present" do
+      allow(HomeBannerHelper).to receive(:desktop_path).and_return("store-logo.png")
+      product("Destaque", days_ago: 1, featured: true)
+
+      get root_path
+
+      html = Nokogiri::HTML(response.body)
+      banner = html.at_css("[data-controller=fill-viewport] > section > img")
+      expect(banner["alt"]).to start_with("Transparência acima de tudo")
+      expect(banner["class"]).to include("rounded-2xl")
+      expect(banner.ancestors("section").first.next_element.text).to include("Destaque")
+    end
+
+    it "leaves it out when its image isn't there, as on a fresh clone" do
+      allow(HomeBannerHelper).to receive(:desktop_path).and_return(nil)
+
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css("[data-controller=fill-viewport] img[alt^='Transparência']")).to be_nil
+    end
+  end
+
   it "features only the products marked in the admin, most recently edited first, at most four" do
     product("Comum", days_ago: 1)
     older = product("Destaque antigo", days_ago: 9, featured: true)
@@ -39,7 +65,7 @@ RSpec.describe 'Home page', type: :request do
   end
 
   describe "featured cards" do
-    def cards = Nokogiri::HTML(response.body).css("[data-controller='fill-viewport'] > a")
+    def cards = Nokogiri::HTML(response.body).css("[data-controller='fill-viewport'] > section > div > a")
 
     it "are links to the product as a whole, with the button only its look" do
       featured = product("Destaque", days_ago: 1, featured: true)

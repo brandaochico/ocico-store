@@ -1,0 +1,13 @@
+<%# The banner above the featured products, desktop only for now (from lg,
+    where the featured cards sit in one row): exactly that row's width and
+    height — the first screen below the header, published as
+    --fill-viewport-height by the wrapper in home/index. The art is 2772×1490
+    (1386px at 2x) with its content in a centre band, so object-cover crops
+    only top and bottom on a short screen or a zoomed-in page, and only the
+    sides on a very tall one. Phones get it once there's a mobile version. %>
+<section class="wrapper hidden pt-3 pb-3 lg:block">
+  <%= image_tag banner,
+        alt: t("storefront.home.top_banner_alt"),
+        fetchpriority: "high",
+        class: "block w-full h-[var(--fill-viewport-height,auto)] min-h-[20rem] object-cover rounded-2xl" %>
+</section>

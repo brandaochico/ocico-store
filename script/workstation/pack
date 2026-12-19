@@ -10,6 +10,7 @@
 #   .env                                   sandbox keys for development
 #   app/assets/fonts/vintage/*.ttf         git-ignored for licence reasons, but ship:
 #   app/assets/images/collections/*.png      a deploy without them breaks /colecoes
+#   app/assets/images/banners/*            the home banners (git-ignored too; optional)
 #   ~/.ssh/ocico_deploy(.pub) + its "Host ocico" block from ~/.ssh/config
 #   ../ocico-photos/                       the photo cut-out tools (no gems, no model:
 #                                          `bundle install` and bin/install-model redo them)
@@ -43,7 +44,7 @@ copy_repo_file() { # path relative to the repo
 copy_repo_file config/master.key
 copy_repo_file .env
 shopt -s nullglob
-for file in app/assets/fonts/vintage/*.ttf app/assets/images/collections/*.png; do
+for file in app/assets/fonts/vintage/*.ttf app/assets/images/collections/*.png app/assets/images/banners/*; do
   copy_repo_file "$file"
 done
 shopt -u nullglob
