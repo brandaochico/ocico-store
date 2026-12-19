@@ -36,6 +36,7 @@ RSpec.describe 'Cart', type: :system do
     expect(page).not_to have_content("Line items quantity must be an integer")
     expect(page).not_to have_content("Solidus mug set")
     expect(page).to have_content(I18n.t("spree.your_cart_is_empty"))
+    expect(page).to have_content(I18n.t("storefront.cart.empty"))
 
     within "#link-to-cart" do
       expect(page.text).to eq('')

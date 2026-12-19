@@ -19,6 +19,7 @@
     cart:
       total_without_shipping: "Total (sem frete)"
       remove: "Remover"
+      empty: "Você não tem nenhum item no seu carrinho."
     quantity_stepper:
       label: "Quantidade"
       decrease: "Diminuir quantidade"

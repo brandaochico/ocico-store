@@ -4,7 +4,7 @@
   </h1>
 
   <p class="text-body-sm mb-9 md:mb-14 md:text-body">
-    You have no items in your shopping cart.
+    <%= t('storefront.cart.empty') %>
   </p>
   
   <%= render partial: "shared/call_to_action", :locals => { :label => t('spree.continue_shopping'), :url => products_path } %>
