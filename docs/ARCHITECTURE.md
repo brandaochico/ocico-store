@@ -312,7 +312,6 @@ products in database order, split in fours):
 
 | Block | Products |
 |---|---|
-| Top banner (desktop only, from lg; owner, 2026-12-19) | not products: the owner's art, `app/assets/images/banners/home-desktop.webp` (`home/_top_banner`) |
 | Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4; one with a **Valor de mercado** (`spree_products.market_value`) shows it struck through next to its first variant's price, as a sale |
 | Cartas em Destaque | newest singles ("Cartas Avulsas"), up to 12; "Ver tudo" links to that listing |
 | Catalog call to action | newest sealed products (everything not a single) |
@@ -340,18 +339,8 @@ still run in English, so the label shown there comes from
 `config/locales/en/admin.yml`.
 
 The featured row is sized in the browser: `fill_viewport_controller.js`
-measures what's left of the screen below the header (it sits on a wrapper
-around the top banner and the row in `home/index`, so it measures from the
-banner's top — the header's height changes with the width and a flash message
-can sit above), and the banner and the row both take that height: the banner
-fills the first screen and the row the next. The banner's art is 2772×1490
-(1386px wide at 2x, the shape a 1080p monitor leaves at 100% zoom) shown with
-`object-cover`, so a shorter screen or a zoomed-in page crops its top and
-bottom — keep what matters inside the middle 2772×1060 (on a 1366×768 laptop
-even that loses its top ~40px). It's git-ignored (it shows Pokémon
-trademarks, like the sprites) and packed by `script/workstation/pack`; without
-the file the page simply has no banner (`HomeBannerHelper`). Phones get none
-until there's a mobile version. The cards are
+measures what's left of the screen below the row's top (the header's height
+changes with the width and a flash message can sit above), and the cards are
 two rows of the row's CSS subgrid, so their bands share one height and the
 photos above them another. The market value only exists on a featured
 product — `app/overrides/product_market_value.rb` clears it on save
@@ -845,8 +834,8 @@ multi-server. How it was prepared, by hand, once:
   ssh client, so the dev machine's `~/.ssh/config` maps the host to the
   `~/.ssh/ocico_deploy` key (`ssh ocico` works too).
 - **The image is built from the working directory, not a git clone**
-  (`builder.context: .`). The Vintage font, the collection sprites and the
-  home banner are git-ignored for licence reasons but must ship; a clone lacked them, which
+  (`builder.context: .`). The Vintage font and the collection sprites are
+  git-ignored for licence reasons but must ship; a clone lacked them, which
   rendered headings in Modak and took `/colecoes` down with a 500 on the first
   deploy. So deploy from a clean tree — uncommitted edits ship too.
   `.dockerignore` keeps `.env`, `master.key`, logs and local builds out
@@ -958,8 +947,8 @@ machine starts from `git clone` plus what git doesn't carry, packed on the
 current one into a single passphrase-encrypted file (gpg, AES-256):
 
 - `script/workstation/pack [OUTPUT]` packs `config/master.key`, `.env`, the
-  Vintage font, the collection sprites and the home banners (git-ignored for
-  licence reasons but shipped — a deploy without the sprites breaks `/colecoes`), the deploy ssh key
+  Vintage font and the collection sprites (git-ignored for licence reasons
+  but shipped — a deploy without them breaks `/colecoes`), the deploy ssh key
   with its `Host ocico` block, the photo cut-out tools (`../ocico-photos`,
   without gems or model) and Claude Code's notes for the project. It aborts
   without `master.key`.

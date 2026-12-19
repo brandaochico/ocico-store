@@ -54,9 +54,5 @@ app/assets/builds/solidus_admin/
 # and how to restore them locally.
 /app/assets/images/collections/*.png
 
-# Home page banners: the owner's art, but it shows Pokémon trademarks (the
-# card back), so kept local and shipped like the sprites above.
-/app/assets/images/banners/*
-
 # Python bytecode cache from script/fonts/*.py.
 __pycache__/
