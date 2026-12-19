@@ -593,7 +593,7 @@ RSpec.describe 'Checkout', :js, type: :system do
       fill_in_credit_card
       click_button I18n.t("spree.save_and_continue")
 
-      expect(current_path).to eq checkout_state_path('confirm')
+      expect(page).to have_current_path(checkout_state_path('confirm'))
       check I18n.t("spree.agree_to_terms_of_service")
       click_button I18n.t("spree.place_order")
     end
