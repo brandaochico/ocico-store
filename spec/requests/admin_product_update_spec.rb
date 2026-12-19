@@ -45,9 +45,20 @@ RSpec.describe "Saving a product in the admin", type: :request do
     expect(product.master).to have_attributes(weight: 0.05, height: 2, width: 11, depth: 16, track_inventory: false)
   end
 
-  it "keeps solidus_admin's other product actions (the listing's discontinue)" do
-    put solidus_admin.discontinue_products_path, params: { id: [ product.id ] }
+  # The product properties tab posts to the same address with PUT, not PATCH.
+  it "saves product properties, sent with PUT" do
+    put spree.admin_product_path(product), params: {
+      product: { product_properties_attributes: { "0" => { property_name: "artist", value: "tayu" } } }
+    }
 
+    expect(product.reload.product_properties.map { [ it.property_name, it.value ] }).to eq([ [ "artist", "tayu" ] ])
+  end
+
+  it "keeps solidus_admin's other product actions (the listing's discontinue and activate)" do
+    put solidus_admin.discontinue_products_path, params: { id: [ product.id ] }
     expect(product.reload.discontinue_on).to be_present
+
+    put solidus_admin.activate_products_path, params: { id: [ product.id ] }
+    expect(product.reload.discontinue_on).to be_nil
   end
 end

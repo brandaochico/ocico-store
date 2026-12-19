@@ -1,11 +1,15 @@
 Rails.application.routes.draw do
   # A product is edited on the classic admin's page (solidus_admin's own is an
   # alpha feature, off), so saving it must reach the classic controller too.
-  # solidus_admin also routes PATCH /admin/products/:id, and since 0.5 it
-  # permits a different list of params: the classic form's option types,
-  # categories and measurements were dropped without an error.
+  # solidus_admin also routes PATCH and PUT /admin/products/:id, and since 0.5
+  # it permits a different list of params: the classic form's option types,
+  # categories and measurements were dropped without an error, and so were
+  # product properties (their tab saves with PUT, not PATCH). PUT
+  # /admin/products/discontinue and /activate are solidus_admin's own listing
+  # actions and stay with it.
   classic_product_update = ->(req) {
-    req.patch? && req.path.match?(%r{\A/admin/products/[^/]+\z}) &&
+    (req.patch? || req.put?) && req.path.match?(%r{\A/admin/products/[^/]+\z}) &&
+      !req.path.match?(%r{\A/admin/products/(discontinue|activate)\z}) &&
       !SolidusAdmin::Config.enable_alpha_features?
   }
   mount SolidusAdmin::Engine, at: "/admin", constraints: ->(req) {
