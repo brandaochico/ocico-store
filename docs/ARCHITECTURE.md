@@ -312,6 +312,7 @@ products in database order, split in fours):
 
 | Block | Products |
 |---|---|
+| Top banners (the very top, one at a time, arrows to step through) | not products: the owner's art (`Banner`), the active ones in their order, managed under **Banners** in solidus_admin; none active, no band |
 | Destaques (all in one row filling the first screen on desktop, two per row below lg; the whole card is the link) | marked **Destaque na home** in the admin (`spree_products.featured`), most recently edited first, up to 4; one with a **Valor de mercado** (`spree_products.market_value`) shows it struck through next to its first variant's price, as a sale |
 | Cartas em Destaque | newest singles ("Cartas Avulsas"), up to 12; "Ver tudo" links to that listing |
 | Catalog call to action | newest sealed products (everything not a single) |
@@ -338,9 +339,33 @@ it), the classic admin through Deface overrides
 still run in English, so the label shown there comes from
 `config/locales/en/admin.yml`.
 
-The featured row is sized in the browser: `fill_viewport_controller.js`
-measures what's left of the screen below the row's top (the header's height
-changes with the width and a flash message can sit above), and the cards are
+**Top banners** (`Banner`, `home/_top_banners`; owner, 2026-12-20). Each is
+the owner's art as two transparent images — desktop, drawn at 2772×1490 (the
+featured row's 1386px width at 2x, the shape a 1080p screen leaves), and
+phones, 1080×1030 — over a background colour of their choosing that fills a
+full-width band, styled like the product banner further down. The art is
+shown whole (`object-contain`), never cropped: on a screen of another shape
+the colour simply shows more around it. Served as WebP variants (transparency
+kept). The arrows are the product banner's, `banner_carousel_controller.js`,
+wrapping around, shown only with two or more; each slide's
+`data-banner-color` repaints the band and its `transition-colors` fades
+between colours. Managed only in solidus_admin — the owner never uses the
+classic admin (2026-12-19), so it has no screen there: a menu item after
+Products (`config/initializers/solidus_admin.rb`),
+`SolidusAdmin::BannersController` (routes drawn into solidus_admin's engine
+in `config/routes.rb`), `OcicoAdmin::BannersIndexComponent` (solidus_admin's
+own list, plus an "Order" number field per row that "Save order" sends to
+`#positions`; `Banner.reposition!` renumbers 1, 2, 3…, a number just typed
+winning a tie) and `OcicoAdmin::BannerFormComponent` (name — also the
+image's alt text —, colour, active, and the two uploads, PNG or WebP). The
+admin's Tailwind build scans `app/components/ocico_admin` for these classes.
+
+The top banners and the featured row are sized in the browser:
+`fill_viewport_controller.js`, on a wrapper around both in `home/index`,
+measures what's left of the screen below its top (the header's height
+changes with the width and a flash message can sit above). The band takes
+that height and so does the row, which then fills the second screen instead
+of the first. The cards are
 two rows of the row's CSS subgrid, so their bands share one height and the
 photos above them another. The market value only exists on a featured
 product — `app/overrides/product_market_value.rb` clears it on save

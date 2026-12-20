@@ -1,13 +1,14 @@
 <%# The featured products — usually four. On phones and tablets, two per row
     with a square photo each. From lg up, all of them in one row, as many
     columns as products, so two or three get bigger cards; the row is as tall
-    as what's left of the first screen below it (fill_viewport_controller.js;
-    without JS it just keeps its natural height), and each photo grows to
+    as what's left of the first screen below the header (--fill-viewport-height,
+    published by the wrapper in home/index; without JS it just keeps its
+    natural height) — the top banners' height too, so below them the row
+    fills the second screen, and each photo grows to
     whatever the card has left above its name. The starter theme made the first
     one large and stacked the rest in a narrow column. %>
 <section class="wrapper pt-3 pb-14 md:pb-24">
-  <div class="grid grid-cols-2 gap-3 md:gap-6 lg:gap-x-4 lg:grid-cols-none lg:grid-rows-[minmax(0,1fr)_auto] lg:grid-flow-col lg:auto-cols-fr lg:gap-y-0 lg:h-[var(--fill-viewport-height,auto)] lg:min-h-[20rem]"
-       data-controller="fill-viewport">
+  <div class="grid grid-cols-2 gap-3 md:gap-6 lg:gap-x-4 lg:grid-cols-none lg:grid-rows-[minmax(0,1fr)_auto] lg:grid-flow-col lg:auto-cols-fr lg:gap-y-0 lg:h-[var(--fill-viewport-height,auto)] lg:min-h-[20rem]">
     <% products.each do |product| %>
       <%= render 'products/featured_product_card', { product: product, size: :product } %>
     <% end %>

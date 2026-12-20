@@ -11,6 +11,10 @@
       row_next: "Mais produtos"
       cta_headline: "Lacrados e raridades direto para a sua coleção."
       cta_label: "Ver Catálogo"
+      top_banners:
+        label: "Banners"
+        previous: "Banner anterior"
+        next: "Próximo banner"
       banner:
         label: "Produtos em destaque"
         previous: "Produto anterior"

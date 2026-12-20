@@ -1,9 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Home banner (app/views/home/_featured_product_banner.html.erb): the arrows
-// step through the products marked "Show on banner", wrapping around at
-// either end. One slide shows at a time; the others stay in place, invisible
-// and inert, so the banner keeps the tallest slide's height.
+// The home page's carousels — the product banner
+// (app/views/home/_featured_product_banner.html.erb) and the top banners
+// (_top_banners.html.erb): the arrows step through the slides, wrapping
+// around at either end. One slide shows at a time; the others stay in place,
+// invisible and inert, so the banner keeps the tallest slide's height. A
+// slide with a data-banner-color paints the carousel that colour, and the
+// element's own CSS transition fades it from the last one's.
 export default class extends Controller {
   static targets = ["slide"]
 
@@ -22,6 +25,9 @@ export default class extends Controller {
   #show(index) {
     const count = this.slideTargets.length
     this.index = (index + count) % count
+
+    const color = this.slideTargets[this.index].dataset.bannerColor
+    if (color) this.element.style.backgroundColor = color
 
     this.slideTargets.forEach((slide, position) => {
       const hidden = position !== this.index

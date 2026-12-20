@@ -1,0 +1,69 @@
+<%#
+  The banners at the very top of the home page (Banner, managed under Banners
+  in solidus_admin), styled like the product banner further down
+  (home/_featured_product_banner): a full-width band, one banner at a time,
+  white round arrows that wrap around — the same banner_carousel_controller.js,
+  which also fades the band to each banner's own background colour.
+
+  The art is a transparent image over that colour, shown whole
+  (object-contain) so nothing is ever cropped: the colour fills whatever the
+  art doesn't. Desktop and phone art are separate images (<picture>): from lg
+  the band is as tall as what's left of the first screen below the header
+  (--fill-viewport-height, published by the wrapper in home/index) and the
+  art spans the featured row's width; on phones the art is the content
+  width, at its own 1080×1030 shape.
+
+  All slides share one grid cell; hidden ones are invisible and inert.
+%>
+<% many = banners.size > 1 %>
+
+<section class="relative mb-6 w-full transition-colors duration-500 lg:mb-9 lg:overflow-hidden lg:h-[var(--fill-viewport-height,auto)] lg:min-h-[20rem]"
+         style="background-color: <%= banners.first.background_color %>"
+         aria-roledescription="carousel"
+         aria-label="<%= t("storefront.home.top_banners.label") %>"
+         <% if many %>data-controller="banner-carousel"<% end %>>
+  <div class="wrapper py-5 lg:h-full lg:py-0">
+    <%# One row that's exactly the band's height (minmax(0,1fr)), not the art's
+        own: a 2772px-wide image would otherwise make the row as tall as its
+        natural shape. %>
+    <div class="grid lg:h-full lg:grid-rows-[minmax(0,1fr)]">
+      <% banners.each_with_index do |banner, index| %>
+        <div class="col-start-1 row-start-1 transition-[opacity,visibility] duration-500 lg:h-full lg:min-h-0 <%= "invisible opacity-0" unless index.zero? %>"
+             role="group"
+             aria-roledescription="slide"
+             aria-label="<%= t("storefront.home.banner.slide", number: index + 1, total: banners.size) %>"
+             data-banner-color="<%= banner.background_color %>"
+             <% unless index.zero? %>inert aria-hidden="true"<% end %>
+             <% if many %>data-banner-carousel-target="slide"<% end %>>
+          <picture class="block lg:h-full">
+            <source media="(min-width: 1024px)" srcset="<%= main_app.rails_storage_proxy_path(banner.display_image(:desktop_image)) %>">
+            <%= image_tag main_app.rails_storage_proxy_path(banner.display_image(:mobile_image)),
+                  alt: banner.name,
+                  width: Banner::MOBILE_SIZE.first, height: Banner::MOBILE_SIZE.last,
+                  loading: index.zero? ? "eager" : "lazy",
+                  fetchpriority: ("high" if index.zero?),
+                  class: "block h-auto w-full object-contain lg:h-full" %>
+          </picture>
+        </div>
+      <% end %>
+    </div>
+
+    <% if many %>
+      <%# Below the art on phones; from lg at the band's sides, outside the
+          art where the screen leaves room (wider than 1386px plus the
+          arrows), over its edges where it doesn't. %>
+      <div class="mt-5 flex justify-center gap-4 lg:mt-0 lg:contents">
+        <% [ [ :previous, "ri-arrow-left-s-line", "lg:left-[max(1.25rem,calc(50%-693px-4.5rem))]" ], [ :next, "ri-arrow-right-s-line", "lg:right-[max(1.25rem,calc(50%-693px-4.5rem))]" ] ].each do |direction, icon, side| %>
+          <button type="button"
+                  class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md transition-colors duration-200 hover:bg-gray-200 lg:absolute lg:top-1/2 lg:-translate-y-1/2 <%= side %>"
+                  aria-label="<%= t("storefront.home.top_banners.#{direction}") %>"
+                  data-action="banner-carousel#<%= direction %>">
+            <svg class="h-7 w-7 fill-current" aria-hidden="true">
+              <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#<%= icon %>"></use>
+            </svg>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

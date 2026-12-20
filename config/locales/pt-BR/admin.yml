@@ -5,6 +5,9 @@
 "pt-BR":
   activerecord:
     models:
+      banner:
+        one: "Banner"
+        other: "Banners"
       artist:
         one: "Artista"
         other: "Artistas"
@@ -13,6 +16,14 @@
         other: "Perfis de envio"
     errors:
       models:
+        banner:
+          attributes:
+            desktop_image:
+              invalid_image_type: "precisa ser PNG ou WebP"
+              image_too_large: "precisa ter no máximo %{size} MB"
+            mobile_image:
+              invalid_image_type: "precisa ser PNG ou WebP"
+              image_too_large: "precisa ter no máximo %{size} MB"
         spree/taxon:
           attributes:
             sprite:
@@ -20,6 +31,13 @@
               sprite_too_large: "precisa ter no máximo %{size} MB"
               unreadable_sprite: "não pôde ser lida como imagem"
     attributes:
+      banner:
+        name: "Nome"
+        background_color: "Cor de fundo"
+        active: "Ativo"
+        position: "Ordem"
+        desktop_image: "Imagem desktop"
+        mobile_image: "Imagem mobile"
       artist:
         name: "Nome"
       shipping_profile:
@@ -118,5 +136,31 @@
         artists: "Artistas"
   solidus_admin:
     menu_item:
+      banners: "Banners"
       collections: "Coleções"
       artists: "Artistas"
+    banners:
+      title: "Banners"
+      create:
+        success: "Banner adicionado"
+      update:
+        success: "Banner salvo"
+      destroy:
+        success: "Banners excluídos"
+  ocico_admin:
+    banners:
+      title: "Banners"
+      add: "Adicionar banner"
+      new: "Novo banner"
+      save: "Salvar"
+      save_order: "Salvar ordem"
+      order_saved: "Ordem salva"
+      delete: "Excluir"
+      position_of: "Ordem de %{name}"
+      panels:
+        details: "Banner"
+        images: "Imagens"
+      name_hint: "Para você distinguir os banners, e lido por leitores de tela no lugar da imagem: escreva o que a arte diz."
+      color_hint: "Preenche a faixa atrás da arte, de ponta a ponta. Ao paginar entre banners, a cor muda suavemente para a do próximo."
+      active_hint: "Só banners ativos aparecem na home."
+      image_hint: "PNG ou WebP com fundo transparente, %{width}×%{height} px."

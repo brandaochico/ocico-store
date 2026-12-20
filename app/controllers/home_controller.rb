@@ -8,6 +8,8 @@
 #   catalog call to action  the newest sealed products (anything else)
 #   Chegaram Agora        the newest sealed products after those, never singles:
 #                         Cartas em Destaque already shows the newest singles
+#   top banners           not products: the owner's art (Banner), active ones
+#                         in their order, managed under Banners in solidus_admin
 #   banner                products marked "Show on banner" in the admin, up to
 #                         three, stepped through with arrows
 #
@@ -31,6 +33,7 @@ class HomeController < StoreController
     shown = []
     pick = ->(scope, limit) { scope.where.not(id: shown).limit(limit).to_a.tap { |found| shown.concat(found.map(&:id)) } }
 
+    @top_banners = Banner.shown.with_attached_desktop_image.with_attached_mobile_image.to_a
     @featured_products = pick.(available.featured.reorder(updated_at: :desc), FEATURED_LIMIT)
     @singles_taxon = SinglesCatalog.taxon
     singles_ids = SinglesCatalog.product_ids(@singles_taxon)

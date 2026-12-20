@@ -50,6 +50,17 @@ Rails.application.routes.draw do
       resources :artists, except: :show
     end
   end
+  # solidus_admin screens of our own (SolidusAdmin::BannersController), in its
+  # engine like its own. `delete :destroy` on the collection is the list's
+  # batch delete, as solidus_admin's admin_resources draws it.
+  SolidusAdmin::Engine.routes.draw do
+    resources :banners, except: :show do
+      collection do
+        patch :positions
+        delete :destroy
+      end
+    end
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

@@ -1,0 +1,51 @@
+<%= turbo_frame_tag :resource_form, target: "_top" do %>
+  <%= page do %>
+    <%= page_header do %>
+      <%= page_header_back(back_url) %>
+      <%= page_header_title(title) %>
+      <%= page_header_actions do %>
+        <%= render component("ui/button").new(text: t("ocico_admin.banners.save"), form: form_id) %>
+      <% end %>
+    <% end %>
+
+    <%= form_with model: @banner, url: form_url, id: form_id, multipart: true, class: "flex flex-col gap-4" do |f| %>
+      <%= render component("ui/panel").new(title: t("ocico_admin.banners.panels.details")) do |panel| %>
+        <% panel.with_section(class: "flex flex-col gap-4") do %>
+          <%= render component("ui/forms/field").text_field(f, :name, class: "required", hint: t("ocico_admin.banners.name_hint")) %>
+
+          <%= render component("ui/forms/field").new(label: Banner.human_attribute_name(:background_color), hint: t("ocico_admin.banners.color_hint"), error: error_for(:background_color)) do %>
+            <input type="color"
+                   name="banner[background_color]"
+                   value="<%= @banner.background_color %>"
+                   class="h-10 w-24 cursor-pointer rounded-sm border border-gray-300 bg-white p-1">
+          <% end %>
+
+          <%= render component("ui/forms/field").toggle(f, :active, hint: t("ocico_admin.banners.active_hint")) %>
+        <% end %>
+      <% end %>
+
+      <%= render component("ui/panel").new(title: t("ocico_admin.banners.panels.images")) do |panel| %>
+        <% panel.with_section(class: "flex flex-col gap-6") do %>
+          <% Banner::IMAGES.each_key do |attachment| %>
+            <%= render component("ui/forms/field").new(label: Banner.human_attribute_name(attachment), hint: hint_for(attachment), error: error_for(attachment)) do %>
+              <% if (src = preview(attachment)) %>
+                <div class="flex max-w-md items-center justify-center overflow-hidden rounded-sm border border-gray-100 <%= attachment == :desktop_image ? "aspect-[2772/1490]" : "aspect-[1080/1030] max-w-[12rem]" %>"
+                     style="background-color: <%= @banner.background_color_was || @banner.background_color %>">
+                  <%= image_tag src, alt: "", class: "h-full w-full object-contain" %>
+                </div>
+              <% end %>
+              <input type="file"
+                     name="banner[<%= attachment %>]"
+                     accept="<%= Banner::IMAGE_CONTENT_TYPES.join(",") %>"
+                     class="block w-full cursor-pointer text-sm text-gray-700 file:mr-3 file:cursor-pointer file:rounded-sm file:border file:border-gray-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold hover:file:bg-gray-50">
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= page_footer do %>
+        <%= render component("ui/button").new(text: t("ocico_admin.banners.save"), type: :submit) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

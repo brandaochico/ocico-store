@@ -1,4 +1,11 @@
-<%= render 'featured_products', { products: @featured_products } if @featured_products.try(:any?) %>
+<%# The top banners and the featured row share one height on desktop, what's
+    left of the first screen below the header, measured from here: the
+    banners fill the first screen, the row the next. 36px: the 12px of padding
+    above whichever comes first, plus the 24px gap left below it. %>
+<div data-controller="fill-viewport" data-fill-viewport-gap-value="36" class="<%= "pt-3" if @top_banners.any? %>">
+  <%= render 'top_banners', { banners: @top_banners } if @top_banners.any? %>
+  <%= render 'featured_products', { products: @featured_products } if @featured_products.try(:any?) %>
+</div>
 <%= render 'collection', { title: t('storefront.home.shop_collection'), products: @collection_products, url: (taxon_seo_url(@singles_taxon) if @singles_taxon), browsable: true, paged: true } if @collection_products.try(:any?) %>
 <%= render 'collections_with_call_to_action', { products: @cta_collection_products[0..2] } if @cta_collection_products.try(:any?) %>
 <%= render 'featured_product_banner', { products: @banner_products } if @banner_products.try(:any?) %>

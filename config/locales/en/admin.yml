@@ -4,6 +4,9 @@
 en:
   activerecord:
     models:
+      banner:
+        one: "Banner"
+        other: "Banners"
       artist:
         one: "Artist"
         other: "Artists"
@@ -12,6 +15,14 @@ en:
         other: "Shipping Profiles"
     errors:
       models:
+        banner:
+          attributes:
+            desktop_image:
+              invalid_image_type: "must be a PNG or WebP"
+              image_too_large: "must be at most %{size} MB"
+            mobile_image:
+              invalid_image_type: "must be a PNG or WebP"
+              image_too_large: "must be at most %{size} MB"
         spree/taxon:
           attributes:
             sprite:
@@ -19,6 +30,13 @@ en:
               sprite_too_large: "must be at most %{size} MB"
               unreadable_sprite: "couldn't be read as an image"
     attributes:
+      banner:
+        name: "Name"
+        background_color: "Background colour"
+        active: "Active"
+        position: "Order"
+        desktop_image: "Desktop image"
+        mobile_image: "Mobile image"
       artist:
         name: "Name"
       shipping_profile:
@@ -93,5 +111,31 @@ en:
         artists: "Artists"
   solidus_admin:
     menu_item:
+      banners: "Banners"
       collections: "Collections"
       artists: "Artists"
+    banners:
+      title: "Banners"
+      create:
+        success: "Banner added"
+      update:
+        success: "Banner saved"
+      destroy:
+        success: "Banners deleted"
+  ocico_admin:
+    banners:
+      title: "Banners"
+      add: "Add banner"
+      new: "New banner"
+      save: "Save"
+      save_order: "Save order"
+      order_saved: "Order saved"
+      delete: "Delete"
+      position_of: "Order of %{name}"
+      panels:
+        details: "Banner"
+        images: "Images"
+      name_hint: "For you to tell banners apart, and read aloud by screen readers in place of the image: write what the art says."
+      color_hint: "Fills the band behind the art, edge to edge. Paging between banners fades from one colour to the next."
+      active_hint: "Only active banners show on the home page."
+      image_hint: "PNG or WebP with a transparent background, %{width}×%{height} px."

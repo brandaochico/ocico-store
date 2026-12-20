@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'solidus_starter_frontend_spec_helper'
+require Rails.root.join("spec/support/banners")
 
 # Each home block picks its products on purpose (HomeController).
 RSpec.describe 'Home page', type: :request do
@@ -38,8 +39,52 @@ RSpec.describe 'Home page', type: :request do
     expect(names(:featured_products).size).to eq(4)
   end
 
+  describe "top banners" do
+    def band = Nokogiri::HTML(response.body).at_css("[data-controller='fill-viewport'] > section[aria-roledescription=carousel]")
+
+    it "shows the active banners first on the page, in their order, each with its desktop and mobile art" do
+      second = Banners.create(name: "Segundo", background_color: "#3fb0e8")
+      first = Banners.create(name: "Primeiro", background_color: "#7be38c")
+      Banners.create(name: "Inativo", active: false)
+      Banner.reposition!(first.id => "1")
+      product("Destaque", days_ago: 1, featured: true)
+
+      get root_path
+
+      slides = band.css("[role=group]")
+      expect(slides.map { it.at_css("img")["alt"] }).to eq(%w[Primeiro Segundo])
+      expect(slides.map { it["data-banner-color"] }).to eq(%w[#7be38c #3fb0e8])
+      expect(band["style"]).to include("#7be38c")
+      expect(slides.first.at_css("source[media='(min-width: 1024px)']")["srcset"]).to include("banner_desktop")
+      expect(slides.first.at_css("img")["src"]).to include("banner_mobile")
+      expect(band.ancestors.first.css("> section").last.text).to include("Destaque") # the featured row comes after
+    end
+
+    it "has the carousel's arrows only with more than one" do
+      Banners.create
+
+      get root_path
+      expect(band["data-controller"]).to be_nil
+      expect(band.css("button")).to be_empty
+
+      Banners.create
+      get root_path
+      expect(band["data-controller"]).to eq("banner-carousel")
+      expect(band.css("button[data-action]").map { it["data-action"] }).to eq(%w[banner-carousel#previous banner-carousel#next])
+      expect(band.css("button").map { it["aria-label"] }).to eq([ "Banner anterior", "Próximo banner" ])
+    end
+
+    it "is left out with no active banner" do
+      Banners.create(active: false)
+
+      get root_path
+
+      expect(band).to be_nil
+    end
+  end
+
   describe "featured cards" do
-    def cards = Nokogiri::HTML(response.body).css("[data-controller='fill-viewport'] > a")
+    def cards = Nokogiri::HTML(response.body).css("[data-controller='fill-viewport'] > section > div > a")
 
     it "are links to the product as a whole, with the button only its look" do
       featured = product("Destaque", days_ago: 1, featured: true)

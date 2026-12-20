@@ -39,9 +39,23 @@ SolidusAdmin::Config.configure do |config|
     )
   config.import_menu_items_from_backend!
 
+  # Banners (SolidusAdmin::BannersController): solidus_admin's own menu only,
+  # right after Products — the classic admin has no banners screen.
+  products_position = config.menu_items.find { |item| item[:key] == :products }&.dig(:position) || 1
+  config.menu_items << {
+    key: :banners,
+    route: -> { solidus_admin.banners_path },
+    icon: "image-line",
+    position: products_position + 0.5,
+    match_path: ->(path) { path.start_with?("/admin/banners") }
+  }
+
   # Address form with street number and neighbourhood (Brazilian addresses).
   config.components["ui/forms/address/fieldsets/contact"] = "OcicoAdmin::ContactAddressFieldsetComponent"
   config.components["products/show"] = "OcicoAdmin::ProductShowComponent"
+  config.components["banners/index"] = "OcicoAdmin::BannersIndexComponent"
+  config.components["banners/new"] = "OcicoAdmin::BannerFormComponent"
+  config.components["banners/edit"] = "OcicoAdmin::BannerFormComponent"
 
   # Add custom paths to importmap files to be loaded.
   # config.importmap_paths << Rails.root.join("config/solidus_admin_importmap.rb")
