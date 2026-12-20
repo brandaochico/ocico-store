@@ -12,6 +12,7 @@ class TaxonsController < StoreController
     # Without ?ordem=, the order products were filed under the taxon in.
     products = PriceRange.apply(@searcher.retrieve_products, **PriceRange.from(params))
     @products = ProductSort.apply(products, params[ProductSort::PARAM])
+    @products = SealedFirst.apply(@products) if SealedFirst.applies_to?(@taxon)
   end
 
   private
