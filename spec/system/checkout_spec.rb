@@ -696,6 +696,10 @@ RSpec.describe 'Checkout', :js, type: :system do
         fill_in I18n.t("spree.zip"), with: "H0H0H0"
 
         click_on I18n.t("spree.save_and_continue")
+        # Nothing ships to Canada here, so the address is saved and the page
+        # comes back saying so. Waiting for that: visiting straight away could
+        # cut the save off and find the field empty.
+        expect(page).to have_text(I18n.t("spree.items_cannot_be_shipped"))
         visit checkout_state_path(:address)
 
         expect(page).to have_field(state_name_css, with: xss_string)
