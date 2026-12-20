@@ -21,7 +21,14 @@
     </div>
 
     <div class="col-span-full pt-12">
-      <%= render partial: 'home/collection', :locals => { :title => t("storefront.product.you_may_also_like"), :products => @similar_products } %>
+      <%# SimilarProducts: up to six of the same kind, four at a time. "Ver tudo" goes to that kind's listing. %>
+      <% singles_taxon = SinglesCatalog.taxon if SinglesCatalog.single?(@product) %>
+      <%= render partial: 'home/collection', locals: {
+            title: t("storefront.product.you_may_also_like"),
+            products: @similar_products,
+            url: (taxon_seo_url(singles_taxon) if singles_taxon),
+            paged: true
+          } %>
     </div>
   </section>
 <% end %>

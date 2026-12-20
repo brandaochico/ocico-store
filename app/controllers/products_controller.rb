@@ -38,7 +38,7 @@ class ProductsController < StoreController
 
     @product_properties = @product.product_properties.includes(:property)
     @taxon = Spree::Taxon.find(params[:taxon_id]) if params[:taxon_id]
-    @similar_products = @product.similar_products
+    @similar_products = SimilarProducts.for(@product)
   end
 
   private

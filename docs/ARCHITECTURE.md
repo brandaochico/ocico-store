@@ -419,6 +419,18 @@ product page) keeps the plain card (owner's call). A home row scrolls sideways
 the row has room above and below for what sticks out of a card, which its
 scrolling would otherwise clip.
 
+**"Você também pode gostar"** (owner's rules, 2026-12-19; `SimilarProducts`):
+up to 6 products in a paged row like the home's (four at a time, arrows from
+md up), only of the shown product's kind — singles for a single, sealed for
+sealed — on sale and in stock (units on hand, or no stock tracking: the stock
+is backorderable, so Solidus's `can_supply?` can't tell). The rules only
+order, never filter. Sealed: same collection, then same product type, then
+same country. Singles: a Pokémon in common, then collection, then country.
+Ties: most recently registered first. The Pokémon are **Pokémon na carta**
+(`spree_products.contained_pokemon`), free text on the admin's product form
+under the categories, saved lowercase without accents, comma-separated when
+there's more than one (`ContainedPokemon`); a match is a whole name in common.
+
 **"🔥 Última unidade!" on a card** (owner's spec, 2026-12-18): over the top
 right edge of any product card whose shown variant has one unit left — half on
 the card, half above it, from just right of its middle to just short of its

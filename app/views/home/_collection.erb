@@ -5,13 +5,13 @@
       <%= render "shared/call_to_action", { label: t("storefront.home.shop_all"), type: 'secondary', url: local_assigns[:url] || products_path } %>
     </div>
 
-    <%# The home page's rows (paged: Cartas em Destaque, Chegaram Agora) hold
-        up to 12 cards in one sideways-scrolling row: from md up, four at a
+    <%# The paged rows (the home page's Cartas em Destaque and Chegaram Agora,
+        up to 12 cards; the product page's "Você também pode gostar", up to 6)
+        hold their cards in one sideways-scrolling row: from md up, four at a
         time, gone through with arrows at its sides (row_pager_controller.js),
         not circular, each hidden at its end; on phones, two and a bit, scrolled
-        with a finger, no arrows. "Você também pode gostar", on the product
-        page, stays as it was: a 2-column grid on phones, a row from md up,
-        plain cards.
+        with a finger, no arrows. Without paged: a 2-column grid on phones, a
+        row from md up, plain cards.
 
         Room above and below for what sticks out of a card — the last-unit
         tag over its top edge, the lift and shadow on hover — which a row that
