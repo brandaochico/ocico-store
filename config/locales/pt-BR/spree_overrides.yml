@@ -169,6 +169,7 @@
     order_not_found: "Não encontramos o seu pedido. Tente de novo."
     order_mutex_error: "Algo deu errado. Tente de novo."
     please_enter_reasonable_quantity: "Informe uma quantidade válida."
+    items_cannot_be_shipped: "Não conseguimos calcular o frete para os itens selecionados."
     insufficient_stock_for_order: "Não há estoque suficiente para este pedido."
     inventory_error_flash_for_insufficient_quantity: "%{names} acabou de ficar indisponível."
     inventory_error_flash_for_insufficient_shipment_quantity: "A quantidade escolhida de %{unavailable_items} não está mais disponível. Revise o pedido e tente de novo."
