@@ -70,6 +70,7 @@
         close: "Fechar foto"
         previous: "Foto anterior"
         next: "Próxima foto"
+        loading: "Carregando fotos"
     search:
       see_all_results: "Ver todos os resultados"
       no_results: "Nenhum resultado"

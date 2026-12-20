@@ -724,6 +724,45 @@
   .lightbox__arrow--next {
     @apply right-2 lg:right-6;
   }
+  /* While the viewer's full-size photos load (lightbox_controller.js), only
+     "Carregando fotos..." and the X show: no photo, no arrows. */
+  .lightbox__loading {
+    @apply pointer-events-none absolute inset-0 hidden items-center justify-center;
+  }
+  .lightbox--loading .lightbox__loading {
+    @apply flex;
+  }
+  .lightbox--loading .lightbox__image,
+  .lightbox--loading .lightbox__arrow {
+    @apply invisible;
+  }
+
+  /* "Carregando fotos..." (shared/_loading_text): light grey Vintage, its dots
+     bouncing in turn. Each dot rises for a quarter of the cycle and falls for
+     the next; the next dot starts rising as the one before peaks, so dot 1
+     falls while dot 2 rises, and so on, and dot 1 sets off again as dot 3
+     lands. A cartoon bounce: it eases out going up and in coming down,
+     stretches on the way up and squashes as it lands. The peak is half the
+     text's height. */
+  .loading-text {
+    @apply font-heading text-h6 leading-none text-gray-400 md:text-h5;
+  }
+  .loading-text__dots span {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    animation: loading-dot 1.2s infinite;
+  }
+  .loading-text__dots span:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+  .loading-text__dots span:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-text__dots span {
+      animation: none;
+    }
+  }
 
   /* A listing's browsable product card (ProductCardComponent,
      product_card_controller.js). Hovered with a mouse it lifts a little,
@@ -923,5 +962,25 @@
     z-index: 1;
     transform: translate(26px, 26px);
     filter: drop-shadow(0 4px 8px rgb(21 20 19 / 0.22));
+  }
+}
+
+/* .loading-text's dots: up for a quarter of the cycle, down for the next. */
+@keyframes loading-dot {
+  0% {
+    transform: translateY(0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.25, 0.8, 0.4, 1);
+  }
+  25% {
+    transform: translateY(-0.35em) scale(0.85, 1.2);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.75, 0.2);
+  }
+  50% {
+    transform: translateY(0) scale(1.35, 0.7);
+    animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  62%,
+  100% {
+    transform: translateY(0) scale(1, 1);
   }
 }

@@ -21,6 +21,12 @@ import { Controller } from "@hotwired/stimulus"
 // zoomed photo, double-tap to zoom at the tap or back out, swipe sideways
 // on an unzoomed photo to change photos. The dialog has touch-action: none,
 // so the browser never zooms or scrolls the page underneath.
+//
+// It opens loading (lightbox--loading): only "Carregando fotos..." and the X,
+// until every photo of the gallery has loaded at both sizes — the page's and
+// the full-size zoom one. Then it shows the photo, and the arrows, swipes and
+// zoom work; till then they do nothing, so paging never lands on a photo still
+// loading. Photos already loaded (the viewer opened before) skip the wait.
 const ZOOM_SLACK = 0.2
 const MAX_ZOOM = 6
 const TOUCH_MAX_ZOOM = 4
@@ -56,7 +62,23 @@ export default class extends Controller {
     this.onSelect = select
     this.element.showModal()
     document.documentElement.classList.add("overflow-hidden")
-    this.#show(index ?? 0)
+
+    const opening = this.opening = {}
+    const urls = images.flatMap(({ url, zoomUrl }) => [ url, zoomUrl ]).filter(Boolean)
+    if (urls.every((url) => this.loaded.has(url))) return this.#show(index ?? 0)
+
+    this.imageTarget.removeAttribute("src") // never the last photo shown, even for a moment
+    this.element.classList.add("lightbox--loading")
+    Promise.all(urls.map((url) => this.#load(url))).then(() => {
+      if (this.opening !== opening || !this.element.open) return
+
+      this.element.classList.remove("lightbox--loading")
+      this.#show(index ?? 0)
+    })
+  }
+
+  get loading() {
+    return this.element.classList.contains("lightbox--loading")
   }
 
   close() {
@@ -70,13 +92,17 @@ export default class extends Controller {
     this.pointers.clear()
     this.#reset()
     this.onSelect = null
+    this.opening = null
+    this.element.classList.remove("lightbox--loading")
   }
 
   previous() {
+    if (this.loading) return
     if (this.index > 0) this.#show(this.index - 1)
   }
 
   next() {
+    if (this.loading) return
     if (this.index < this.images.length - 1) this.#show(this.index + 1)
   }
 
@@ -92,7 +118,7 @@ export default class extends Controller {
   // --- mouse
 
   click(event) {
-    if (event.target.closest("button")) return
+    if (event.target.closest("button") || this.loading) return
     if (this.pointerType === "touch") {
       // Taps on the photo are handled as gestures (double-tap); a finger that
       // pinched, dragged or swiped wasn't tapping at all.
@@ -124,6 +150,7 @@ export default class extends Controller {
   // (ctrlKey), zoom the page.
   wheel(event) {
     event.preventDefault()
+    if (this.loading) return
     const pixels = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY
     const zoom = () => {
       this.scale = this.#clampScale(this.scale * Math.exp(-pixels * WHEEL_SPEED), MAX_ZOOM)
@@ -137,7 +164,7 @@ export default class extends Controller {
   // --- pointers (the mouse following, every touch gesture)
 
   pointerDown(event) {
-    if (event.target.closest("button")) return
+    if (event.target.closest("button") || this.loading) return
     this.pointerType = event.pointerType
     if (event.pointerType !== "touch") return
 
@@ -147,6 +174,7 @@ export default class extends Controller {
   }
 
   pointerMove(event) {
+    if (this.loading) return
     if (event.pointerType !== "touch") {
       if (this.scale > 1) this.#follow(event)
       this.#cursor(event)

@@ -28,13 +28,76 @@ RSpec.describe "Product photo viewer", type: :system, js: true do
   def previous_arrow = "button[aria-label='Foto anterior']"
   def next_arrow = "button[aria-label='Próxima foto']"
 
+  # The gallery turns on only once its photos have loaded (data-loading).
+  def visit_product
+    visit product_path(product)
+    expect(page).to have_css("[data-controller='product-gallery']:not([data-loading])")
+  end
+
+  # Holds every image decode (the gallery's and the viewer's way of waiting
+  # for a photo) until release_photos, so the loading state can be looked at.
+  HOLD_PHOTOS = <<~JS
+    window.heldPhotos = []
+    const decode = HTMLImageElement.prototype.decode
+    HTMLImageElement.prototype.decode = function () {
+      return new Promise((resolve, reject) => window.heldPhotos.push(() => decode.call(this).then(resolve, reject)))
+    }
+    window.releasePhotos = () => {
+      HTMLImageElement.prototype.decode = decode
+      window.heldPhotos.splice(0).forEach((release) => release())
+    }
+  JS
+
+  def hold_photos = page.execute_script(HOLD_PHOTOS)
+  def release_photos = page.execute_script("window.releasePhotos()")
+
   def open_viewer
     find("[data-product-gallery-target='stage']").click
     expect(page).to have_css("dialog.lightbox[open]")
+    expect(page).to have_no_css("dialog.lightbox.lightbox--loading")
+  end
+
+  it "keeps the gallery hidden and off until its photos load" do
+    # Held from before the page's own scripts run. The browser is shared by
+    # every spec and would keep injecting it, so it's taken out right after.
+    script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: HOLD_PHOTOS)
+    visit product_path(product)
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"])
+
+    expect(page).to have_css("[data-product-gallery-target='stage']", text: "Carregando fotos...")
+    expect(page).to have_css("[data-product-gallery-target='main'].invisible", visible: :all)
+    expect(page).to have_css("[data-product-gallery-target='thumbnail'][disabled]", count: 3)
+    find("[data-product-gallery-target='stage']").click
+    expect(page).to have_no_css("dialog.lightbox[open]")
+
+    release_photos
+
+    expect(page).to have_no_text("Carregando fotos")
+    expect(page).to have_css("[data-product-gallery-target='main']:not(.invisible)")
+    expect(page).to have_no_css("[data-product-gallery-target='thumbnail'][disabled]")
+    open_viewer
+  end
+
+  it "opens on the loading screen, with no photo and no paging, until the photos load at full size" do
+    visit_product
+    hold_photos
+    find("[data-product-gallery-target='stage']").click
+
+    expect(page).to have_css("dialog.lightbox.lightbox--loading", text: "Carregando fotos...")
+    expect(page).to have_no_css(".lightbox__image", visible: :visible)
+    expect(viewer).to have_no_css(next_arrow)
+    viewer.send_keys(:right)
+
+    release_photos
+
+    expect(page).to have_no_css("dialog.lightbox.lightbox--loading")
+    expect(page).to have_css(".lightbox__image", visible: :visible)
+    expect(shown_alt).to eq("Frente")
+    expect(viewer).to have_css(next_arrow)
   end
 
   it "opens the photo shown, over a page that can't scroll" do
-    visit product_path(product)
+    visit_product
     find("[data-product-gallery-target='thumbnail'][data-alt='Verso']").click
 
     open_viewer
@@ -44,7 +107,7 @@ RSpec.describe "Product photo viewer", type: :system, js: true do
   end
 
   it "goes through the photos, hiding each arrow at its end, and leaves the gallery on the last one seen" do
-    visit product_path(product)
+    visit_product
     open_viewer
 
     expect(viewer).to have_no_css(previous_arrow)
@@ -65,7 +128,7 @@ RSpec.describe "Product photo viewer", type: :system, js: true do
   end
 
   it "zooms in on a click on the photo and back out on another" do
-    visit product_path(product)
+    visit_product
     open_viewer
 
     find(".lightbox__image").click
@@ -76,7 +139,7 @@ RSpec.describe "Product photo viewer", type: :system, js: true do
   end
 
   it "zooms in and out with the mouse wheel" do
-    visit product_path(product)
+    visit_product
     open_viewer
 
     page.driver.browser.action.scroll_by(0, -300).perform
@@ -88,7 +151,7 @@ RSpec.describe "Product photo viewer", type: :system, js: true do
   end
 
   it "closes on a click outside the photo, and on Esc" do
-    visit product_path(product)
+    visit_product
     open_viewer
 
     page.driver.browser.action.move_to_location(5, 300).click.perform

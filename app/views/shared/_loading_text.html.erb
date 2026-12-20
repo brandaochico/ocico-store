@@ -1,0 +1,12 @@
+<%#
+  "Carregando fotos..." with the dots bouncing one after another (.loading-text
+  in application.tailwind.css). Shown centred over whatever is loading; the
+  caller places and hides it.
+
+  Locals:
+    text   what's loading, without the dots
+    data   data attributes for the wrapper (a Stimulus target, usually)
+%>
+<p class="loading-text" role="status" <%= tag.attributes(data: local_assigns.fetch(:data, {})) %>>
+  <%= text %><span class="loading-text__dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+</p>

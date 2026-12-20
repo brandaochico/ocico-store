@@ -27,6 +27,18 @@ RSpec.describe "Product page gallery", type: :request do
     expect(Nokogiri::HTML(response.body).css("[data-product-gallery-target='main']").size).to eq(1)
   end
 
+  it "starts out loading: the photo hidden behind \"Carregando fotos...\", the photo not clickable yet" do
+    add_image("Frente")
+
+    get product_path(product)
+
+    html = Nokogiri::HTML(response.body)
+    expect(html.at_css("[data-controller='product-gallery']")).to have_attribute("data-loading")
+    expect(html.at_css("[data-product-gallery-target='main']")[:class]).to include("invisible")
+    expect(html.at_css("[data-product-gallery-target='loading']").text.squish).to eq("Carregando fotos...")
+    expect(html.at_css("[data-product-gallery-target='stage']")["aria-disabled"]).to eq("true")
+  end
+
   it "lists every image as a thumbnail that knows its display and zoom images" do
     add_image("Frente")
     add_image("Verso")
@@ -36,6 +48,7 @@ RSpec.describe "Product page gallery", type: :request do
     expect(thumbnails.size).to eq(2)
     expect(thumbnails.map { it["data-alt"] }).to eq([ "Frente", "Verso" ])
     expect(thumbnails.first["aria-current"]).to eq("true")
+    expect(thumbnails).to all(have_attributes(attributes: include("disabled"))) # until the photos load
     thumbnails.each do |thumbnail|
       expect(thumbnail["data-url"]).to start_with("/rails/active_storage/representations/proxy/")
       expect(thumbnail["data-zoom-url"]).to start_with("/rails/active_storage/representations/proxy/")

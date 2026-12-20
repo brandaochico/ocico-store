@@ -16,24 +16,36 @@ import { Controller } from "@hotwired/stimulus"
 // get a magnifier. If the mouse is already over the photo when it arrives, the
 // lens opens right there. (The zoom-in cursor is always on: a click opens the
 // viewer whether the lens is ready or not.)
+//
+// Before any of that, the gallery loads (data-loading, rendered by
+// products/_gallery_panel): the large image stays hidden behind "Carregando
+// fotos...", the thumbnails are disabled, clicks and the magnifier do nothing,
+// until the large version of every photo in the gallery has loaded. Only then
+// does it all turn on, and the magnifier's zoom image start loading. A photo
+// that fails to load doesn't hold the gallery up forever: it counts as done.
 const ZOOM_SLACK = 0.2
 
 export default class extends Controller {
-  static targets = ["main", "thumbnail", "stage", "lens"]
+  static targets = ["main", "thumbnail", "stage", "lens", "loading"]
 
   connect() {
     this.zoomWidths = new Map() // zoom URL -> its natural width, once decoded
     this.loading = new Set()
-    this.#prepareZoom()
+    this.#loadPhotos()
+  }
+
+  get ready() {
+    return !this.element.hasAttribute("data-loading")
   }
 
   select(event) {
+    if (!this.ready) return
     this.#showThumbnail(event.currentTarget)
   }
 
   // Opens the viewer on the photo shown, with every photo of this gallery.
   open(event) {
-    if (!this.hasMainTarget) return
+    if (!this.hasMainTarget || !this.ready) return
     if (event.type === "keydown") event.preventDefault() // Space would scroll the page
 
     const thumbnails = this.thumbnailTargets
@@ -71,7 +83,7 @@ export default class extends Controller {
   // Only for a real mouse: on touch screens "hover" is a tap, and a magnifier
   // stuck on after it would just hide the photo.
   zoomIn(event) {
-    if (!this.hasLensTarget || !this.hasMainTarget || !this.canHover) return
+    if (!this.hasLensTarget || !this.hasMainTarget || !this.canHover || !this.ready) return
 
     this.lastPointer = event
     if (this.zoomWidths.has(this.zoomUrl)) this.#openLens()
@@ -99,10 +111,41 @@ export default class extends Controller {
     return this.hasMainTarget ? this.mainTarget.dataset.zoomUrl : undefined
   }
 
+  // Every photo's large version, then the gallery turns on.
+  // (A page Turbo restores from its cache comes back already loaded.)
+  #loadPhotos() {
+    if (!this.hasMainTarget) return
+    if (this.ready) return this.#prepareZoom()
+
+    const urls = this.thumbnailTargets.length
+      ? this.thumbnailTargets.map((thumbnail) => thumbnail.dataset.url)
+      : [ this.mainTarget.currentSrc || this.mainTarget.src ]
+    Promise.all([ ...new Set(urls) ].map((url) => this.#decode(url))).then(() => {
+      if (this.element.isConnected) this.#enable()
+    })
+  }
+
+  #decode(url) {
+    const image = new Image()
+    image.src = url
+    return image.decode().catch(() => {})
+  }
+
+  #enable() {
+    this.element.removeAttribute("data-loading")
+    if (this.hasLoadingTarget) this.loadingTarget.remove()
+    this.mainTarget.classList.remove("invisible")
+    this.stageTarget.classList.replace("cursor-progress", "cursor-zoom-in")
+    this.stageTarget.removeAttribute("aria-disabled")
+    this.stageTarget.tabIndex = 0
+    this.thumbnailTargets.forEach((thumbnail) => { thumbnail.disabled = false })
+    this.#prepareZoom()
+  }
+
   // Fetches and decodes the shown photo's zoom image, then enables the zoom.
   #prepareZoom() {
     const url = this.zoomUrl
-    if (!url || !this.hasLensTarget || !this.canHover || this.zoomWidths.has(url) || this.loading.has(url)) return
+    if (!this.ready || !url || !this.hasLensTarget || !this.canHover || this.zoomWidths.has(url) || this.loading.has(url)) return
 
     this.loading.add(url)
     const image = new Image()

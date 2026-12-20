@@ -13,6 +13,10 @@
   zoom (the photo, never the page), drag to move around a zoomed photo,
   double-tap to zoom in or out, swipe sideways to change photos. A click or tap
   outside the photo closes it, as does the X.
+
+  It opens on "Carregando fotos..." (lightbox--loading) and shows the photo,
+  the arrows and the zoom only once every photo of the gallery has loaded at
+  full size, so paging never lands on a half-loaded one.
 %>
 <dialog class="lightbox"
         aria-label="<%= t("storefront.product.gallery.viewer") %>"
@@ -29,6 +33,10 @@
                      pointercancel->lightbox#pointerUp">
   <div class="lightbox__stage">
     <img class="lightbox__image" alt="" draggable="false" data-lightbox-target="image">
+  </div>
+
+  <div class="lightbox__loading">
+    <%= render "shared/loading_text", text: t("storefront.product.gallery.loading") %>
   </div>
 
   <button type="button" class="lightbox__button lightbox__close"
