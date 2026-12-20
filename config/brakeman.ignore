@@ -1,0 +1,150 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "05f44e884438be195abfa9f81fea794fe8879b20f37b77ce20c9ecf5c2be2608",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/price_range.rb",
+      "line": 32,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "products.where(\"#{ProductSort.card_price} >= ?\", min).where(\"#{ProductSort.card_price} <= ?\", max)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PriceRange",
+        "method": "apply"
+      },
+      "user_input": "ProductSort.card_price",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: ProductSort.card_price is a fixed SQL expression from code; the request's min/max are bound parameters (?), parsed to BigDecimal by PriceRange.bound."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "81df1bde16e7db18aa2b82d299d7bbbc8f96029b0967127bfac414f89d167c2a",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/views/shared/search/_filters.html.erb",
+      "line": 4,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "PriceRange.from(params)",
+      "render_path": [
+        {
+          "type": "template",
+          "name": "products/index",
+          "line": 3,
+          "file": "app/views/products/index.html.erb",
+          "rendered": {
+            "name": "shared/search/_filters",
+            "file": "app/views/shared/search/_filters.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "shared/search/_filters"
+      },
+      "user_input": "params",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: PriceRange.from only parses preco_min/preco_max to BigDecimal; they reach SQL as bound parameters (see PriceRange.apply)."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "d53dd0df3459117d9c64f2e0390d5b8876f9163e65a50566a87f767a974e8159",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/price_range.rb",
+      "line": 31,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "products.where(\"#{ProductSort.card_price} >= ?\", min)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PriceRange",
+        "method": "apply"
+      },
+      "user_input": "ProductSort.card_price",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: ProductSort.card_price is a fixed SQL expression from code; the request's min/max are bound parameters (?), parsed to BigDecimal by PriceRange.bound."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "e640ec9eafc72963ee722838c67ec7097dca81eae8fe7a0237615446d91fd0ae",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/views/shared/search/_price_range.html.erb",
+      "line": 9,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "PriceRange.from(params)",
+      "render_path": [
+        {
+          "type": "template",
+          "name": "products/index",
+          "line": 2,
+          "file": "app/views/products/index.html.erb",
+          "rendered": {
+            "name": "shared/search/_toolbar",
+            "file": "app/views/shared/search/_toolbar.html.erb"
+          }
+        },
+        {
+          "type": "template",
+          "name": "shared/search/_toolbar",
+          "line": 9,
+          "file": "app/views/shared/search/_toolbar.html.erb",
+          "rendered": {
+            "name": "shared/search/_price_range",
+            "file": "app/views/shared/search/_price_range.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "shared/search/_price_range"
+      },
+      "user_input": "params",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: PriceRange.from only parses preco_min/preco_max to BigDecimal; they reach SQL as bound parameters (see PriceRange.apply)."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "f3591e530e9334c3d63051f6b2ab1e5c075d3fa36c67a20806da9d8fbdfe1819",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/product_sort.rb",
+      "line": 52,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{sql} #{direction}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "ProductSort",
+        "method": "apply"
+      },
+      "user_input": "sql",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: the interpolated SQL is ProductSort's own fixed sort expressions (terms_for) and an ASC/DESC literal; the URL's slug only picks a key from SORTS."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
