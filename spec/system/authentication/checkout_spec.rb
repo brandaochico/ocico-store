@@ -113,6 +113,8 @@ RSpec.feature 'Checkout', :js, type: :system do
       click_link I18n.t("spree.forgot_password")
       fill_in 'spree_user_email', with: 'email@person.com'
       click_button I18n.t("spree.reset_password")
+      # The request is async under Selenium: wait for it to finish before reading the mail.
+      expect(page).to have_text I18n.t("devise.user_passwords.spree_user.send_instructions")
 
       # Need to do this now because the token stored in the DB is the encrypted version
       # The 'plain-text' version is sent in the email and there's one way to get that!
