@@ -9,7 +9,7 @@
 #   repo files      -> this clone (config/master.key, .env, fonts, sprites)
 #   ssh key         -> ~/.ssh/ocico_deploy, and its "Host ocico" block appended
 #                      to ~/.ssh/config unless that already has a Host ocico
-#   ocico-photos/   -> next to this clone
+#   tcg-card-cutout -> cloned from GitHub next to this clone (its own repo, not in the archive)
 #   Claude memory   -> ~/.claude/projects/<this clone's path>/memory
 # Decrypted only into RAM (tmpfs). OCICO_PASSPHRASE_FILE=path for a
 # non-interactive run.
@@ -63,14 +63,15 @@ if [[ -f "$stage/ssh/ocico_deploy" ]]; then
   fi
 fi
 
-if [[ -d "$stage/ocico-photos" ]]; then
-  photos="$(dirname "$repo")/ocico-photos"
-  if [[ -e "$photos" ]]; then
-    kept+=("$photos")
-  else
-    cp -a "$stage/ocico-photos" "$photos"
-    placed+=("$photos")
-  fi
+# The photo cut-out tools live in their own repo. Cloned over ssh, so it needs
+# a GitHub key on this machine; a failed clone is reported, not fatal.
+cutout="$(dirname "$repo")/tcg-card-cutout"
+if [[ -e "$cutout" ]]; then
+  kept+=("$cutout")
+elif git clone -q git@github.com:brandaochico/tcg-card-cutout.git "$cutout"; then
+  placed+=("$cutout (cloned)")
+else
+  echo "Could not clone tcg-card-cutout; clone it by hand (see Next)." >&2
 fi
 
 if [[ -d "$stage/claude-memory" ]]; then
@@ -87,5 +88,6 @@ cat <<'NEXT'
 Next:
   docker compose up -d && bin/setup --skip-server && bin/rails db:seed
   ssh ocico true                                   # the deploy key works
-  (cd ../ocico-photos && bundle install && bin/install-model)
+  (cd ../tcg-card-cutout && bundle install && bin/install-model)   # clone it first if unpack couldn't:
+                                                   # git clone git@github.com:brandaochico/tcg-card-cutout.git ../tcg-card-cutout
 NEXT

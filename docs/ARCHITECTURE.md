@@ -986,11 +986,13 @@ current one into a single passphrase-encrypted file (gpg, AES-256):
 - `script/workstation/pack [OUTPUT]` packs `config/master.key`, `.env`, the
   Vintage font and the collection sprites (git-ignored for licence reasons
   but shipped — a deploy without them breaks `/colecoes`), the deploy ssh key
-  with its `Host ocico` block, the photo cut-out tools (`../ocico-photos`,
-  without gems or model) and Claude Code's notes for the project. It aborts
+  with its `Host ocico` block and Claude Code's notes for the project. It aborts
   without `master.key`.
 - `script/workstation/unpack ARCHIVE` (from the new clone) puts each back
-  and never overwrites what's already there.
+  and never overwrites what's already there. It also clones the photo
+  cut-out tools next to the clone (`../tcg-card-cutout`, their own private
+  repo `brandaochico/tcg-card-cutout` since 2026-12-20; before that they
+  were a loose folder carried inside the archive).
 
 Both stage files in RAM only (tmpfs), never on disk unencrypted. Keep the
 passphrase in the password manager next to the backup one. Tested

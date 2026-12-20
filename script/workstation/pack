@@ -11,9 +11,10 @@
 #   app/assets/fonts/vintage/*.ttf         git-ignored for licence reasons, but ship:
 #   app/assets/images/collections/*.png      a deploy without them breaks /colecoes
 #   ~/.ssh/ocico_deploy(.pub) + its "Host ocico" block from ~/.ssh/config
-#   ../ocico-photos/                       the photo cut-out tools (no gems, no model:
-#                                          `bundle install` and bin/install-model redo them)
 #   Claude Code's memory for this project  optional, notes about the work
+#
+# Not inside: the photo cut-out tools, which have their own git repo
+# (brandaochico/tcg-card-cutout); unpack clones it.
 #
 # The files are staged in RAM (tmpfs) only, never on disk unencrypted. gpg
 # asks for the passphrase (twice); keep it in a password manager. For a
@@ -23,7 +24,6 @@ cd "$(dirname "$0")/../.."
 repo=$PWD
 
 output=${1:-"$HOME/ocico-workstation-$(date +%F).tar.gpg"}
-photos="$(dirname "$repo")/ocico-photos"
 memory="$HOME/.claude/projects/$(echo "$repo" | tr '/' '-')/memory"
 
 stage_root=${XDG_RUNTIME_DIR:-/dev/shm}
@@ -59,15 +59,6 @@ if [[ -f "$HOME/.ssh/ocico_deploy" ]]; then
   [[ -s "$stage/ssh/config-ocico" ]] || missing+=("~/.ssh/config: Host ocico")
 else
   missing+=("~/.ssh/ocico_deploy")
-fi
-
-if [[ -d "$photos" ]]; then
-  tar -C "$(dirname "$photos")" -cf - \
-    --exclude='ocico-photos/vendor' --exclude='ocico-photos/.bundle' \
-    --exclude='ocico-photos/models/*.onnx' --exclude='*/bg-removed' \
-    ocico-photos | tar -C "$stage" -xf -
-else
-  missing+=("$photos")
 fi
 
 if [[ -d "$memory" ]]; then
