@@ -58,6 +58,31 @@ Local dev also requires the `libvips` **system package** (not a gem) — Solidus
 need it. If image rendering 500s with `ImageProcessing::Error`, check `vips --version` for a glibc mismatch
 before assuming it's an application bug.
 
+## Product photo cut-outs (separate repo)
+
+The store never processes photos: they're uploaded in the admin already cut out (transparent PNG). The
+cut-out tools live in their own **private** repo, `brandaochico/tcg-card-cutout`, cloned as a sibling of this
+one (`../tcg-card-cutout`) — not inside this repo, and not a gem:
+
+```
+git clone git@github.com:brandaochico/tcg-card-cutout.git ../tcg-card-cutout
+cd ../tcg-card-cutout && bundle install && bin/install-model   # model (~170 MB) is downloaded, never committed
+
+bin/cut-out PATH...          # sealed products (ISNet model); --green / --box for the cases in its README
+bin/cut-out-cards DIR [REVIEW_DIR]   # single cards, colour + geometry only, no model
+```
+
+Its `README.md` (pt-BR) has the full usage, the photography rules and the checks to do before uploading.
+Changes to those tools are committed and pushed **there**, under the same commit convention as here.
+
+## New work machine
+
+`git clone` doesn't bring `config/master.key`, `.env`, the licensed fonts/sprites, the deploy ssh key or
+Claude Code's notes. On the old machine, `script/workstation/pack` packs them into one gpg-encrypted file; on
+the new one, run `script/workstation/unpack ARCHIVE` from the fresh clone. It puts each back, clones
+`tcg-card-cutout` next to it (needs a GitHub ssh key) and prints the remaining setup steps. Details are in
+`docs/ARCHITECTURE.md`, next to the pack/unpack description.
+
 ## Common commands
 
 ```
