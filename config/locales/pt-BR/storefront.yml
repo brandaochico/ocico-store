@@ -3,6 +3,7 @@
 "pt-BR":
   storefront:
     email_placeholder: "seu@email.com"
+    password_placeholder: "●●●●●●●"
     home:
       shop_collection: "Cartas em Destaque"
       new_arrivals: "Chegaram Agora"

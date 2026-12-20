@@ -12,12 +12,12 @@
 
       <div class="text-input">
         <%= f.label :password, "#{t("spree.password")}:" %>
-        <%= f.password_field :password, placeholder: "p455w0rd" %>
+        <%= f.password_field :password, placeholder: t('storefront.password_placeholder') %>
       </div>
 
       <div class="text-input">
         <%= f.label :password_confirmation, "#{t("spree.confirm_password")}:" %>
-        <%= f.password_field :password_confirmation, placeholder: "p455w0rd" %>
+        <%= f.password_field :password_confirmation, placeholder: t('storefront.password_placeholder') %>
       </div>
 
       <div class="text-center flex flex-col gap-6 items-center">
