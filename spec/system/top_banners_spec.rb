@@ -39,4 +39,18 @@ RSpec.describe "Home page top banners", type: :system, js: true do
     arrow(:previous).click
     expect(shown).to eq(%w[Segundo])
   end
+
+  it "is as tall as the product banner further down from md, on any width" do
+    product = create(:product, name: "No banner", show_on_banner: true)
+    product.master.images.create!(attachment: Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/banner_mobile.png"), "image/png"))
+    pink = "section[aria-label='#{I18n.t("storefront.home.banner.label")}']"
+
+    [ 768, 1000, 1280, 1920 ].each do |width|
+      page.driver.browser.manage.window.resize_to(width, 900)
+      visit root_path
+      expect(page).to have_css(pink)
+      heights = [ band, find(pink) ].map { it.evaluate_script("this.getBoundingClientRect().height") }
+      expect(heights.first).to be_within(0.5).of(heights.last), "at #{width}px: #{heights.inspect}"
+    end
+  end
 end

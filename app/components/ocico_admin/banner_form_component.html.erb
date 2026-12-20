@@ -29,7 +29,7 @@
           <% Banner::IMAGES.each_key do |attachment| %>
             <%= render component("ui/forms/field").new(label: Banner.human_attribute_name(attachment), hint: hint_for(attachment), error: error_for(attachment)) do %>
               <% if (src = preview(attachment)) %>
-                <div class="flex max-w-md items-center justify-center overflow-hidden rounded-sm border border-gray-100 <%= attachment == :desktop_image ? "aspect-[2772/1490]" : "aspect-[1080/1030] max-w-[12rem]" %>"
+                <div class="flex max-w-md items-center justify-center overflow-hidden rounded-sm border border-gray-100 <%= attachment == :desktop_image ? "aspect-[2772/1216]" : "aspect-[1080/1030] max-w-[12rem]" %>"
                      style="background-color: <%= @banner.background_color_was || @banner.background_color %>">
                   <%= image_tag src, alt: "", class: "h-full w-full object-contain" %>
                 </div>

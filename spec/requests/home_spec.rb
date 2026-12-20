@@ -55,7 +55,7 @@ RSpec.describe 'Home page', type: :request do
       expect(slides.map { it.at_css("img")["alt"] }).to eq(%w[Primeiro Segundo])
       expect(slides.map { it["data-banner-color"] }).to eq(%w[#7be38c #3fb0e8])
       expect(band["style"]).to include("#7be38c")
-      expect(slides.first.at_css("source[media='(min-width: 1024px)']")["srcset"]).to include("banner_desktop")
+      expect(slides.first.at_css("source[media='(min-width: 768px)']")["srcset"]).to include("banner_desktop")
       expect(slides.first.at_css("img")["src"]).to include("banner_mobile")
       expect(band.ancestors.first.css("> section").last.text).to include("Destaque") # the featured row comes after
     end

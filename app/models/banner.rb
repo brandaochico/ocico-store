@@ -7,14 +7,14 @@
 # around the art. Active ones show in `position` order, stepped through with
 # the same arrows as the product banner further down, wrapping around.
 #
-# The art is drawn at 2x for the space it fills: 2772×1490 on desktop (the
-# featured row's 1386px width at a 1080p screen's height) and 1080×1030 on
-# phones. It's shown whole (object-contain), never cropped, since the
+# The art is drawn at 2x for the space it fills: 2772×1216 on desktop (the
+# 1386px content column by the 608px the band is tall there — as tall as the
+# product banner, owner's call) and 1080×1030 on phones. It's shown whole (object-contain), never cropped, since the
 # background colour fills whatever the art doesn't.
 class Banner < ApplicationRecord
   IMAGE_CONTENT_TYPES = %w[image/png image/webp].freeze
   IMAGE_MAX_SIZE = 10.megabytes
-  DESKTOP_SIZE = [ 2772, 1490 ].freeze
+  DESKTOP_SIZE = [ 2772, 1216 ].freeze
   MOBILE_SIZE = [ 1080, 1030 ].freeze
   IMAGES = { desktop_image: DESKTOP_SIZE, mobile_image: MOBILE_SIZE }.freeze
 

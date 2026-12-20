@@ -340,10 +340,12 @@ still run in English, so the label shown there comes from
 `config/locales/en/admin.yml`.
 
 **Top banners** (`Banner`, `home/_top_banners`; owner, 2026-12-20). Each is
-the owner's art as two transparent images — desktop, drawn at 2772×1490 (the
-featured row's 1386px width at 2x, the shape a 1080p screen leaves), and
-phones, 1080×1030 — over a background colour of their choosing that fills a
-full-width band, styled like the product banner further down. The art is
+the owner's art as two transparent images — desktop, drawn at 2772×1216 (the
+1386px content column by 608px, at 2x), and phones, 1080×1030 — over a
+background colour of their choosing that fills a full-width band, styled
+like the product banner further down and, from md, exactly as tall as it
+(owner, 2026-12-20; the height is that banner's own layout reproduced in
+CSS, with container units for the page width — see the partial). The art is
 shown whole (`object-contain`), never cropped: on a screen of another shape
 the colour simply shows more around it. Served as WebP variants (transparency
 kept). The arrows are the product banner's, `banner_carousel_controller.js`,
@@ -360,12 +362,10 @@ winning a tie) and `OcicoAdmin::BannerFormComponent` (name — also the
 image's alt text —, colour, active, and the two uploads, PNG or WebP). The
 admin's Tailwind build scans `app/components/ocico_admin` for these classes.
 
-The top banners and the featured row are sized in the browser:
-`fill_viewport_controller.js`, on a wrapper around both in `home/index`,
-measures what's left of the screen below its top (the header's height
-changes with the width and a flash message can sit above). The band takes
-that height and so does the row, which then fills the second screen instead
-of the first. The cards are
+The featured row is sized in the browser: `fill_viewport_controller.js`, on
+a wrapper around it and the top banners in `home/index`, measures what's left
+of the screen below its top (the header's height changes with the width and a
+flash message can sit above), and the row takes that height. The cards are
 two rows of the row's CSS subgrid, so their bands share one height and the
 photos above them another. The market value only exists on a featured
 product — `app/overrides/product_market_value.rb` clears it on save

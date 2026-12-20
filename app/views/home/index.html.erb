@@ -1,7 +1,7 @@
-<%# The top banners and the featured row share one height on desktop, what's
-    left of the first screen below the header, measured from here: the
-    banners fill the first screen, the row the next. 36px: the 12px of padding
-    above whichever comes first, plus the 24px gap left below it. %>
+<%# The featured row is as tall as what's left of the first screen below the
+    header, measured from here (above the top banners, which are as tall as
+    the product banner instead). 36px: the 12px of padding above whichever
+    comes first, plus the 24px gap left below it. %>
 <div data-controller="fill-viewport" data-fill-viewport-gap-value="36" class="<%= "pt-3" if @top_banners.any? %>">
   <%= render 'top_banners', { banners: @top_banners } if @top_banners.any? %>
   <%= render 'featured_products', { products: @featured_products } if @featured_products.try(:any?) %>
