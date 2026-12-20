@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -574,6 +574,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_150000) do
     t.boolean "featured", default: false, null: false
     t.boolean "show_on_banner", default: false, null: false
     t.decimal "market_value", precision: 10, scale: 2
+    t.string "contained_pokemon"
     t.index ["available_on"], name: "index_spree_products_on_available_on"
     t.index ["deleted_at"], name: "index_spree_products_on_deleted_at"
     t.index ["featured"], name: "index_spree_products_on_featured"

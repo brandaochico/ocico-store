@@ -1,0 +1,7 @@
+<div data-hook="admin_product_form_contained_pokemon">
+  <%= f.field_container :contained_pokemon do %>
+    <%= f.label :contained_pokemon %>
+    <%= f.text_field :contained_pokemon, class: "fullwidth" %>
+    <p class="field-hint"><%= t("admin.product.contained_pokemon_hint") %></p>
+  <% end %>
+</div>

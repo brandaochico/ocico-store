@@ -165,6 +165,10 @@
               multiple: true
             ) %>
           <% end %>
+          <%# ocico: "Pokémon na carta" (app/overrides/product_contained_pokemon.rb). %>
+          <div class="mt-4">
+            <%= f.text_field(:contained_pokemon, hint: t("admin.product.contained_pokemon_hint")) %>
+          </div>
           <% panel.with_action(
             name: t(".add_new_category"),
             href: solidus_admin.new_product_taxon_path(@product),

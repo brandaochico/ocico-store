@@ -38,6 +38,7 @@ en:
         featured: "Featured on the home page"
         market_value: "Market value"
         show_on_banner: "Show on banner"
+        contained_pokemon: "Pokémon on the card"
   admin:
     collection:
       title: "Collections"
@@ -76,6 +77,7 @@ en:
       original_price_hint: "On sale only: the price before the discount. Above the price, it shows struck through over it on the product page, the cards and the cart; customers always pay the price. Blank means no sale."
       featured_hint: "Shown among the featured products at the top of the home page (up to 4, most recently edited first)."
       market_value_hint: "Featured products only. Shown struck through next to the price on the home page card, as if on sale; blank shows neither. Unchecking \"Featured on the home page\" clears it."
+      contained_pokemon_hint: "Singles only: the name of the card's Pokémon, so \"Você também pode gostar\" suggests other cards of it. More than one, separate with commas (\"pikachu, zekrom\"). Saved lowercase and without accents."
       show_on_banner_hint: "Shown in the home page banner, which steps through them with arrows (up to 3, most recently edited first). None checked: no banner."
     variant:
       photos: "Variant photos"

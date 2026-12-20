@@ -39,6 +39,7 @@
         featured: "Destaque na home"
         market_value: "Valor de mercado"
         show_on_banner: "Mostrar no banner"
+        contained_pokemon: "Pokémon na carta"
   admin:
     collection:
       title: "Coleções"
@@ -77,6 +78,7 @@
       original_price_hint: "Só em promoção: o preço de antes do desconto. Acima do preço, aparece riscado sobre ele na página do produto, nos cards e no carrinho; o cliente sempre paga o preço. Em branco, sem promoção."
       featured_hint: "Aparece nos destaques do topo da página inicial (até 4, os editados mais recentemente primeiro)."
       market_value_hint: "Só para produtos em destaque. Aparece riscado ao lado do preço no card da página inicial, como numa promoção; em branco, nenhum dos dois aparece. Desmarcar \"Destaque na home\" apaga o valor."
+      contained_pokemon_hint: "Só para cartas avulsas: o nome do Pokémon da carta, para o \"Você também pode gostar\" sugerir outras cartas dele. Mais de um, separe por vírgula (\"pikachu, zekrom\"). Salvo em minúsculas e sem acentos."
       show_on_banner_hint: "Aparece no banner da página inicial, que passa de um para o outro com setas (até 3, os editados mais recentemente primeiro). Nenhum marcado: sem banner."
     variant:
       photos: "Fotos da variante"
