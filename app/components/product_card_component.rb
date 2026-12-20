@@ -22,7 +22,8 @@ class ProductCardComponent < ViewComponent::Base
 
   # Where the card sits, which sets its band (name and price) and spacing:
   #
-  #   listing  products/_products_grid — the listings
+  #   listing  products/_products_grid — the listings; a 2-column grid on
+  #            phones and tablets, 4 columns from lg up
   #   row      home/_collection — the home page's rows, "Você também pode
   #            gostar"; a 2-column grid on phones, a sideways-scrolling row
   #            from md up
@@ -30,12 +31,15 @@ class ProductCardComponent < ViewComponent::Base
   #            the catalog's call to action, on a white band like the
   #            featured cards'
   LAYOUTS = {
+    # Two columns on a phone too, so there the card is as compact as a home
+    # row's: name above price, less room around both.
     listing: {
-      image_padding: "p-6",
-      band: "dark:text-black flex justify-between items-end px-6 pb-6 pt-4",
+      image_padding: "p-3 md:p-6",
+      band: "dark:text-black flex flex-col items-start px-3 pb-3 pt-2 " \
+            "md:flex-row md:justify-between md:items-end md:px-6 md:pb-6 md:pt-4",
       title: "text-body-md md:text-body",
-      price: "mt-1 lg:mt-0 ml-4 text-body md:text-body-sm lg:text-body pb-[4px] md:pb-[2px] xl:pb-[4px]",
-      price_align: "items-end",
+      price: "mt-1 lg:mt-0 text-body-sm md:ml-4 md:text-body-sm lg:text-body md:pb-[2px] xl:pb-[4px]",
+      price_align: "items-start md:items-end",
       truncate: true
     },
     row: {
