@@ -1,0 +1,35 @@
+<%#
+  The order summary's freight options (SacolinhasController#freight), swapped
+  in by sacolinha_controller.js. Each radio carries its price, formatted, for
+  the summary's freight and total lines.
+%>
+<% if !items_picked %>
+  <p class="text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.summary.pick_items_for_freight') %></p>
+<% elsif zipcode.nil? %>
+  <p class="text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.summary.enter_cep') %></p>
+<% elsif rates.empty? %>
+  <p><%= t('storefront.sacolinha.summary.no_carrier') %></p>
+<% else %>
+  <fieldset>
+    <legend class="mb-3 font-sans-md"><%= t('spree.shipping_method') %></legend>
+    <ul class="flex flex-col gap-y-4">
+      <% rates.each do |rate| %>
+        <li>
+          <label class="radio-input flex cursor-pointer items-center gap-x-3">
+            <input type="radio"
+                   name="shipping_method_id"
+                   value="<%= rate.shipping_method.id %>"
+                   data-cost="<%= rate.display_cost.to_s %>"
+                   data-action="sacolinha#pickRate">
+            <span class="flex flex-col">
+              <span><%= rate.shipping_method.name %> <%= rate.display_cost.to_html %></span>
+              <% if rate.min_days %>
+                <span class="text-body-xs text-gray-500 dark:text-sand"><%= delivery_days_text(rate.min_days, rate.max_days) %></span>
+              <% end %>
+            </span>
+          </label>
+        </li>
+      <% end %>
+    </ul>
+  </fieldset>
+<% end %>

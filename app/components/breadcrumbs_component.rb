@@ -98,6 +98,9 @@ class BreadcrumbsComponent < ViewComponent::Base
       "carts" => {
         "show" => [ { name: t("spree.cart"), url: helpers.cart_path } ]
       },
+      "sacolinhas" => {
+        "show" => [ { name: t("storefront.sacolinha.title"), url: helpers.sacolinha_path } ]
+      },
       "user_sessions" => {
         "new" => [ { name: t("spree.login"), url: helpers.login_path } ]
       },

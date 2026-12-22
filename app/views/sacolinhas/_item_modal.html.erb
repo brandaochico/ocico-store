@@ -1,0 +1,28 @@
+<%#
+  An item's details, opened by a click on its row (sacolinha_controller.js):
+  a modal <dialog> — the page behind is inert, Esc closes it — whose content
+  loads into the Turbo frame from SacolinhasController#item. Closed by the
+  floating X or a click outside the box (on the backdrop, which is the
+  dialog itself).
+%>
+<dialog class="sacolinha-modal m-auto w-[calc(100%-2rem)] max-w-3xl overflow-visible rounded-xl bg-white p-0 text-black shadow-xl dark:bg-black dark:text-sand"
+        aria-label="<%= t('storefront.sacolinha.item.label') %>"
+        data-sacolinha-target="dialog"
+        data-action="click->sacolinha#closeOnBackdrop close->sacolinha#itemClosed">
+  <button type="button"
+          class="sacolinha-modal__close absolute -right-3 -top-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md ring-1 ring-gray-mid hover:text-primary-dark"
+          aria-label="<%= t('storefront.sacolinha.item.close') %>"
+          data-action="sacolinha#closeItem">
+    <svg class="h-6 w-6 fill-current" aria-hidden="true">
+      <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-close-line"></use>
+    </svg>
+  </button>
+  <div class="max-h-[85vh] overflow-y-auto rounded-xl">
+    <turbo-frame id="sacolinha_item" data-sacolinha-target="frame">
+      <p class="p-8 text-center text-body-sm"><%= t('storefront.sacolinha.item.loading') %></p>
+    </turbo-frame>
+  </div>
+  <template data-sacolinha-target="loading">
+    <p class="p-8 text-center text-body-sm"><%= t('storefront.sacolinha.item.loading') %></p>
+  </template>
+</dialog>

@@ -718,6 +718,12 @@
   .lightbox::backdrop {
     background: rgb(21 20 19 / 0.9);
   }
+  /* The Sacolinha's item details (sacolinhas/_item_modal). A plain colour:
+     ::backdrop doesn't see the theme's custom properties in every browser,
+     so Tailwind's backdrop:bg-black/60 came out as the browser's faint default. */
+  .sacolinha-modal::backdrop {
+    background: rgb(21 20 19 / 0.6);
+  }
   .lightbox__stage {
     @apply absolute inset-0 px-4 py-16 lg:px-24;
   }

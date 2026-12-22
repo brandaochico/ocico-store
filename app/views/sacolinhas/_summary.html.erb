@@ -1,0 +1,61 @@
+<%#
+  The shipment being put together, updated as items are picked
+  (sacolinha_controller.js): the picked items, a CEP, the freight options
+  for them (fetched from #freight), and what's to pay — the freight only,
+  the items are paid for already.
+%>
+<section class="sacolinha-summary info-card flex flex-col gap-y-5" aria-live="polite">
+  <h2 class="font-heading text-h6 md:text-h5"><%= t('storefront.sacolinha.summary.title') %></h2>
+
+  <div>
+    <p class="text-body-sm text-gray-500 dark:text-sand" data-sacolinha-target="emptyNote">
+      <%= t('storefront.sacolinha.summary.pick_items') %>
+    </p>
+    <ul class="sacolinha-summary__items flex flex-col gap-y-3">
+      <% bag.available_entries.each do |entry| %>
+        <li class="flex items-start justify-between gap-x-4" hidden
+            data-sacolinha-target="summaryItem"
+            data-line-item-id="<%= entry.line_item.id %>">
+          <span class="flex flex-col">
+            <span class="font-sans-md text-body-sm"><%= entry.line_item.name %></span>
+            <span class="text-body-xs text-gray-500 dark:text-sand">
+              <%= t('storefront.sacolinha.order_title', number: entry.line_item.order.number) %>
+              · <%= t('checkout.summary.quantity', count: entry.line_item.quantity) %>
+            </span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+
+  <div class="text-input flex flex-col gap-y-1 border-t border-gray-200 pt-5">
+    <label for="sacolinha-cep" class="text-body-sm"><%= t('storefront.sacolinha.summary.cep_label') %></label>
+    <input type="text"
+           id="sacolinha-cep"
+           inputmode="numeric"
+           autocomplete="postal-code"
+           maxlength="9"
+           placeholder="00000-000"
+           value="<%= spree_current_user.ship_address&.zipcode %>"
+           data-sacolinha-target="cep"
+           data-action="input->sacolinha#cepChanged">
+  </div>
+
+  <div class="sacolinha-summary__freight text-body-sm" data-sacolinha-target="freight"></div>
+
+  <dl class="border-t border-gray-200 pt-3">
+    <div class="flex items-center justify-between p-3">
+      <dt><%= t('storefront.sacolinha.summary.items') %>:</dt>
+      <dd class="font-sans-md" data-sacolinha-target="count"><%= t('storefront.sacolinha.summary.items_other', count: 0) %></dd>
+    </div>
+    <div class="flex items-center justify-between p-3">
+      <dt><%= t('checkout.summary.shipping') %>:</dt>
+      <dd class="font-sans-md" data-sacolinha-target="freightValue">—</dd>
+    </div>
+    <div class="flex items-center justify-between border-t border-gray-200 p-3 pt-6 text-body-md">
+      <dt><%= t('storefront.sacolinha.summary.total') %>:</dt>
+      <dd class="font-sans-md" data-sacolinha-target="total">—</dd>
+    </div>
+  </dl>
+  <p class="text-body-xs text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.summary.items_paid_note') %></p>
+</section>

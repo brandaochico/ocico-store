@@ -67,6 +67,12 @@ resource :cart, only: [ :show, :update ] do
   put "empty"
 end
 
+# The Sacolinha: held purchases, shipped together for one freight
+# (app/models/sacolinha.rb).
+get "/sacolinha", to: "sacolinhas#show", as: :sacolinha
+get "/sacolinha/frete", to: "sacolinhas#freight", as: :sacolinha_freight
+get "/sacolinha/itens/:id", to: "sacolinhas#item", as: :sacolinha_item
+
 # Listed separately from the taxon routes because it is a page about the
 # collections themselves, not a product listing filtered by one.
 get "/colecoes", to: "collections#index", as: :collections

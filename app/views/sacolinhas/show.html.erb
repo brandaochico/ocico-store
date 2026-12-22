@@ -1,0 +1,57 @@
+<% @body_id = 'sacolinha' %>
+
+<%# The customer's held items, one white section per purchase, to pick and
+    ship together (app/models/sacolinha.rb). Picking, the order summary and
+    its freight live in sacolinha_controller.js; an item's details open in
+    the modal at the bottom. %>
+<article class="sacolinha-page wrapper grid-container h-auto my-7 lg:my-14"
+         data-controller="sacolinha"
+         data-sacolinha-freight-url-value="<%= sacolinha_freight_path %>"
+         data-sacolinha-calculating-value="<%= t('storefront.sacolinha.summary.calculating') %>"
+         data-sacolinha-freight-error-value="<%= t('storefront.sacolinha.summary.freight_error') %>"
+         data-sacolinha-pick-items-value="<%= t('storefront.sacolinha.summary.pick_items_for_freight') %>"
+         data-sacolinha-enter-cep-value="<%= t('storefront.sacolinha.summary.enter_cep') %>"
+         data-sacolinha-items-one-value="<%= t('storefront.sacolinha.summary.items_one') %>"
+         data-sacolinha-items-other-value="<%= t('storefront.sacolinha.summary.items_other', count: '{count}') %>">
+  <div class="col-span-full lg:col-span-9 2xl:col-span-8">
+    <header class="sacolinha-page__header mb-8">
+      <h1 class="flex items-center gap-x-3 font-heading text-h4 md:text-h3">
+        <%= t('storefront.sacolinha.title') %>
+        <%= render 'shared/sacolinha/help' %>
+      </h1>
+      <p class="mt-3 max-w-2xl font-body text-body-sm"><%= t('storefront.sacolinha.intro') %></p>
+
+      <% unless @bag.empty? %>
+        <button type="button"
+                class="sacolinha-page__add-all button-secondary mt-5 disabled:cursor-not-allowed disabled:opacity-50"
+                data-sacolinha-target="addAll"
+                data-action="sacolinha#selectAll"
+                <%= 'disabled' if @bag.available_entries.empty? %>>
+          <%= t('storefront.sacolinha.add_all') %>
+        </button>
+      <% end %>
+    </header>
+
+    <% if @bag.empty? %>
+      <div class="sacolinha-page__empty info-card">
+        <p class="font-body text-body"><%= t('storefront.sacolinha.empty') %></p>
+        <p class="mt-2 font-body text-body-sm text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.empty_hint') %></p>
+        <div class="mt-6">
+          <%= render partial: "shared/call_to_action", locals: { label: t('spree.back_to_store'), url: root_path } %>
+        </div>
+      </div>
+    <% else %>
+      <div class="flex flex-col gap-y-6">
+        <%= render partial: 'sacolinhas/order_section', collection: @bag.groups, as: :group %>
+      </div>
+    <% end %>
+  </div>
+
+  <% unless @bag.empty? %>
+    <div class="col-span-full self-start lg:sticky lg:top-4 lg:col-span-3 2xl:col-start-10">
+      <%= render 'sacolinhas/summary', bag: @bag %>
+    </div>
+  <% end %>
+
+  <%= render 'sacolinhas/item_modal' %>
+</article>

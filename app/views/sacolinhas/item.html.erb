@@ -1,0 +1,107 @@
+<%#
+  A held item's details, in the Sacolinha's modal (_item_modal): its photos,
+  to step through, and what was bought — like a small product page, without
+  buying, stock or similar products (owner's spec). Properties are plain
+  text here: a link would leave the bag.
+%>
+<% line_item = @entry.line_item %>
+<% variant = line_item.variant %>
+<% product = variant.product %>
+<% photos = sacolinha_photos(variant) %>
+<% options = variant_option_presentations(variant) %>
+<% option_type_names = variant.option_values.to_h { |value| [ value.option_type.name, value.option_type.presentation ] } %>
+
+<turbo-frame id="sacolinha_item">
+  <div class="sacolinha-item-details grid gap-6 p-5 md:grid-cols-2 md:p-8">
+    <div class="sacolinha-item-details__photos" data-controller="photo-carousel">
+      <div class="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-50">
+        <% if photos.empty? %>
+          <%= render(ImageComponent.new(image: nil, size: :product)) %>
+        <% end %>
+        <% photos.each_with_index do |photo, index| %>
+          <%= image_tag photo.url(:gallery),
+                alt: photo.alt.presence || product.name,
+                class: "h-full w-full #{photo.frame_fit_classes(padding: 'p-4')} #{'hidden' unless index.zero?}",
+                loading: index.zero? ? "eager" : "lazy",
+                data: { photo_carousel_target: "photo" } %>
+        <% end %>
+
+        <% if photos.size > 1 %>
+          <button type="button"
+                  class="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-black shadow ring-1 ring-gray-mid hover:text-primary-dark"
+                  aria-label="<%= t('storefront.product.gallery.previous') %>"
+                  data-action="photo-carousel#previous">
+            <svg class="h-6 w-6 fill-current" aria-hidden="true"><use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-left-s-line"></use></svg>
+          </button>
+          <button type="button"
+                  class="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-black shadow ring-1 ring-gray-mid hover:text-primary-dark"
+                  aria-label="<%= t('storefront.product.gallery.next') %>"
+                  data-action="photo-carousel#next">
+            <svg class="h-6 w-6 fill-current" aria-hidden="true"><use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-arrow-right-s-line"></use></svg>
+          </button>
+        <% end %>
+      </div>
+
+      <% if photos.size > 1 %>
+        <ul class="mt-3 flex justify-center gap-2" aria-label="<%= t('storefront.product.gallery.thumbnails') %>">
+          <% photos.each_index do |index| %>
+            <li>
+              <button type="button"
+                      class="h-2.5 w-2.5 cursor-pointer rounded-full <%= index.zero? ? 'bg-primary' : 'bg-gray-mid' %>"
+                      aria-label="<%= t('storefront.product.gallery.show_image', number: index + 1) %>"
+                      aria-current="<%= index.zero? %>"
+                      data-photo-carousel-target="dot"
+                      data-action="photo-carousel#show"
+                      data-photo-carousel-index-param="<%= index %>"></button>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+
+    <div class="sacolinha-item-details__info flex flex-col gap-y-4">
+      <p class="text-body-xs text-gray-500 dark:text-sand">
+        <%= t('storefront.sacolinha.order_title', number: line_item.order.number) %>
+        · <%= t('storefront.sacolinha.purchased_on', date: l(line_item.order.completed_at.to_date)) %>
+      </p>
+      <h2 class="font-heading text-h5 md:text-h4"><%= product.name %></h2>
+
+      <dl class="font-body text-body-sm">
+        <% options.each do |name, presentation| %>
+          <div class="flex gap-x-2 py-1">
+            <dt class="text-gray-500 dark:text-sand"><%= name == ProductOptionsHelper::ORIGIN_KEY ? t('storefront.product.origin') : option_type_names.fetch(name, name) %>:</dt>
+            <dd><%= presentation %></dd>
+          </div>
+        <% end %>
+        <div class="flex gap-x-2 py-1">
+          <dt class="text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.columns.quantity') %>:</dt>
+          <dd><%= line_item.quantity %></dd>
+        </div>
+        <div class="flex gap-x-2 py-1">
+          <dt class="text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.columns.paid') %>:</dt>
+          <dd class="font-sans-md"><%= line_item.display_amount.to_html %></dd>
+        </div>
+      </dl>
+
+      <% properties = product.product_properties.includes(:property).select { |pp| pp.value.present? } %>
+      <% if properties.any? %>
+        <table class="w-full font-body text-body-sm">
+          <tbody>
+            <% properties.each do |product_property| %>
+              <tr>
+                <td class="py-1 pr-4 text-gray-500 dark:text-sand"><%= product_property.property.presentation %></td>
+                <td class="py-1"><%= product_property.value %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+
+      <% if product.description.present? %>
+        <div class="space-y-3 border-t border-gray-200 pt-4 font-body text-body-sm">
+          <%= simple_format(product.description) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</turbo-frame>

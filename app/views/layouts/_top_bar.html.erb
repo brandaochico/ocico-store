@@ -27,6 +27,16 @@
       </div>
     </div>
 
+    <%# The Sacolinha: held purchases, shipped together (app/models/sacolinha.rb). %>
+    <div class="relative w-6 h-6">
+      <%= link_to sacolinha_path, title: t('storefront.sacolinha.title'), class: 'sacolinha-link block w-6 h-6' do %>
+        <span class="sr-only"><%= t('storefront.sacolinha.title') %></span>
+        <svg class='w-6 h-6 fill-black dark:fill-white' aria-hidden="true">
+          <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#ri-shopping-bag-line"></use>
+        </svg>
+      <% end %>
+    </div>
+
     <div class="relative w-6 h-6">
       <%= link_to spree_current_user ? account_path : login_path, title: spree_current_user ? t('spree.account') : t('spree.login') do %>
         <svg class='w-6 h-6 fill-black dark:fill-white'>

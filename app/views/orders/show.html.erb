@@ -16,6 +16,17 @@
     </p>
   <% end %>
 
+  <% if @order.sacolinha_hold? && !@order.canceled? %>
+    <p class="order-page__sacolinha mb-6 rounded-lg border border-gray-mid bg-white p-4 font-body text-body-sm dark:bg-light-black">
+      <% if @order.sacolinha_held_until %>
+        <%= t("storefront.sacolinha.order_notice.held", date: l(@order.sacolinha_held_until.to_date)) %>
+      <% else %>
+        <%= t("storefront.sacolinha.order_notice.awaiting_payment") %>
+      <% end %>
+      <%= link_to t("storefront.sacolinha.order_notice.link"), sacolinha_path, class: "underline" %>
+    </p>
+  <% end %>
+
   <% if order_just_completed?(@order) %>
     <p class="order-page__completed mb-6">
       <%= t('spree.thank_you_for_your_order') %>
