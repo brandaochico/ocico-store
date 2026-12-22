@@ -751,6 +751,121 @@ The contact email goes in the User-Agent, which Melhor Envio requires.
 checkout → generate → print flow) and tracking — today the owner buys labels in
 the Melhor Envio panel.
 
+## Sacolinha — pay for the items now, one freight for many purchases later
+
+Owner's spec, 2026-12-22. A customer can pay for a purchase's items only and
+leave them held in the store; later, on `/sacolinha`, they pick held items
+from any of their purchases and pay **one** freight to receive them together.
+Held items are kept 45 days from payment confirmation; whatever hasn't
+shipped by then goes back to stock and is refunded in full, with an email a
+week before. Code: `app/models/sacolinha.rb` (start there) and
+`app/models/sacolinha/`. All of it maps onto Solidus's own orders, shipments,
+payments and refunds — no parallel payment or stock path.
+
+**Held purchase = an ordinary order shipped with "Guardar na Sacolinha".**
+That is a `Spree::ShippingMethod` whose calculator is
+`Sacolinha::HoldCalculator` (R$ 0, offered only to logged-in customers and
+never on a dispatch), found by calculator, not name. Completing the order
+takes the stock like any order; it just isn't shipped
+(`Spree::Order#sacolinha_hold?`, scope `sacolinha_holds`). Two ways in, both
+with a round "?" (`shared/sacolinha/_help`, `help_tooltip_controller.js`)
+explaining the 45 days, the refund and the reminder:
+
+- the cart's **"Adicionar itens à Sacolinha"** (guests are sent to log in):
+  remembered per order in the session (`SacolinhaHoldRequest`), it hides the
+  delivery address (billing only) and skips the delivery step by selecting
+  the hold rate itself (`Sacolinha::RateChoice`);
+- **"Guardar na Sacolinha"** at the delivery step, listed last and apart from
+  the freights. `Sacolinha::ShippingRateSelector` (Solidus's
+  `shipping_rate_selector_class`) never pre-selects it — sorted by price it
+  would otherwise be the default.
+
+Card payments are only authorized at checkout and captured by hand on
+shipping, and a Stripe authorization dies in 7 days, so **a held purchase's
+card is captured at once** (`SacolinhaSubscriber` on `order_finalized` →
+`Sacolinha::CapturePaymentsJob`; owner's call). The 45 days start when the
+order becomes paid (`spree_orders.sacolinha_held_until`, set on
+`order_recalculated`): the capture for a card, Mercado Pago's confirmation for
+Pix/Boleto. The store's paid email says "guardar, não enviar".
+
+**`/sacolinha`** (`SacolinhasController`, bag icon `ri-shopping-bag-line`
+between cart and account — the project has no Lucide): a white section per
+purchase (`Sacolinha::Bag` decides what's listed and whether it can be
+picked: awaiting payment, in a dispatch awaiting freight, past its deadline),
+a checkbox per item and per purchase, "Adicionar todos", and an order summary
+that follows the picks (`sacolinha_controller.js`). The summary prices the
+freight for the picked items and a CEP (`Sacolinha::FreightEstimate`), with
+the same Melhor Envio request — hence the same cached quote — the checkout
+makes later (`MelhorEnvio::Quote.for_items`). A click on an item opens a
+`<dialog>` whose Turbo frame loads `#item`: photos (`photo_carousel_controller.js`),
+options, properties, description; nothing to buy.
+
+**A dispatch is an order too** (`spree_orders.sacolinha_dispatch`,
+`Sacolinha::Dispatch`, created by `SacolinhaDispatchesController`): its
+`sacolinha_dispatch_items` are the held line items it ships, its total is the
+freight. Two things about it look odd and are load-bearing:
+
+- **Its only line item is a hidden placeholder** (`Sacolinha::Setup.dispatch_variant`,
+  "Envio da Sacolinha", R$ 0, untracked stock, never available). Solidus only
+  checks out an order with a line item, and the held items can't be line
+  items again: their stock is already taken by their own orders, so a second
+  line would need it twice. The Melhor Envio quote of a dispatch's package
+  uses the held items instead (`Quote.package_items`), and every view and
+  email lists `Spree::Order#displayed_line_items` — the held items, each
+  "pago no pedido R…". `app/views/spree/order_mailer/confirm_email.*` are
+  copies of solidus_core 4.7.5's for that: re-copy when bumping it.
+- **It is checked out without touching the cart.** Solidus has one current
+  order per visitor, and checkout, payment and Stripe's 3D Secure return
+  (`SolidusStripe::IntentsController#after_confirmation`) all act on it. While
+  a dispatch's id is in the session, `SacolinhaDispatchCheckout` answers
+  `current_order` with it — in the checkout controllers and, through
+  `app/overrides/solidus_stripe_sacolinha_dispatch.rb`, Stripe's. The cart
+  still sees the cart: a dispatch is `frontend_viewable: false`, and Solidus
+  looks up (and merges on login) carts among frontend-viewable orders only.
+  Heading to checkout from the cart forgets the dispatch.
+
+The checkout pre-fills the shipping CEP priced on `/sacolinha` (the CEP lookup
+fills the rest) and skips the delivery step with the freight picked there,
+unless the address ends up at another CEP. Right before completing — before
+any payment is processed — `validate_line_item_availability` re-checks every
+held item under a row lock, the same lock expiry takes, so two dispatches (or
+a dispatch and the expiry) can't both take one item.
+
+**Shipping it.** solidus_admin 0.5 has no shipments screen: its order list
+opens the classic order page, so that is where the Sacolinha shows
+(`app/overrides/admin_order_sacolinha_panel.rb`): a held purchase says not to
+ship it and what became of each item; a dispatch lists what to pack and from
+which orders. Shipping the dispatch (the usual "Ship") ships the held units in
+their own orders too, in one carton with the dispatch's address and tracking
+number and no extra email (`Sacolinha::Dispatch.ship_held_items!`, on
+`carton_shipped`). The freight itself follows the normal card rule:
+authorized, captured by hand on shipping.
+
+**The 45 days** (`Sacolinha::Expiry`, `Sacolinha::ExpiryJob` daily at 9:00
+São Paulo, `config/recurring.yml`; in development `bin/rails sacolinha:expire`):
+a reminder email 7 days before (once — `sacolinha_reminded_at`), and at the
+deadline what's still held from a purchase goes back: its units are moved to
+a shipment of their own and that shipment cancelled (restocks), the units
+short-shipped (`Spree::OrderCancellations#short_ship`, which takes them off
+the order total, promotions included), and the credit that leaves is
+refunded to the payment under the reason "Sacolinha: prazo encerrado". That
+reason skips `RefundMailer`: `SacolinhaMailer#expired_email` says it all, and
+goes out before the refund is tried — a refused refund is retried on the next
+run while the order still owes credit. Items in a dispatch still waiting for
+its freight wait for it; if it's cancelled, the next run expires them.
+
+**Setup**: the hold method and the placeholder are created by
+`Sacolinha::Setup` — from the seed, and for existing databases from migration
+`20261222120100_set_up_sacolinha` (production seeds only once).
+
+**Not verified against real gateways**: paying a dispatch's freight with a
+Stripe card was exercised through the views and the `current_order` hand-off
+in specs, not against a Stripe sandbox; Pix/Boleto use the existing,
+sandbox-verified path. A dispatch whose items are taken in the instant
+between Stripe's confirmation and completion fails the re-check and leaves an
+authorization that lapses in 7 days, uncaptured. A held purchase's own "Ship"
+button is warned against in the panel, not disabled.
+
 ## Import duty / landed cost — the store pays it, so no checkout logic
 
 **Decided by the owner on 2026-11-17:** the store imports its stock and pays the

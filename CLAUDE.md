@@ -47,6 +47,7 @@ the app or the seed. Sandbox credentials are `APP_USR-...` from a test seller ac
 set -a; . ./.env; set +a
 bin/rails db:seed                                               # creates the "Pix" and "Boleto" payment methods
 bin/rails mercado_pago:sync                                     # dev has no recurring jobs: sync by hand
+bin/rails sacolinha:expire                                      # same for the Sacolinha's 45-day reminders/expiry
 ```
 
 Freight quotes go through Melhor Envio, from the same `.env` (`MELHOR_ENVIO_TOKEN`, a sandbox personal access
