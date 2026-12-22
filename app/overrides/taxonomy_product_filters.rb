@@ -26,7 +26,12 @@ module TaxonomyProductFilters
       # joins(:taxons) asks one joined row to match two different taxons at
       # once, so "Japão + Booster Box" silently returned nothing. Matching on
       # id keeps each dimension independent and combinable.
-      Spree::Product.where(id: Spree::Product.joins(:taxons).where(scope).select(:id))
+      #
+      # Read from the classifications, not from Spree::Product: Rails runs this
+      # block inside the page's own query, so a Spree::Product subquery would
+      # inherit its in_taxon condition and ask one row to be both "Cartas
+      # Avulsas" and "Japão" — every country came back empty on /cartas.
+      Spree::Product.where(id: Spree::Classification.joins(:taxon).where(scope).select(:product_id))
     end
   end
 
