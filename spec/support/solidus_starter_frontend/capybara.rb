@@ -36,3 +36,19 @@ Capybara.register_driver :selenium_chrome_headless_docker_friendly do |app|
   browser_options.args << '--no-sandbox'
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: browser_options)
 end
+
+# Chromedriver sometimes reports an element left over from a page Turbo just
+# replaced as an "unknown error: ... Node with given id does not belong to the
+# document" instead of a stale element reference. Capybara retries the latter
+# (the element is looked up again until the wait runs out) but gave up on the
+# former at once: the cart's quantity-promotion spec failed that way, once,
+# while checking a node's visibility right after a cart update re-rendered the
+# page (2026-12-22). Treated as the stale reference it is.
+module RetryDetachedChromeNodes
+  DETACHED_NODE = "does not belong to the document"
+
+  def catch_error?(error, errors = nil)
+    super || (error.is_a?(::Selenium::WebDriver::Error::UnknownError) && error.message.include?(DETACHED_NODE))
+  end
+end
+Capybara::Node::Base.prepend(RetryDetachedChromeNodes)
