@@ -89,6 +89,9 @@
         label: "Detalhes do item"
         close: "Fechar"
         loading: "Carregando…"
+      account:
+        held: "Na Sacolinha"
+        dispatch: "Envio da Sacolinha"
       order_notice:
         held: "Os itens deste pedido estão guardados na sua Sacolinha até %{date}. Peça o envio quando quiser, junto com outras compras."
         awaiting_payment: "Assim que o pagamento for confirmado, os itens deste pedido ficam guardados na sua Sacolinha por 45 dias."

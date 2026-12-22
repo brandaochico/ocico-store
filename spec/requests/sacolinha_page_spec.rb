@@ -167,4 +167,31 @@ RSpec.describe "The Sacolinha page", type: :request do
       expect(notice.at_css("a")["href"]).to eq(sacolinha_path)
     end
   end
+
+  describe "the account's order list" do
+    before { sign_in(user) }
+
+    it "says a held purchase is in the Sacolinha, and which orders are its shipments" do
+      held = create_held_order(user:)
+      dispatch = create(:completed_order_with_totals, user:, sacolinha_dispatch: true)
+
+      get account_path
+
+      rows = Nokogiri::HTML(response.body).css("tbody tr").to_h { [ _1.at_css("a").text.strip, _1 ] }
+      expect(rows[held.number].at_css("a.badge-sacolinha")).to have_attributes(text: "Na Sacolinha")
+      expect(rows[held.number].at_css("a.badge-sacolinha")["href"]).to eq(sacolinha_path)
+      expect(rows[dispatch.number].text).to include("Envio da Sacolinha")
+    end
+
+    it "stops saying so once nothing is left in the bag from it" do
+      held = create_held_order(user:)
+      dispatch = create(:completed_order_with_totals, user:, sacolinha_dispatch: true)
+      dispatch.sacolinha_dispatch_items.create!(line_item: held.line_items.first)
+      create(:payment, order: dispatch, amount: dispatch.total, state: "completed")
+
+      get account_path
+
+      expect(response.body).not_to include("badge-sacolinha")
+    end
+  end
 end

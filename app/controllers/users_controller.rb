@@ -8,6 +8,8 @@ class UsersController < StoreController
   def show
     load_object
     @orders = @user.orders.complete.order("completed_at desc")
+    # Purchases with items still in the Sacolinha, marked so in the list.
+    @sacolinha_order_ids = Sacolinha::Bag.new(@user).groups.map { |group| group.order.id }
   end
 
   def create
