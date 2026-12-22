@@ -244,20 +244,13 @@
                               the awning band. */
   .shop-header {
     --awning-height: 1.125rem;
-    --scallop-width: 2.25rem;
     --header-gap: 0.125rem;
     --header-padding-bottom: 0.3125rem;
     @apply relative rounded-b-[1.75rem] md:rounded-b-[2rem];
     box-shadow: 0 16px 32px -12px rgb(21 20 19 / 0.2);
   }
-  @media (width >= theme(--breakpoint-md)) {
-    .shop-header {
-      --scallop-width: 3.5rem;
-    }
-  }
   @media (width >= theme(--breakpoint-lg)) {
     .shop-header {
-      --scallop-width: 8rem;
       --awning-height: 1.5rem;
       --header-padding-bottom: 0.375rem;
     }
@@ -276,20 +269,16 @@
     border-radius: inherit;
   }
 
-  /* Each mask tile is one full stripe wide: --scallop-width, narrower on
-     phones and tablets so the shorter band still shows about a dozen round
-     scallops instead of three squashed ones. The stripes alternate primary and
-     white (white rather than the chrome's own off-white background, so both
-     colors of scallop stay visible against
-     it instead of one blending away). Wide tiles so each scallop reads as a
-     broad rounded dome rather than a tall stretched spike, at any band height. Each tile's opaque area is the
-     lower half of an ellipse centered at the tile's TOP-middle, sized half
-     the stripe width horizontally and 100% of the band's own height
-     vertically: full width at y=0, narrowing to a point at y=100%. That draws
-     a hanging scallop (dome shape) rather than a bite taken out of one —
-     adjacent tiles' domes meet exactly at each shared seam, and the dome
-     stretches to fill whatever height the band is given (an ellipse rather
-     than a circle, since the band's height changes with the breakpoint). The mask tiles independently of the header's width, so
+  /* Each mask tile is one full stripe wide: --scallop-width, always twice the
+     band's height, so every scallop is a true half circle and a shorter band
+     gets more of them instead of stretched ones. The stripes alternate primary
+     and white (white rather than the chrome's own off-white background, so both
+     colors of scallop stay visible against it instead of one blending away).
+     Each tile's opaque area is the lower half of a circle centered at the
+     tile's TOP-middle: full width at y=0, narrowing to a point at y=100%. That
+     draws a hanging scallop (dome shape) rather than a bite taken out of one,
+     and adjacent tiles' domes meet exactly at each shared seam.
+     The mask tiles independently of the header's width, so
      this never needs a fixed-size image asset regardless of viewport.
      filter: drop-shadow (not box-shadow) because box-shadow follows the
      element's rectangular border box, ignoring the mask — it would draw a
@@ -298,6 +287,7 @@
   .shop-header__awning {
     position: absolute;
     inset: 0 0 auto 0;
+    --scallop-width: calc(2 * var(--awning-height));
     height: var(--awning-height);
     background-image: repeating-linear-gradient(
       90deg,
