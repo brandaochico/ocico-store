@@ -20,10 +20,27 @@ module MelhorEnvio
     SUCCESS_TTL = 30.minutes
     FAILURE_TTL = 1.minute
 
+    # One unit of something to ship: its variant (for the measurements), how
+    # many, and the price each was sold at (the declared value).
+    Item = Data.define(:variant, :quantity, :price)
+
     def self.for(package, config: Rails.application.config.x.melhor_envio)
+      for_items(
+        from: package.stock_location,
+        to: package.shipment&.order&.ship_address&.zipcode,
+        items: package_items(package),
+        config:
+      )
+    end
+
+    # A quote outside checkout: the Sacolinha's order summary prices the
+    # freight of held items before any order exists (Sacolinha::FreightEstimate).
+    # The same items give the same request — and the same cached quote — as
+    # the dispatch's checkout does later.
+    def self.for_items(from:, to:, items:, config: Rails.application.config.x.melhor_envio)
       return new(status: :unconfigured) if config[:token].blank?
 
-      request = build_request(package)
+      request = build_request(from, to, items)
       return new(status: :failed) unless request
 
       key = cache_key(request)
@@ -32,21 +49,36 @@ module MelhorEnvio
       end
     end
 
+    # What a package ships. A Sacolinha dispatch's package holds only its
+    # placeholder line (Sacolinha::Setup.dispatch_variant): what actually
+    # ships are the held items it was created for.
+    def self.package_items(package)
+      order = package.shipment&.order
+      return line_item_items(order.sacolinha_items) if order&.sacolinha_dispatch?
+
+      package.contents.map do |item|
+        Item.new(variant: item.variant, quantity: item.quantity, price: item.line_item.price)
+      end
+    end
+
+    def self.line_item_items(line_items)
+      line_items.map { |line_item| Item.new(variant: line_item.variant, quantity: line_item.quantity, price: line_item.price) }
+    end
+
     def self.cache
       @cache ||= ActiveSupport::Cache::MemoryStore.new(size: 4.megabytes)
     end
 
-    def self.build_request(package)
-      from = package.stock_location&.zipcode
-      to = package.shipment&.order&.ship_address&.zipcode
+    def self.build_request(stock_location, to, items)
+      from = stock_location&.zipcode
 
       if from.blank?
-        Rails.logger.warn("[MelhorEnvio] stock location #{package.stock_location&.name.inspect} has no CEP; can't quote freight")
+        Rails.logger.warn("[MelhorEnvio] stock location #{stock_location&.name.inspect} has no CEP; can't quote freight")
         return
       end
-      return if to.blank?
+      return if to.blank? || items.empty?
 
-      products = package.contents.group_by(&:variant).map do |variant, items|
+      products = items.group_by(&:variant).map do |variant, variant_items|
         dimensions = PackageDimensions.for(variant)
         {
           id: variant.id.to_s,
@@ -56,8 +88,8 @@ module MelhorEnvio
           weight: dimensions.weight,
           # Per unit; Melhor Envio multiplies by quantity. Declared value is
           # what the carrier insures, and caps which services can take it.
-          insurance_value: items.first.line_item.price.to_f.round(2),
-          quantity: items.sum(&:quantity)
+          insurance_value: variant_items.first.price.to_f.round(2),
+          quantity: variant_items.sum(&:quantity)
         }
       end
 
@@ -101,7 +133,7 @@ module MelhorEnvio
       end.index_by(&:service_id)
     end
 
-    private_class_method :build_request, :cache_key, :fetch, :failed, :parse
+    private_class_method :build_request, :package_items, :cache_key, :fetch, :failed, :parse
 
     attr_reader :status
 
