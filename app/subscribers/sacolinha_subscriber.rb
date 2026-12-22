@@ -9,11 +9,13 @@
 # - The 45 days start once the purchase is paid, which for a card is that
 #   capture and for Pix/Boleto Mercado Pago's confirmation: both recalculate
 #   the order.
+# - A dispatch shipped ships the held items in it, in their own orders.
 class SacolinhaSubscriber
   include Omnes::Subscriber
 
   handle :order_finalized, with: :order_finalized, id: :sacolinha_order_finalized
   handle :order_recalculated, with: :order_recalculated, id: :sacolinha_order_recalculated
+  handle :carton_shipped, with: :carton_shipped, id: :sacolinha_carton_shipped
 
   def order_finalized(event)
     order = event[:order]
@@ -21,6 +23,12 @@ class SacolinhaSubscriber
 
     order.start_sacolinha_hold!
     Sacolinha::CapturePaymentsJob.perform_later(order) if Sacolinha::CapturePaymentsJob.capturable(order).any?
+  end
+
+  # A dispatch shipped: so did the held items in it (Sacolinha::Dispatch.ship_held_items!).
+  def carton_shipped(event)
+    carton = event[:carton]
+    carton.orders.select(&:sacolinha_dispatch?).each { |order| Sacolinha::Dispatch.ship_held_items!(order, carton) }
   end
 
   def order_recalculated(event)

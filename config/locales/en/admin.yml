@@ -60,6 +60,22 @@ en:
   admin:
     sacolinha:
       hold_calculator_description: "Sacolinha: hold without shipping (freight paid later, on the consolidated shipment)"
+      panel:
+        hold_title: "Sacolinha: held purchase. Do NOT ship this order."
+        held_until: "Its items are held until %{date}. They ship in a Sacolinha shipment once the customer pays its freight; whatever is left then goes back to stock, refunded automatically."
+        awaiting_payment: "Awaiting payment: the 45 days start once it's confirmed."
+        dispatch_title: "Sacolinha shipment"
+        dispatch_instructions: "Pack these held items (from each order they were held in) and ship them in this order. Marking this shipment shipped also marks them shipped in their own orders."
+        item: "Item"
+        quantity: "Qty"
+        status: "Status"
+        held_in: "Held in order"
+        statuses:
+          held: "Held"
+          dispatch_unpaid: "In a shipment awaiting its freight:"
+          dispatch_paid: "In a paid shipment (to pack):"
+          shipped: "Shipped"
+          returned: "Back in stock (expired, refunded)"
     collection:
       title: "Collections"
       new: "New Collection"

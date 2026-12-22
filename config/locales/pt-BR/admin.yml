@@ -109,6 +109,22 @@
       fallback_calculator_description: "Melhor Envio: frete reserva (quando a cotação falha)"
     sacolinha:
       hold_calculator_description: "Sacolinha: guardar sem enviar (frete pago depois, no envio consolidado)"
+      panel:
+        hold_title: "Sacolinha: compra guardada. NÃO envie este pedido."
+        held_until: "Os itens ficam guardados até %{date}. Saem num envio da Sacolinha quando o cliente pagar o frete; o que sobrar depois disso volta ao estoque com reembolso automático."
+        awaiting_payment: "Aguardando o pagamento: os 45 dias começam quando ele for confirmado."
+        dispatch_title: "Envio da Sacolinha"
+        dispatch_instructions: "Embale estes itens guardados (de cada pedido de origem) e envie neste pedido. Ao marcar este envio como enviado, os itens também ficam enviados nos pedidos de origem."
+        item: "Item"
+        quantity: "Qtd."
+        status: "Situação"
+        held_in: "Guardado no pedido"
+        statuses:
+          held: "Guardado"
+          dispatch_unpaid: "No envio (frete ainda não pago):"
+          dispatch_paid: "No envio pago (embalar):"
+          shipped: "Enviado"
+          returned: "Voltou ao estoque (prazo encerrado, reembolsado)"
     mercado_pago:
       order_id: "Order no Mercado Pago"
       payment_id: "Pagamento no Mercado Pago"

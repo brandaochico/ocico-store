@@ -1,0 +1,68 @@
+<%# The Sacolinha's panel on an order's admin page (app/overrides/admin_order_sacolinha_panel.rb). %>
+<% if @order.sacolinha_dispatch? %>
+  <div class="alert alert-info sacolinha-admin-panel" data-hook="sacolinha_dispatch_panel">
+    <strong><%= t("admin.sacolinha.panel.dispatch_title") %></strong>
+    <p><%= t("admin.sacolinha.panel.dispatch_instructions") %></p>
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th><%= t("admin.sacolinha.panel.item") %></th>
+          <th><%= t("admin.sacolinha.panel.quantity") %></th>
+          <th><%= t("admin.sacolinha.panel.held_in") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @order.displayed_line_items.each do |line_item| %>
+          <tr>
+            <td><%= line_item.variant.descriptive_name %></td>
+            <td><%= line_item.quantity %></td>
+            <td><%= link_to line_item.order.number, spree.edit_admin_order_path(line_item.order) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% elsif @order.completed? && @order.sacolinha_hold? %>
+  <% dispatches = Sacolinha::DispatchItem.active.where(line_item_id: @order.line_item_ids).includes(:dispatch_order).index_by(&:line_item_id) %>
+  <div class="alert alert-warning sacolinha-admin-panel" data-hook="sacolinha_hold_panel">
+    <strong><%= t("admin.sacolinha.panel.hold_title") %></strong>
+    <p>
+      <% if @order.sacolinha_held_until %>
+        <%= t("admin.sacolinha.panel.held_until", date: l(@order.sacolinha_held_until.to_date)) %>
+      <% else %>
+        <%= t("admin.sacolinha.panel.awaiting_payment") %>
+      <% end %>
+    </p>
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th><%= t("admin.sacolinha.panel.item") %></th>
+          <th><%= t("admin.sacolinha.panel.quantity") %></th>
+          <th><%= t("admin.sacolinha.panel.status") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @order.line_items.includes(:inventory_units, variant: :product).each do |line_item| %>
+          <% states = line_item.inventory_units.map(&:state).uniq %>
+          <% dispatch = dispatches[line_item.id]&.dispatch_order %>
+          <tr>
+            <td><%= line_item.variant.descriptive_name %></td>
+            <td><%= line_item.quantity %></td>
+            <td>
+              <% if states == [ "shipped" ] %>
+                <%= t("admin.sacolinha.panel.statuses.shipped") %>
+              <% elsif states == [ "canceled" ] %>
+                <%= t("admin.sacolinha.panel.statuses.returned") %>
+              <% elsif dispatch %>
+                <%= t(dispatch.paid? ? "admin.sacolinha.panel.statuses.dispatch_paid" : "admin.sacolinha.panel.statuses.dispatch_unpaid") %>
+                <%= link_to dispatch.number, spree.edit_admin_order_path(dispatch) %>
+              <% else %>
+                <%= t("admin.sacolinha.panel.statuses.held") %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

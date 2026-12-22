@@ -42,6 +42,28 @@ module Sacolinha
       order
     end
 
+    # When the dispatch's package ships (the admin's "Ship", SacolinhaSubscriber
+    # on carton_shipped), its held items ship too, in their own orders: to the
+    # dispatch's address, with its carrier and tracking number, without the
+    # shipment email (the dispatch's is the one the customer gets). Their
+    # shipments become "shipped" once nothing in them is left to ship.
+    def ship_held_items!(order, carton)
+      units = Spree::InventoryUnit.where(line_item_id: order.sacolinha_item_ids, state: "on_hand")
+        .includes(:shipment, line_item: :order).to_a
+
+      units.group_by { |unit| unit.line_item.order }.each do |held_order, held_units|
+        held_order.shipping.ship(
+          inventory_units: held_units,
+          stock_location: held_units.first.shipment.stock_location,
+          address: order.ship_address,
+          shipping_method: carton.shipping_method,
+          external_number: carton.external_number,
+          tracking_number: carton.tracking,
+          suppress_mailer: true
+        )
+      end
+    end
+
     # Before completing: every item still held and free, the line items
     # locked so two dispatches completing at once can't both take one.
     def lock_items_available(order)
