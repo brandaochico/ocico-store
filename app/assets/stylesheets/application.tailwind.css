@@ -221,8 +221,8 @@
 @layer components {
   /* Shop-front header shell: flush with the top of the page but inset from
      the viewport's sides, square on top and rounded only at the bottom corners, with a
-     shadow below. Below the 3xl breakpoint (phones to notebooks) it is half as
-     tall as on large monitors: 57px, 72px from lg, 144px from 3xl. The
+     shadow below. Below the 3xl breakpoint (phones to notebooks) it is
+     shorter than on large monitors: 57px, 72px from lg, 100px from 3xl. The
      spacing that makes that up is in the custom properties on .shop-header; the
      logo's and the nav's sizes follow the same breakpoints in the markup.
      Only the top edge is dressed up as a striped awning; the header's
@@ -272,10 +272,10 @@
   }
   @media (width >= theme(--breakpoint-3xl)) {
     .shop-header {
-      --awning-height: 4rem;
-      --scallop-width: 8rem;
-      --header-gap: 0.5rem;
-      --header-padding-bottom: 1rem;
+      --awning-height: 2.75rem;
+      --scallop-width: 6rem;
+      --header-gap: 0.25rem;
+      --header-padding-bottom: 0.5rem;
     }
   }
 
@@ -287,7 +287,7 @@
 
   /* Each mask tile is one full stripe wide: --scallop-width, set per
      breakpoint next to the band's height. Twice the height is a true half
-     circle (phones, large monitors); in between it is up to 2.7 times, a
+     circle (phones); on wider screens it is up to 2.7 times, a
      balance the owner asked for: much wider looks stretched, a true half circle
      there makes too many of them. The stripes alternate primary
      and white (white rather than the chrome's own off-white background, so both

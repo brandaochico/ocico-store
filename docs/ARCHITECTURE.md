@@ -201,7 +201,7 @@ page title does.
 
 The header sits flush with the top of the page, inset 1rem from the sides (capped
 just wider than the content on large monitors), with square top corners and rounded bottom ones. Below `3xl` (1536px: phones to notebooks) it
-is half height — 72px on `lg`, 57px on phones and tablets, against 144px on
+is shorter — 72px on `lg`, 57px on phones and tablets, against 100px on
 large monitors — with a shorter awning, a smaller logo and a 14px nav. The
 heights and the scallops' width are custom properties on `.shop-header`; keep
 the width between 2 and about 2.7 times the awning's height, since wider looks
