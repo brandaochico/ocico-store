@@ -1,0 +1,13 @@
+<%= t(".greeting") %>
+
+<%= t(".intro", number: @order.number, date: @held_until) %>
+
+<% @line_items.each do |item| %>
+- <%= item.quantity %> × <%= item.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>
+<% end %>
+
+<%= t(".what_then") %>
+
+<%= t(".open_sacolinha") %>: <%= @sacolinha_link %>
+
+<%= t(".questions") %>

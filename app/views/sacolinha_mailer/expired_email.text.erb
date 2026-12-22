@@ -1,0 +1,13 @@
+<%= t(".greeting") %>
+
+<%= t(".intro", number: @order.number) %>
+
+<% @line_items.each do |item| %>
+- <%= item.quantity %> × <%= item.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>
+<% end %>
+
+<%= t(".refund", amount: @amount) %>
+
+<%= t(".timing") %>
+
+<%= t(".questions") %>

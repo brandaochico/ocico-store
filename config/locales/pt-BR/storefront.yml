@@ -195,6 +195,23 @@
       view_order: "Ver pedido"
       questions: "Dúvidas? É só responder este e-mail."
 
+  # SacolinhaMailer (app/mailers/sacolinha_mailer.rb) — the 45-day limit.
+  sacolinha_mailer:
+    reminder_email:
+      subject: "Sua Sacolinha: itens guardados até %{date}"
+      greeting: "Olá,"
+      intro: "Faltam 7 dias: os itens abaixo, do seu pedido #%{number}, ficam guardados na sua Sacolinha até %{date}."
+      what_then: "Para recebê-los, peça o envio (e pague o frete) até essa data. Depois disso, eles voltam para a loja e você recebe o reembolso integral do que pagou por eles."
+      open_sacolinha: "Abrir minha Sacolinha"
+      questions: "Dúvidas? É só responder este e-mail."
+    expired_email:
+      subject: "Sacolinha: itens do pedido #%{number} reembolsados"
+      greeting: "Olá,"
+      intro: "O prazo de 45 dias da sua Sacolinha acabou sem o envio destes itens do pedido #%{number}, que voltaram para a loja:"
+      refund: "Pedimos o reembolso integral do que você pagou por eles, %{amount}, pela mesma forma de pagamento usada na compra."
+      timing: "O prazo para o valor aparecer depende do seu banco ou da operadora do cartão."
+      questions: "Dúvidas? É só responder este e-mail."
+
   # Kaminari's pagination (app/views/kaminari) — its own keys, outside storefront:.
   views:
     pagination:

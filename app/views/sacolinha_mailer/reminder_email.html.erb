@@ -1,0 +1,17 @@
+<table>
+  <tr>
+    <td>
+      <p class="lede"><%= t(".greeting") %></p>
+      <p><%= t(".intro", number: @order.number, date: @held_until) %></p>
+      <ul>
+        <% @line_items.each do |item| %>
+          <li><%= item.quantity %> × <%= item.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %></li>
+        <% end %>
+      </ul>
+      <p><%= t(".what_then") %></p>
+      <p><%= link_to t(".open_sacolinha"), @sacolinha_link %></p>
+      <p><%= t(".questions") %></p>
+    </td>
+    <td class="expander"></td>
+  </tr>
+</table>

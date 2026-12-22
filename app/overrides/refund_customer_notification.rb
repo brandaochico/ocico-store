@@ -18,7 +18,8 @@ module RefundCustomerNotification
 
   def refund_just_processed?
     saved_change_to_transaction_id? && transaction_id.present? &&
-      reimbursement_id.nil? # returns already get Spree's reimbursement email
+      reimbursement_id.nil? && # returns already get Spree's reimbursement email
+      reason&.name != Sacolinha::Expiry::REFUND_REASON # so does the Sacolinha's expiry (SacolinhaMailer)
   end
 
   def notify_customer_of_refund

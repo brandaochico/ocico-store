@@ -15,6 +15,12 @@ production:
     class: MercadoPago::SyncPendingPaymentsJob
     schedule: every 15 minutes
 
+  # The Sacolinha's 45-day limit: reminders, then returning to stock with a
+  # refund — see Sacolinha::Expiry.
+  sacolinha_expiry:
+    class: Sacolinha::ExpiryJob
+    schedule: every day at 9am America/Sao_Paulo
+
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
