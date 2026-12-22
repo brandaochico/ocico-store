@@ -72,6 +72,7 @@ end
 get "/sacolinha", to: "sacolinhas#show", as: :sacolinha
 get "/sacolinha/frete", to: "sacolinhas#freight", as: :sacolinha_freight
 get "/sacolinha/itens/:id", to: "sacolinhas#item", as: :sacolinha_item
+post "/sacolinha/envio", to: "sacolinha_dispatches#create", as: :sacolinha_dispatch
 
 # Listed separately from the taxon routes because it is a page about the
 # collections themselves, not a product listing filtered by one.

@@ -4,6 +4,8 @@
       <p class="lede"><%= t(".paid", number: @order.number, total: @order.display_total) %></p>
       <% if @held %>
         <p><strong><%= t(".held") %></strong></p>
+      <% elsif @dispatch %>
+        <p><strong><%= t(".dispatch") %></strong></p>
       <% end %>
       <% if @payment %>
         <p>
@@ -17,10 +19,10 @@
       </p>
       <p><strong><%= t(".items") %>:</strong></p>
       <ul>
-        <% @order.line_items.each do |item| %>
+        <% @order.displayed_line_items.each do |item| %>
           <li>
             <%= item.quantity %> × <%= item.variant.product.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>:
-            <%= item.display_amount %>
+            <%= @dispatch ? t(".from_order", number: item.order.number) : item.display_amount %>
           </li>
         <% end %>
       </ul>

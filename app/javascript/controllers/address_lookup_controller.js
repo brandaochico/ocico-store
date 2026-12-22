@@ -9,6 +9,10 @@ export default class extends Controller {
 
   connect() {
     this.countryChanged()
+    // A CEP the server filled in with nothing else yet (the Sacolinha's
+    // dispatch, from the CEP its freight was priced for): look it up now,
+    // without moving the focus away from the top of the form.
+    if (this.isBrazil() && this.zipcodeTarget.value && !this.streetTarget.value) this.zipcodeChanged({ focus: false })
   }
 
   countryChanged() {
@@ -19,7 +23,7 @@ export default class extends Controller {
     if (!brazilian) this.hideMessage()
   }
 
-  zipcodeChanged() {
+  zipcodeChanged({ focus = true } = {}) {
     if (!this.isBrazil()) return
 
     const digits = this.zipcodeTarget.value.replace(/\D/g, "").slice(0, 8)
@@ -27,14 +31,14 @@ export default class extends Controller {
 
     if (digits.length === 8 && digits !== this.lastLookup) {
       this.lastLookup = digits
-      this.lookup(digits)
+      this.lookup(digits, { focus })
     } else if (digits.length < 8) {
       this.lastLookup = null
       this.hideMessage()
     }
   }
 
-  async lookup(cep) {
+  async lookup(cep, { focus = true } = {}) {
     this.abortController?.abort()
     this.abortController = new AbortController()
     const timeout = setTimeout(() => this.abortController.abort(), 5000)
@@ -57,8 +61,10 @@ export default class extends Controller {
       this.fill(this.cityTarget, data.localidade)
       this.selectState(data.uf)
 
-      const next = this.streetTarget.value ? this.numberTarget : this.streetTarget
-      next.focus()
+      if (focus) {
+        const next = this.streetTarget.value ? this.numberTarget : this.streetTarget
+        next.focus()
+      }
     } catch {
       // Offline, slow or blocked: the customer just types the address in.
     } finally {

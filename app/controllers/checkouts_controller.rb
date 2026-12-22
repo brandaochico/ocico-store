@@ -67,16 +67,26 @@ class CheckoutsController < CheckoutBaseController
     @order.sacolinha_hold? ? request_sacolinha_hold(@order) : forget_sacolinha_hold
   end
 
-  # Asked for in the cart: no freight to choose, straight on to payment. The
-  # delivery step stays reachable from the progress bar.
+  # The freight was already chosen — "Guardar na Sacolinha" from the cart, or
+  # a dispatch's on /sacolinha — so straight on to payment. The delivery step
+  # stays reachable from the progress bar. A dispatch whose address ended up
+  # at another CEP than the one priced stops there, to show the new prices.
   def skip_delivery_for_sacolinha
-    return unless @order.delivery? && sacolinha_hold_requested?
+    return unless @order.delivery?
 
-    @order.next if Sacolinha::Hold.select!(@order)
+    if @order.sacolinha_dispatch?
+      choice = sacolinha_dispatch_choice
+      return unless choice["shipping_method_id"] && choice["zipcode"] == Sacolinha.normalize_cep(@order.ship_address&.zipcode)
+
+      @order.next if Sacolinha::RateChoice.shipping_method!(@order, choice["shipping_method_id"])
+    elsif sacolinha_hold_requested?
+      @order.next if Sacolinha::RateChoice.hold!(@order)
+    end
   end
 
   def finalize_order
     forget_sacolinha_hold
+    forget_sacolinha_dispatch if @order.sacolinha_dispatch?
     @current_order = nil
     set_successful_flash_notice
     redirect_to completion_route
@@ -159,6 +169,18 @@ class CheckoutsController < CheckoutBaseController
     # of setting that; but if he doesn't, we need to build an empty one here
     @order.bill_address ||= Spree::Address.build_default
     @order.ship_address ||= Spree::Address.build_default if @order.checkout_steps.include?("delivery")
+    prefill_sacolinha_dispatch_cep
+  end
+
+  # A dispatch ships to the CEP its freight was priced for on /sacolinha:
+  # the form starts from it (the CEP lookup fills in the rest) unless the
+  # address on file already is there.
+  def prefill_sacolinha_dispatch_cep
+    zipcode = sacolinha_dispatch_choice["zipcode"]
+    return unless request.get? && @order.sacolinha_dispatch? && zipcode
+    return if @order.ship_address&.zipcode == zipcode
+
+    @order.ship_address = Spree::Address.build_default(zipcode:)
   end
 
   def before_delivery

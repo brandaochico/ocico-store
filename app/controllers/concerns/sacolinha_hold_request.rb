@@ -3,7 +3,7 @@
 # "Adicionar itens à Sacolinha" in the cart: the customer asked to hold this
 # order rather than ship it. Remembered for the session, per order, so the
 # checkout can skip the freight step (it picks "Guardar na Sacolinha" itself,
-# Sacolinha::Hold) and ask for the billing address only. The checkout's own
+# Sacolinha::RateChoice) and ask for the billing address only. The checkout's own
 # button, or picking a freight at the delivery step, forgets it.
 module SacolinhaHoldRequest
   extend ActiveSupport::Concern

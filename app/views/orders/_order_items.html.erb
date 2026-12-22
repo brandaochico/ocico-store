@@ -9,7 +9,8 @@
 %>
 
 <section class="<%= class_names %>">
-  <% order.line_items.each do |item| %>
-    <%= render 'orders/order_item', item: item %>
+  <%# A Sacolinha dispatch lists the held items it ships, each paid in its own order. %>
+  <% order.displayed_line_items.each do |item| %>
+    <%= render 'orders/order_item', item: item, paid_in: (item.order if order.sacolinha_dispatch?) %>
   <% end %>
 </section>

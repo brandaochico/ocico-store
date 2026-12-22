@@ -18,6 +18,9 @@
       address_note: "Compra para a Sacolinha: nada é enviado agora. O endereço de entrega você informa quando pedir o envio dos itens guardados."
       hold_option_hint: "Pague só os itens agora e o frete depois, num envio só com outras compras."
       summary_label: "Sacolinha"
+      paid_in: "pago no pedido %{number}"
+      items_paid: "Já pagos"
+      items_unavailable: "Algum item escolhido não está mais disponível na sua Sacolinha (pode ter entrado em outro envio ou passado do prazo). Confira e escolha de novo."
     address:
       cep_not_found: "CEP não encontrado. Confira o número ou preencha o endereço manualmente."
       complement_placeholder: "Apto, bloco, sala… (opcional)"

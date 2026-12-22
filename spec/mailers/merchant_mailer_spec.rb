@@ -68,4 +68,31 @@ RSpec.describe MerchantMailer do
       expect(text).to include("Cartão capturado automaticamente")
     end
   end
+
+  context "with a Sacolinha dispatch" do
+    require Rails.root.join("spec/support/sacolinha")
+    include SacolinhaSpecHelpers
+
+    let(:held) { create_held_order(user: create(:user), store:, line_items_count: 2) }
+    let(:order) do
+      create(:completed_order_with_totals, store:, user: held.user, sacolinha_dispatch: true).tap do |dispatch|
+        held.line_items.each { |item| dispatch.sacolinha_dispatch_items.create!(line_item: item) }
+      end
+    end
+
+    before { create(:payment, order:, state: "pending", amount: order.total) }
+
+    it "lists the held items to pack, each from its own order, and where to send them" do
+      expect(mail.subject).to eq("Envio da Sacolinha pago ##{order.number} (#{order.display_total})")
+      expect(text).to include("Envio da Sacolinha: o cliente pagou o frete")
+      held.line_items.each do |item|
+        expect(text).to include("- #{item.quantity} × #{item.variant.product.name}", "guardado no pedido #{held.number}")
+      end
+      expect(text).to include(order.ship_address.zipcode)
+    end
+
+    it "keeps the usual capture reminder: the freight is captured on shipping" do
+      expect(text).to include("Cartão autorizado, ainda não cobrado")
+    end
+  end
 end

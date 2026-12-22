@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class CheckoutBaseController < StoreController
+  # During a Sacolinha dispatch's checkout, the order checked out is the
+  # dispatch, not the cart.
+  include SacolinhaDispatchCheckout
+
   before_action :load_order
   around_action :lock_order
 

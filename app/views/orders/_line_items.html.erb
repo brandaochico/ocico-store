@@ -13,7 +13,7 @@
 <dl class="<%= class_names %>" id="line-items">
   <div class="<%= line_class_names %>">
     <dt><%= t('spree.subtotal') %></dt>
-    <dd><%= order.display_item_total.to_html %></dd>
+    <dd><%= order.sacolinha_dispatch? ? t('checkout.sacolinha.items_paid') : order.display_item_total.to_html %></dd>
   </div>
 
   <% if order.line_item_adjustments.exists? %>

@@ -1,6 +1,8 @@
 <%= t(".paid", number: @order.number, total: @order.display_total) %>
 <% if @held %>
 <%= t(".held") %>
+<% elsif @dispatch %>
+<%= t(".dispatch") %>
 <% end %>
 <% if @payment %>
 <%= t(".payment_method", method: @payment.payment_method.name) %>
@@ -14,8 +16,8 @@
 <%= t(".customer") %>: <%= [ @address&.name, @order.email, @address&.phone ].compact_blank.join(" · ") %>
 
 <%= t(".items") %>:
-<% @order.line_items.each do |item| %>
-- <%= item.quantity %> × <%= item.variant.product.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>: <%= item.display_amount %>
+<% @order.displayed_line_items.each do |item| %>
+- <%= item.quantity %> × <%= item.variant.product.name %><%= " (#{item.variant.options_text})" if item.variant.options_text.present? %>: <%= @dispatch ? t(".from_order", number: item.order.number) : item.display_amount %>
 <% end %>
 
 <% unless @held %>

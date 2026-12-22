@@ -4,6 +4,9 @@
   # on the address step the summary shows the items' value only, never a total
   # that would leave freight out.
   shipping_chosen = order.state != "address" && order.shipments.any?
+  # A Sacolinha dispatch: its items were paid for in their own orders, and
+  # what's paid here is the freight. Its items show at every step.
+  dispatch = order.sacolinha_dispatch?
 %>
 
 <section class="checkout-summary info-card" id="checkout-summary">
@@ -11,21 +14,26 @@
     <%= t('spree.order_summary') %>
   </h2>
 
-  <% if order.state == 'payment' %>
+  <% if order.state == 'payment' && !dispatch %>
     <div class="mb-6">
       <%= render 'orders/coupon_code' %>
     </div>
   <% end %>
 
-  <% if order.state == 'address' %>
+  <% if order.state == 'address' || dispatch %>
     <ul class="checkout-summary__items flex flex-col gap-y-3 px-3 pb-6 mb-3 border-b-[1px] border-b-gray-200">
-      <% order.line_items.includes(variant: :product).each do |line_item| %>
+      <% order.displayed_line_items.includes(variant: :product).each do |line_item| %>
         <li class="flex items-start justify-between gap-x-4">
           <div class="flex flex-col">
             <span class="font-sans-md text-body-sm"><%= line_item.name %></span>
-            <span class="text-body-xs text-gray-500 dark:text-sand"><%= t('checkout.summary.quantity', count: line_item.quantity) %></span>
+            <span class="text-body-xs text-gray-500 dark:text-sand">
+              <%= t('checkout.summary.quantity', count: line_item.quantity) %>
+              <% if dispatch %>· <%= t('checkout.sacolinha.paid_in', number: line_item.order.number) %><% end %>
+            </span>
           </div>
-          <span class="shrink-0 text-body-sm"><%= line_item.display_amount.to_html %></span>
+          <% unless dispatch %>
+            <span class="shrink-0 text-body-sm"><%= line_item.display_amount.to_html %></span>
+          <% end %>
         </li>
       <% end %>
     </ul>
@@ -35,7 +43,7 @@
     <div class="<%= 'pb-7 border-b-[1px] border-b-gray-200' if shipping_chosen %>">
       <div class="checkout-summary__entry <%= dl_classes %>" id="item-total">
         <dt><%= t('checkout.summary.items_value') %>:</dt>
-        <dd><%= order.display_item_total.to_html %></dd>
+        <dd><%= dispatch ? t('checkout.sacolinha.items_paid') : order.display_item_total.to_html %></dd>
       </div>
 
       <% if order.line_item_adjustments.nonzero.exists? %>

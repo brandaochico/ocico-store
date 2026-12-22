@@ -5,7 +5,13 @@
     <%= t('checkout.delivery.items_title') %>
   </h2>
 
-  <%= render "checkouts/steps/delivery_step/shipment_items", shipment_items: ship_form.object.manifest %>
+  <% order = ship_form.object.order %>
+  <% if order.sacolinha_dispatch? %>
+    <%# Its manifest is the placeholder line; the held items are what ship. %>
+    <%= render "checkouts/steps/delivery_step/sacolinha_items", line_items: order.displayed_line_items %>
+  <% else %>
+    <%= render "checkouts/steps/delivery_step/shipment_items", shipment_items: ship_form.object.manifest %>
+  <% end %>
 
   <div class="py-7 mb-7 border-b-[1px] border-b-gray-200">
     <h3 class="proposed-shipment__secondary-title font-heading mb-6 text-h5 md:text-h4">

@@ -34,6 +34,8 @@ class CartsController < StoreController
       elsif params.key?(:checkout)
         forget_sacolinha_hold
       end
+      # Checking out the cart, not a Sacolinha dispatch left half-way.
+      session.delete(SacolinhaDispatchCheckout::SESSION_KEY) if to_checkout
 
       respond_to do |format|
         format.html do

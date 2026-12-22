@@ -58,4 +58,16 @@
     </div>
   </dl>
   <p class="text-body-xs text-gray-500 dark:text-sand"><%= t('storefront.sacolinha.summary.items_paid_note') %></p>
+
+  <%# Ready once there are items and a freight; filled in by the controller. %>
+  <%= form_with url: sacolinha_dispatch_path, method: :post, class: 'sacolinha-summary__checkout' do %>
+    <%= hidden_field_tag :line_item_ids, '', id: nil, data: { sacolinha_target: 'lineItemIds' } %>
+    <%= hidden_field_tag :shipping_method_id, '', id: nil, data: { sacolinha_target: 'shippingMethodId' } %>
+    <%= hidden_field_tag :zipcode, '', id: nil, data: { sacolinha_target: 'zipcode' } %>
+    <%= button_tag t('storefront.sacolinha.summary.checkout'),
+          type: :submit,
+          class: 'button-primary w-full whitespace-normal disabled:cursor-not-allowed disabled:opacity-50',
+          disabled: true,
+          data: { sacolinha_target: 'submit' } %>
+  <% end %>
 </section>

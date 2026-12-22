@@ -16,7 +16,7 @@ class SacolinhasController < StoreController
 
   def freight
     line_items = bag.available_line_items(params[:line_item_ids])
-    zipcode = self.class.normalize_cep(params[:cep])
+    zipcode = Sacolinha.normalize_cep(params[:cep])
 
     rates = Sacolinha::FreightEstimate.new(line_items:, zipcode:).rates if line_items && zipcode
     render partial: "sacolinhas/freight_options",
@@ -27,12 +27,6 @@ class SacolinhasController < StoreController
     @entry = bag.find_entry(params[:id]) or raise ActiveRecord::RecordNotFound
 
     render layout: !turbo_frame_request?
-  end
-
-  # "92020300" or "92020-300" → "92020-300"; nil for anything else.
-  def self.normalize_cep(value)
-    digits = value.to_s.gsub(/\D/, "")
-    "#{digits[0, 5]}-#{digits[5, 3]}" if digits.length == 8
   end
 
   private

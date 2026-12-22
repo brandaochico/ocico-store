@@ -30,4 +30,10 @@ module Sacolinha
   def self.hold_method?(shipping_method)
     shipping_method&.calculator.is_a?(Sacolinha::HoldCalculator)
   end
+
+  # "92020300" or "92020-300" → "92020-300"; nil for anything else.
+  def self.normalize_cep(value)
+    digits = value.to_s.gsub(/\D/, "")
+    "#{digits[0, 5]}-#{digits[5, 3]}" if digits.length == 8
+  end
 end

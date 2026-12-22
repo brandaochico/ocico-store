@@ -1,0 +1,45 @@
+<%# solidus_core 4.7.5's confirm_email, copied for the Sacolinha (see the .html.erb). -%>
+<%= t('.dear_customer') %>
+
+<%= t('.instructions') %>
+
+============================================================
+<%= t('.order_summary') %>
+============================================================
+<% @order.displayed_line_items.each do |item| %>
+<% if @order.sacolinha_dispatch? %>
+  <%= item.variant.sku %> <%= raw(item.variant.product.name) %> <%= raw(item.variant.options_text) -%> (<%= item.quantity %>) <%= t('checkout.sacolinha.paid_in', number: item.order.number) %>
+<% else %>
+  <%= item.variant.sku %> <%= raw(item.variant.product.name) %> <%= raw(item.variant.options_text) -%> (<%=item.quantity%>) @ <%= item.single_money %> = <%= item.display_amount %>
+<% end %>
+<% end %>
+============================================================
+<% unless @order.sacolinha_dispatch? %>
+<%= t('.subtotal') %> <%= @order.display_item_total %>
+<% end %>
+<% if @order.line_item_adjustments.exists? %>
+  <% if @order.all_adjustments.promotion.exists? %>
+    <% @order.all_adjustments.promotion.group_by(&:label).each do |label, adjustments| %>
+<%= t('spree.promotion') %>: <%= label %> <%= Spree::Money.new(adjustments.sum(&:amount), currency: @order.currency) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% @order.shipments.group_by { |s| s.selected_shipping_rate.try(:name) }.each do |name, shipments| %>
+<%= t('spree.shipping') %>: <%= name %> <%= Spree::Money.new(shipments.sum(&:total_before_tax), currency: @order.currency) %>
+<% end %>
+
+<% if @order.all_adjustments.tax.exists? %>
+  <% @order.all_adjustments.tax.group_by(&:label).each do |label, adjustments| %>
+<%= t('spree.tax') %>: <%= label %> <%= Spree::Money.new(adjustments.sum(&:amount), currency: @order.currency) %>
+  <% end %>
+<% end %>
+
+<% @order.adjustments.each do |adjustment| %>
+  <% next if (adjustment.source_type == 'Spree::TaxRate') and (adjustment.amount == 0) %>
+<%= adjustment.label %> <%= adjustment.display_amount %>
+<% end %>
+============================================================
+<%= t('.total') %> <%= @order.display_total %>
+
+<%= t('.thanks') %>

@@ -30,6 +30,12 @@ module SacolinhaOrder
     shipments.any? && shipments.all? { |shipment| Sacolinha.hold_method?(shipment.shipping_method) }
   end
 
+  # The line items to show for the order: a dispatch's own is a placeholder
+  # (Sacolinha::Setup.dispatch_variant), what it ships are the held items.
+  def displayed_line_items
+    sacolinha_dispatch? ? sacolinha_items.includes(:order, variant: [ :images, :product ]) : line_items
+  end
+
   # Starts the 45 days once the purchase is paid (a card once captured, a
   # Pix/Boleto once Mercado Pago confirms it). Called on every recalculation
   # and on completion (SacolinhaSubscriber); only the first paid one counts.
@@ -37,6 +43,16 @@ module SacolinhaOrder
     return if sacolinha_held_until || !completed? || canceled? || !paid? || !sacolinha_hold?
 
     update_column(:sacolinha_held_until, Sacolinha::HOLD_PERIOD.from_now)
+  end
+
+  private
+
+  # The first check before an order completes, before any payment is
+  # processed: a dispatch's held items must still be there to ship.
+  def validate_line_item_availability
+    return false if sacolinha_dispatch? && !Sacolinha::Dispatch.lock_items_available(self)
+
+    super
   end
 
   ::Spree::Order.prepend self

@@ -19,8 +19,19 @@ class MerchantMailer < Spree::BaseMailer
     @admin_link = spree.edit_admin_order_url(order)
     # Held in the Sacolinha: pack it away, don't ship it (app/models/sacolinha.rb).
     @held = order.sacolinha_hold?
+    # A Sacolinha dispatch: the held items to take out and pack, from their own orders.
+    @dispatch = order.sacolinha_dispatch?
 
     mail(to: StoreMailerHeaders.reply_to_address, reply_to: order.email, from: from_address(@store),
-         subject: t(@held ? ".subject_held" : ".subject", number: order.number, total: order.display_total))
+         subject: t(subject_key, number: order.number, total: order.display_total))
+  end
+
+  private
+
+  def subject_key
+    if @held then ".subject_held"
+    elsif @dispatch then ".subject_dispatch"
+    else ".subject"
+    end
   end
 end

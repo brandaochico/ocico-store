@@ -84,6 +84,7 @@
         no_carrier: "Nenhuma transportadora entrega estes itens neste CEP."
         total: "Total a pagar"
         items_paid_note: "Os itens já estão pagos: aqui você paga só o frete."
+        checkout: "Ir para o pagamento"
       item:
         label: "Detalhes do item"
         close: "Fechar"
