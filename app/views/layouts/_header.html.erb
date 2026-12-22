@@ -3,7 +3,7 @@
     <div class="shop-header__awning"></div>
   </div>
 
-  <div class="shop-header__content grid-container w-full pb-2.5 px-5 lg:px-6">
+  <div class="shop-header__content grid-container w-full">
   <%# On lg the row switches from flex to the same 12-column grid the page
        content uses, so the logo can occupy the two columns the sidebar sits
        under and the nav starts exactly where the page title does. %>
@@ -32,7 +32,7 @@
               alt: Spree::Store.default.name,
               width: 373,
               height: 207,
-              class: "h-10 w-auto lg:h-14" %>
+              class: "h-8 w-auto lg:h-10 3xl:h-14" %>
       <% end %>
     </div>
       <% navMobileClasses = '
@@ -58,7 +58,8 @@
           </svg>
         </button>
 
-        <div class="block my-12">
+        <%# Hidden whole from lg up: its margins alone would set the bar's height. %>
+        <div class="block my-12 lg:hidden">
           <%= render 'shared/search/search_bar', taxons: taxons, taxon: taxon, :locals => { :additional_classes => 'lg:hidden', search_input_id: 'mobile-search-input-area', results_list_id: 'autocomplete-results-mobile' } %>
         </div>
 

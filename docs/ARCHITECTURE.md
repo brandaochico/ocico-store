@@ -199,6 +199,14 @@ flex to the same twelve-column grid the page content uses, so the logo occupies
 the two columns the sidebar sits under and the nav starts exactly where the
 page title does.
 
+The header sits flush with the top of the page at full width, with square top
+corners and rounded bottom ones. Below `3xl` (1536px: phones to notebooks) it
+is half height — 72px on `lg`, 57px on phones and tablets, against 144px on
+large monitors — with a shorter awning, a smaller logo and a 14px nav. The
+heights, and the scallops' width (narrower below `lg`, so a phone shows about a
+dozen instead of three squashed ones), are custom properties on `.shop-header`
+(`application.tailwind.css`).
+
 The queries behind all of this live in `app/helpers/main_navigation_helper.rb`,
 shared by header and sidebar. The sidebar's filters are in
 `app/overrides/taxonomy_product_filters.rb` and use a **subquery, not a join**:
