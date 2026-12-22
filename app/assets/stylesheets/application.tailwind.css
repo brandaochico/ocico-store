@@ -219,8 +219,8 @@
 }
 
 @layer components {
-  /* Shop-front header shell: flush with the top of the page and as wide as
-     the viewport, square on top and rounded only at the bottom corners, with a
+  /* Shop-front header shell: flush with the top of the page but inset from
+     the viewport's sides, square on top and rounded only at the bottom corners, with a
      shadow below. Below the 3xl breakpoint (phones to notebooks) it is half as
      tall as on large monitors: 57px, 72px from lg, 144px from 3xl. The
      spacing that makes that up is in the custom properties on .shop-header; the
@@ -248,10 +248,18 @@
     --header-gap: 0.125rem;
     --header-padding-bottom: 0.3125rem;
     @apply relative rounded-b-[1.75rem] md:rounded-b-[2rem];
+    margin-inline: 1rem;
     box-shadow: 0 16px 32px -12px rgb(21 20 19 / 0.2);
   }
   @media (width >= theme(--breakpoint-md)) {
     .shop-header {
+      /* `width` (not just `max-width`) so there's always a real inset from the
+         viewport edge, even when the viewport is narrower than the cap.
+         max-width caps how wide the header gets relative to .wrapper's 1386px
+         content column on very large screens. */
+      margin-inline: auto;
+      width: calc(100% - 2rem);
+      max-width: calc(var(--breakpoint-2xl) + 2rem);
       --scallop-width: 3rem;
     }
   }
@@ -323,8 +331,7 @@
        instead, so the whole drawer paints (and hit-tests) above it rather
        than the overlay silently winning clicks meant for the drawer. */
     z-index: 50;
-    /* The bar spans the viewport, but its content lines up with .wrapper's. */
-    @apply mx-auto px-5 md:max-w-screen-2xl md:px-6 2xl:px-0;
+    @apply px-5 lg:px-6;
     padding-top: calc(var(--awning-height) + var(--header-gap));
     padding-bottom: var(--header-padding-bottom);
   }
