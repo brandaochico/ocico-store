@@ -58,6 +58,8 @@ en:
         show_on_banner: "Show on banner"
         contained_pokemon: "Pokémon on the card"
   admin:
+    sacolinha:
+      hold_calculator_description: "Sacolinha: hold without shipping (freight paid later, on the consolidated shipment)"
     collection:
       title: "Collections"
       new: "New Collection"

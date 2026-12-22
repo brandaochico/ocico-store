@@ -47,6 +47,9 @@ module OcicoStore
         seed_melhor_envio_method(service_id, name, zone:, categories:)
       end
       seed_fallback_method(zone:, categories:)
+      # "Guardar na Sacolinha" and the dispatch's hidden line item — see
+      # app/models/sacolinha.rb. After the zone and category above exist.
+      Sacolinha::Setup.call
       seed_dispatch_origin
       seed_shipping_profiles
     end

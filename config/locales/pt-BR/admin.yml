@@ -107,6 +107,8 @@
     melhor_envio:
       calculator_description: "Melhor Envio (cotação por transportadora)"
       fallback_calculator_description: "Melhor Envio: frete reserva (quando a cotação falha)"
+    sacolinha:
+      hold_calculator_description: "Sacolinha: guardar sem enviar (frete pago depois, no envio consolidado)"
     mercado_pago:
       order_id: "Order no Mercado Pago"
       payment_id: "Pagamento no Mercado Pago"

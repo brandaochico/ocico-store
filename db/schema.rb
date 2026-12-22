@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -106,6 +106,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.datetime "updated_at", null: false
     t.index ["mp_order_id"], name: "index_mercado_pago_payment_sources_on_mp_order_id", unique: true
     t.index ["payment_method_id"], name: "index_mercado_pago_payment_sources_on_payment_method_id"
+  end
+
+  create_table "sacolinha_dispatch_items", force: :cascade do |t|
+    t.integer "dispatch_order_id", null: false
+    t.integer "line_item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dispatch_order_id"], name: "index_sacolinha_dispatch_items_on_dispatch_order_id"
+    t.index ["line_item_id", "dispatch_order_id"], name: "idx_on_line_item_id_dispatch_order_id_7282a0b5a7", unique: true
   end
 
   create_table "shipping_profiles", force: :cascade do |t|
@@ -434,12 +443,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.boolean "frontend_viewable", default: true, null: false
     t.jsonb "customer_metadata", default: {}
     t.jsonb "admin_metadata", default: {}
+    t.datetime "sacolinha_held_until"
+    t.datetime "sacolinha_reminded_at"
+    t.boolean "sacolinha_dispatch", default: false, null: false
     t.index ["approver_id"], name: "index_spree_orders_on_approver_id"
     t.index ["bill_address_id"], name: "index_spree_orders_on_bill_address_id"
     t.index ["completed_at"], name: "index_spree_orders_on_completed_at"
     t.index ["created_by_id"], name: "index_spree_orders_on_created_by_id"
     t.index ["guest_token"], name: "index_spree_orders_on_guest_token"
     t.index ["number"], name: "index_spree_orders_on_number"
+    t.index ["sacolinha_held_until"], name: "index_spree_orders_on_sacolinha_held_until"
     t.index ["ship_address_id"], name: "index_spree_orders_on_ship_address_id"
     t.index ["user_id", "created_by_id"], name: "index_spree_orders_on_user_id_and_created_by_id"
     t.index ["user_id"], name: "index_spree_orders_on_user_id"
@@ -1359,6 +1372,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "mercado_pago_payment_sources", "spree_payment_methods", column: "payment_method_id"
+  add_foreign_key "sacolinha_dispatch_items", "spree_line_items", column: "line_item_id"
+  add_foreign_key "sacolinha_dispatch_items", "spree_orders", column: "dispatch_order_id"
   add_foreign_key "solidus_stripe_customers", "spree_payment_methods", column: "payment_method_id"
   add_foreign_key "solidus_stripe_payment_intents", "spree_orders", column: "order_id"
   add_foreign_key "solidus_stripe_payment_intents", "spree_payment_methods", column: "payment_method_id"
