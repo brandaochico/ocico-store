@@ -203,8 +203,9 @@ The header sits flush with the top of the page at full width, with square top
 corners and rounded bottom ones. Below `3xl` (1536px: phones to notebooks) it
 is half height — 72px on `lg`, 57px on phones and tablets, against 144px on
 large monitors — with a shorter awning, a smaller logo and a 14px nav. The
-heights are custom properties on `.shop-header`, and the scallops are always
-twice as wide as the awning is tall, so they stay half circles at any size
+heights and the scallops' width are custom properties on `.shop-header`; keep
+the width between 2 and about 2.7 times the awning's height, since wider looks
+stretched and narrower crowds a notebook with scallops
 (`application.tailwind.css`).
 
 The queries behind all of this live in `app/helpers/main_navigation_helper.rb`,
