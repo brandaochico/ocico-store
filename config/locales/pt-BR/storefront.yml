@@ -23,6 +23,9 @@
       shop_all: "Ver Tudo"
     cart:
       total_without_shipping: "Total (sem frete)"
+      sacolinha: "Adicionar itens à Sacolinha"
+      sacolinha_hint: "Pague só os itens agora e junte o frete de várias compras num envio só."
+      sacolinha_login: "Entre na sua conta para guardar itens na Sacolinha."
       remove: "Remover"
       empty: "Você não tem nenhum item no seu carrinho."
     quantity_stepper:
@@ -44,6 +47,15 @@
         shipping: "Entrega"
         shipments: "Envio"
         payment: "Pagamento"
+    sacolinha:
+      hold: "Guardar na Sacolinha"
+      help:
+        label: "O que é a Sacolinha?"
+        title: "O que é a Sacolinha?"
+        paragraphs:
+          - "Você paga só pelos itens agora, e eles ficam guardados para você. Quando quiser, junta itens de várias compras num envio só e paga um único frete, na página da Sacolinha (o ícone de sacola no topo do site)."
+          - "Os itens ficam guardados por até 45 dias a partir da confirmação do pagamento. Se o envio não for pago nesse prazo, eles voltam para a loja e você recebe o reembolso integral do que pagou por eles."
+          - "Uma semana antes de o prazo acabar, avisamos você por e-mail."
     product_card:
       last_unit: "🔥 Última unidade!"
       variants:

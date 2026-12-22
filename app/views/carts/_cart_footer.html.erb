@@ -18,4 +18,18 @@
       name: :checkout
     ) %>
   </div>
+  <%# The other way out: pay for the items only and hold them (Sacolinha,
+      app/models/sacolinha.rb) — the checkout then skips the freight step. %>
+  <div class="cart-footer__sacolinha mt-3 flex items-center gap-x-2">
+    <%= order_form.button(
+      t('storefront.cart.sacolinha'),
+      class: 'button-secondary flex-1 whitespace-normal text-center leading-snug',
+      id: 'sacolinha-link',
+      name: :sacolinha
+    ) %>
+    <%= render 'shared/sacolinha/help', align: :right %>
+  </div>
+  <p class="cart-footer__sacolinha-hint mt-2 px-1 text-body-xs text-gray-500 dark:text-sand">
+    <%= t('storefront.cart.sacolinha_hint') %>
+  </p>
 </footer>

@@ -16,6 +16,16 @@
     <% end %>
   </fieldset>
 
+  <% if sacolinha_hold_requested?(order) %>
+    <%# Held in the Sacolinha: nothing ships now, so no delivery address —
+        the customer gives one when asking for the shipment. Solidus still
+        wants one on the order; it's the billing address. %>
+    <%= hidden_field_tag 'order[use_billing]', 1, id: nil %>
+    <p class="address-step__sacolinha flex items-center gap-x-2 rounded-lg border border-gray-mid bg-white p-4 text-body-sm dark:bg-black">
+      <span><%= t('checkout.sacolinha.address_note') %></span>
+      <%= render 'shared/sacolinha/help', align: :right %>
+    </p>
+  <% else %>
   <fieldset class="address-step__shipping" id="shipping">
     <legend class="font-heading mb-6 text-h5 md:text-h4">
       <%= t('spree.shipping_address') %>
@@ -36,6 +46,7 @@
        ) %>
     <% end %>
   </fieldset>
+  <% end %>
 
   <%# The submit button lives in the order summary (checkouts/_checkout_summary). %>
   <% if spree_current_user %>

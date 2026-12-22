@@ -47,4 +47,25 @@ RSpec.describe MerchantMailer do
       expect(text).to include("Cartão autorizado, ainda não cobrado")
     end
   end
+
+  context "with a purchase held in the Sacolinha" do
+    require Rails.root.join("spec/support/sacolinha")
+    include SacolinhaSpecHelpers
+
+    let(:order) { hold!(create(:completed_order_with_totals, store:)) }
+
+    before { create(:payment, order:, state: "pending", amount: order.total) }
+
+    it "says to pack it away, not ship it" do
+      expect(mail.subject).to eq("Sacolinha: pedido pago ##{order.number} (#{order.display_total}) — guardar, não enviar")
+      expect(text).to include("Compra para a Sacolinha: separe e guarde os itens, sem enviar.")
+      expect(text).to include("- #{order.line_items.first.quantity} × #{order.line_items.first.variant.product.name}")
+    end
+
+    it "has no delivery address, and no capture to remember — it's automatic" do
+      expect(text).not_to include(order.ship_address.zipcode)
+      expect(text).not_to include("Cartão autorizado, ainda não cobrado")
+      expect(text).to include("Cartão capturado automaticamente")
+    end
+  end
 end

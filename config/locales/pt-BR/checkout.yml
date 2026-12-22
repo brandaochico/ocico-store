@@ -14,6 +14,10 @@
         one: "Entrega em até %{count} dia útil"
         other: "Entrega em até %{count} dias úteis"
       delivery_days_range: "Entrega em %{min} a %{max} dias úteis"
+    sacolinha:
+      address_note: "Compra para a Sacolinha: nada é enviado agora. O endereço de entrega você informa quando pedir o envio dos itens guardados."
+      hold_option_hint: "Pague só os itens agora e o frete depois, num envio só com outras compras."
+      summary_label: "Sacolinha"
     address:
       cep_not_found: "CEP não encontrado. Confira o número ou preencha o endereço manualmente."
       complement_placeholder: "Apto, bloco, sala… (opcional)"

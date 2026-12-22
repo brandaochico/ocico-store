@@ -98,7 +98,11 @@ window.addEventListener('DOMContentLoaded', () => {
       element.dispatchEvent(new Event('change'));
     });
 
+    // Absent when the order is held in the Sacolinha: then there's no
+    // shipping address to toggle (checkouts/steps/_address_step).
     const orderUseBilling = document.getElementById('order_use_billing');
+    if (!orderUseBilling) return;
+
     orderUseBilling.addEventListener('change', function() {
       update_shipping_form_state(orderUseBilling);
     });

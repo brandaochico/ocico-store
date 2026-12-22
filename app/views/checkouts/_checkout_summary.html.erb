@@ -56,7 +56,11 @@
 
       <% if shipping_chosen %>
         <div class="checkout-summary__entry <%= dl_classes %>" id="summary-shipping">
-          <dt><%= t('checkout.summary.shipping') %>:</dt>
+          <%# "Sacolinha" instead of "Frete" while the order is held (and as
+              soon as that's picked at the delivery step). %>
+          <dt data-shipping-summary-target="shippingLabel"
+              data-freight-label="<%= t('checkout.summary.shipping') %>:"
+              data-hold-label="<%= t('checkout.sacolinha.summary_label') %>:"><%= order.sacolinha_hold? ? t('checkout.sacolinha.summary_label') : t('checkout.summary.shipping') %>:</dt>
           <dd data-shipping-summary-target="shipping"><%= Spree::Money.new(order.shipments.to_a.sum(&:cost), currency: order.currency).to_html %></dd>
         </div>
 

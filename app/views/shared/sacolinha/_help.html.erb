@@ -1,0 +1,32 @@
+<%#
+  The round "?" beside every "Guardar na Sacolinha" text: what the Sacolinha
+  is, its 45-day limit and the reminder email (owner's spec, 2026-12-22).
+  Opens on hover with a mouse, and on a click or tap, which pins it until a
+  click lands outside or Esc (help_tooltip_controller.js).
+
+  align: which edge of the "?" the panel lines up with — :left (it opens
+  rightwards) or :right (leftwards, for a "?" near the right of its box).
+%>
+<% align = local_assigns.fetch(:align, :left) %>
+<% panel_id = "sacolinha-help-#{SecureRandom.hex(4)}" %>
+
+<span class="sacolinha-help relative inline-flex shrink-0 align-middle normal-case tracking-normal"
+      data-controller="help-tooltip"
+      data-action="mouseenter->help-tooltip#hover mouseleave->help-tooltip#unhover click@window->help-tooltip#closeOnOutsideClick keydown.esc@window->help-tooltip#unpinAndClose">
+  <button type="button"
+          class="sacolinha-help__button inline-flex h-5 w-5 items-center justify-center rounded-full border border-black bg-white font-sans-md text-[0.75rem] leading-none text-black cursor-pointer hover:border-primary-dark hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-primary dark:border-sand dark:bg-black dark:text-sand"
+          aria-label="<%= t('storefront.sacolinha.help.label') %>"
+          aria-expanded="false"
+          aria-describedby="<%= panel_id %>"
+          data-help-tooltip-target="button"
+          data-action="help-tooltip#toggle">?</button>
+  <span id="<%= panel_id %>"
+        role="tooltip"
+        class="sacolinha-help__panel hidden absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-lg border border-gray-mid bg-white p-4 text-left font-body text-body-xs font-normal leading-snug whitespace-normal text-black shadow-[0_4px_16px_-4px_rgb(21_20_19/0.25)] dark:bg-black dark:text-sand <%= align == :right ? 'right-0' : 'left-0' %>"
+        data-help-tooltip-target="panel">
+    <strong class="mb-2 block font-sans-md"><%= t('storefront.sacolinha.help.title') %></strong>
+    <% t('storefront.sacolinha.help.paragraphs').each do |paragraph| %>
+      <span class="mb-2 block last:mb-0"><%= paragraph %></span>
+    <% end %>
+  </span>
+</span>

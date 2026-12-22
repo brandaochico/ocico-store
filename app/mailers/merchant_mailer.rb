@@ -17,8 +17,10 @@ class MerchantMailer < Spree::BaseMailer
     @payment = order.payments.valid.where(state: %w[pending completed]).order(:id).last
     @address = order.ship_address
     @admin_link = spree.edit_admin_order_url(order)
+    # Held in the Sacolinha: pack it away, don't ship it (app/models/sacolinha.rb).
+    @held = order.sacolinha_hold?
 
     mail(to: StoreMailerHeaders.reply_to_address, reply_to: order.email, from: from_address(@store),
-         subject: t(".subject", number: order.number, total: order.display_total))
+         subject: t(@held ? ".subject_held" : ".subject", number: order.number, total: order.display_total))
   end
 end

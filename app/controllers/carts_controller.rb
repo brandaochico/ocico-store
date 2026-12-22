@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class CartsController < StoreController
+  include SacolinhaHoldRequest
+
   helper "spree/products", "orders"
 
   respond_to :html
@@ -22,11 +24,20 @@ class CartsController < StoreController
   def update
     authorize! :update, @order, cookies.signed[:guest_token]
     if @order.contents.update_cart(order_params)
-      @order.next if params.key?(:checkout) && @order.cart?
+      # "Adicionar itens à Sacolinha": the bag lives in the customer's account.
+      return redirect_to_login_for_sacolinha if params.key?(:sacolinha) && !spree_current_user
+
+      to_checkout = params.key?(:checkout) || params.key?(:sacolinha)
+      @order.next if to_checkout && @order.cart?
+      if params.key?(:sacolinha)
+        request_sacolinha_hold(@order)
+      elsif params.key?(:checkout)
+        forget_sacolinha_hold
+      end
 
       respond_to do |format|
         format.html do
-          if params.key?(:checkout)
+          if to_checkout
             redirect_to checkout_state_path(@order.checkout_steps.first)
           else
             redirect_to cart_path
@@ -48,6 +59,12 @@ class CartsController < StoreController
   end
 
   private
+
+  def redirect_to_login_for_sacolinha
+    session["spree_user_return_to"] = cart_path
+    flash[:notice] = t("storefront.cart.sacolinha_login")
+    redirect_to login_path
+  end
 
   def accurate_title
     t("spree.shopping_cart")

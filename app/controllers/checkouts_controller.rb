@@ -5,6 +5,8 @@
 # checkout which has nothing to do with updating an order that this approach
 # is warranted.
 class CheckoutsController < CheckoutBaseController
+  include SacolinhaHoldRequest
+
   before_action :ensure_valid_state
   before_action :ensure_valid_payment
   before_action :check_registration
@@ -15,6 +17,7 @@ class CheckoutsController < CheckoutBaseController
     if update_order
 
       assign_temp_address
+      remember_sacolinha_choice
 
       unless transition_forward
         redirect_on_failure
@@ -24,6 +27,7 @@ class CheckoutsController < CheckoutBaseController
       if @order.completed?
         finalize_order
       else
+        skip_delivery_for_sacolinha
         send_to_next_state
       end
 
@@ -55,7 +59,24 @@ class CheckoutsController < CheckoutBaseController
     end
   end
 
+  # "Guardar na Sacolinha" picked (or another freight) at the delivery step
+  # decides it from then on, as if chosen in the cart.
+  def remember_sacolinha_choice
+    return unless params[:state] == "delivery"
+
+    @order.sacolinha_hold? ? request_sacolinha_hold(@order) : forget_sacolinha_hold
+  end
+
+  # Asked for in the cart: no freight to choose, straight on to payment. The
+  # delivery step stays reachable from the progress bar.
+  def skip_delivery_for_sacolinha
+    return unless @order.delivery? && sacolinha_hold_requested?
+
+    @order.next if Sacolinha::Hold.select!(@order)
+  end
+
   def finalize_order
+    forget_sacolinha_hold
     @current_order = nil
     set_successful_flash_notice
     redirect_to completion_route
