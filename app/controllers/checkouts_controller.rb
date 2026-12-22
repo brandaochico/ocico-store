@@ -72,7 +72,8 @@ class CheckoutsController < CheckoutBaseController
   # stays reachable from the progress bar. A dispatch whose address ended up
   # at another CEP than the one priced stops there, to show the new prices.
   def skip_delivery_for_sacolinha
-    return unless @order.delivery?
+    # By name: a checkout without a delivery step has no `delivery?`.
+    return unless @order.state == "delivery"
 
     if @order.sacolinha_dispatch?
       choice = sacolinha_dispatch_choice
