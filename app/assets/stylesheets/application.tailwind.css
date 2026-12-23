@@ -468,16 +468,17 @@
     @apply text-primary;
   }
 
-  /* Variant tabs over the product gallery (products/_product_gallery): folder
-     tabs. The selected one is the panel's own white and taller, so it reads
+  /* Folder tabs (tabs_controller.js): the variant tabs over the product
+     gallery (products/_product_gallery) and the account page's (users/show).
+     The selected one is the panel's own white and taller, so it reads
      as the front folder's tab; the others sit a step back in a darker tone.
      The panel's top-left corner stays square, under the first tab. */
-  .variant-tabs {
+  .folder-tabs {
     @apply flex items-end gap-1 overflow-x-auto;
     scrollbar-width: none;
   }
 
-  .variant-tabs__tab {
+  .folder-tabs__tab {
     @apply shrink-0 rounded-t-xl px-5 pt-2.5 pb-2 min-w-20 font-heading text-body-md leading-none whitespace-nowrap transition-colors duration-150;
     @apply bg-gray-mid text-black/60 hover:text-black;
     @apply dark:bg-gray-800 dark:text-sand/60 dark:hover:text-sand;
@@ -486,12 +487,12 @@
     @apply outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary;
   }
 
-  .variant-tabs__tab[aria-selected="true"] {
+  .folder-tabs__tab[aria-selected="true"] {
     @apply bg-white text-black pt-3.5;
     @apply dark:bg-light-black dark:text-sand;
   }
 
-  .variant-tabs__panel {
+  .folder-tabs__panel {
     @apply rounded-b-2xl rounded-tr-2xl bg-white p-4 md:p-6;
     @apply dark:bg-light-black;
   }

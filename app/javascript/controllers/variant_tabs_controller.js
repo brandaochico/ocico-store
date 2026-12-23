@@ -1,7 +1,8 @@
-import { Controller } from "@hotwired/stimulus"
+import TabsController from "controllers/tabs_controller"
 
 // Variant tabs over the product gallery (products/_product_gallery): one
-// folder-style tab per variant, each showing that variant's photos.
+// folder-style tab per variant, each showing that variant's photos. Switching
+// and keyboard navigation come from tabs_controller.js.
 //
 // The tabs are how a variant is picked for purchase: picking one checks the
 // matching hidden variant radio (cart_line_items/_product_variants), which is
@@ -13,9 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // ?variante=<id> opens the page on that variant's tab: a listing card
 // (product_card_controller.js) links there once it's been switched to it.
 // Read here, not on the server, because the page is fragment-cached whole.
-export default class extends Controller {
-  static targets = ["tab", "panel"]
-
+export default class extends TabsController {
   connect() {
     const id = new URLSearchParams(window.location.search).get("variante")
     const tab = id && this.tabTargets.find((tab) => tab.dataset.variantId === id)
@@ -26,9 +25,8 @@ export default class extends Controller {
   }
 
   select(event) {
-    const tab = event.currentTarget
-    this.activate(tab)
-    this.selectVariant(tab)
+    super.select(event)
+    this.selectVariant(event.currentTarget)
   }
 
   syncFromVariant(event) {
@@ -36,27 +34,6 @@ export default class extends Controller {
 
     const tab = this.tabTargets.find((tab) => tab.dataset.variantId === event.target.value)
     if (tab) this.activate(tab)
-  }
-
-  // Arrow keys move between tabs, as WAI-ARIA's tabs pattern expects.
-  navigate(event) {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-    if (!step) return
-
-    event.preventDefault()
-    const tabs = this.tabTargets
-    const next = tabs[(tabs.indexOf(event.currentTarget) + step + tabs.length) % tabs.length]
-    next.focus()
-    next.click()
-  }
-
-  activate(selected) {
-    this.tabTargets.forEach((tab, index) => {
-      const active = tab === selected
-      tab.setAttribute("aria-selected", active)
-      tab.tabIndex = active ? 0 : -1
-      this.panelTargets[index].hidden = !active
-    })
   }
 
   selectVariant(tab) {

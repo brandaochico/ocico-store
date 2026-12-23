@@ -35,11 +35,11 @@
   <div class="col-span-full lg:col-span-8"
        data-controller="variant-tabs"
        data-action="change@document->variant-tabs#syncFromVariant">
-    <div class="variant-tabs" role="tablist" aria-label="<%= t("storefront.product.gallery.variants") %>">
+    <div class="folder-tabs" role="tablist" aria-label="<%= t("storefront.product.gallery.variants") %>">
       <% variants.each_with_index do |variant, index| %>
         <button type="button"
                 role="tab"
-                class="variant-tabs__tab"
+                class="folder-tabs__tab"
                 id="variant-tab-<%= variant.id %>"
                 aria-controls="variant-panel-<%= variant.id %>"
                 aria-selected="<%= index.zero? %>"
@@ -54,7 +54,7 @@
 
     <% variants.each_with_index do |variant, index| %>
       <% photos = variant.storefront_photos %>
-      <div class="variant-tabs__panel"
+      <div class="folder-tabs__panel"
            role="tabpanel"
            id="variant-panel-<%= variant.id %>"
            aria-labelledby="variant-tab-<%= variant.id %>"
