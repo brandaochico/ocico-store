@@ -37,7 +37,7 @@
     <%= render 'order_details', order: @order %>
   </fieldset>
 
-  <div class="order-page__actions mb-6 p-6 text-end lg:text-center">
+  <div class="order-page__actions mb-6 flex flex-col items-end gap-3 p-6 sm:flex-row sm:justify-end lg:justify-center">
     <%= render partial: "shared/call_to_action", :locals => { :label => t('spree.back_to_store'), :url => root_path } %>
 
     <% unless order_just_completed?(@order) %>
