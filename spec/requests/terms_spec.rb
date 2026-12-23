@@ -13,6 +13,12 @@ RSpec.describe "Terms of service", type: :request do
     expect(response.body).to include("Direito de arrependimento")
   end
 
+  it "describes every condition a card can be sold in" do
+    get "/termos-de-servico"
+
+    expect(response.body).to include("M (Mint):", "NM (Near Mint):", "SP (Slightly Played):", "MP (Moderately Played):", "HP (Heavily Played):", "D (Damaged):")
+  end
+
   it "is linked from the footer" do
     get "/termos-de-servico"
 
