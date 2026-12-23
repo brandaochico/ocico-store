@@ -308,6 +308,9 @@
         state_name: "Estado"
         country: "País"
         phone: "Telefone"
+      # The order number column of the account's order list (users/show).
+      spree/order:
+        number: "Número"
       # Errors from the order's nested addresses ("bill_address.street_number").
       spree/order/bill_address:
         name: "Nome (endereço de cobrança)"
