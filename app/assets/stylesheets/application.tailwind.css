@@ -993,6 +993,50 @@
     transform: translate(26px, 26px);
     filter: drop-shadow(0 4px 8px rgb(21 20 19 / 0.22));
   }
+
+  /* Torn paper bottom edge, the whole page width (home/_top_banners): the
+     band's colour ends in a ragged tear, with the paper's white torn fibre
+     below it casting a soft shadow on the page. Both outlines were traced from
+     a torn-paper vector the owner supplied (images/torn-edge/: paper.svg is
+     the colour's edge, strip.svg the white's), each filled from the top of
+     the edge down to its outline.
+
+     The edge is its own band, --torn-edge-height tall, added below the
+     banner's own content (the section's padding-bottom), so the art is never
+     cut into. The section is masked to its colour's outline — whatever
+     colour the carousel fades it to, the tear follows — and the white strip
+     sits behind it, masked to its own outline (on a ::before, so the
+     wrapper's drop-shadow follows that outline instead of being masked off).
+     On screens under 1200px the outline keeps 1200px of width and shows its
+     middle, rather than squeezing the tear's teeth together; wider, it
+     stretches to the page width. */
+  .torn-edge {
+    --torn-edge-height: 3rem;
+    --torn-edge-width: max(100%, 1200px);
+    @apply relative;
+
+    @variant md {
+      --torn-edge-height: 4.5rem;
+    }
+  }
+  .torn-edge__paper {
+    padding-bottom: var(--torn-edge-height);
+    mask-image: linear-gradient(#000 0 0), url("/assets/torn-edge/paper.svg");
+    /* The plain layer overlaps the edge's top by a pixel: meeting exactly,
+       the two layers left a hairline seam. */
+    mask-size: 100% calc(100% - var(--torn-edge-height) + 1px), var(--torn-edge-width) var(--torn-edge-height);
+    mask-position: top, bottom center;
+    mask-repeat: no-repeat;
+  }
+  .torn-edge__strip {
+    @apply pointer-events-none absolute inset-x-0 bottom-0;
+    height: var(--torn-edge-height);
+    filter: drop-shadow(0 3px 3px rgb(21 20 19 / 0.28));
+  }
+  .torn-edge__strip::before {
+    @apply absolute inset-0 bg-white content-[''];
+    mask: url("/assets/torn-edge/strip.svg") top center / var(--torn-edge-width) 100% no-repeat;
+  }
 }
 
 /* .loading-text's dots: up for a quarter of the cycle, down for the next. */

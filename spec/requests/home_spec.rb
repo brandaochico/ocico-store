@@ -40,7 +40,7 @@ RSpec.describe 'Home page', type: :request do
   end
 
   describe "top banners" do
-    def band = Nokogiri::HTML(response.body).at_css("[data-controller='fill-viewport'] > section[aria-roledescription=carousel]")
+    def band = Nokogiri::HTML(response.body).at_css("[data-controller='fill-viewport'] > .torn-edge > section[aria-roledescription=carousel]")
 
     it "shows the active banners first on the page, in their order, each with its desktop and mobile art" do
       second = Banners.create(name: "Segundo", background_color: "#3fb0e8")
@@ -57,7 +57,7 @@ RSpec.describe 'Home page', type: :request do
       expect(band["style"]).to include("#7be38c")
       expect(slides.first.at_css("source[media='(min-width: 768px)']")["srcset"]).to include("banner_desktop")
       expect(slides.first.at_css("img")["src"]).to include("banner_mobile")
-      expect(band.ancestors.first.css("> section").last.text).to include("Destaque") # the featured row comes after
+      expect(band.at_xpath("ancestor::div[@data-controller='fill-viewport']").css("> section").last.text).to include("Destaque") # the featured row comes after
     end
 
     it "has the carousel's arrows only with more than one" do
@@ -72,6 +72,24 @@ RSpec.describe 'Home page', type: :request do
       expect(band["data-controller"]).to eq("banner-carousel")
       expect(band.css("button[data-action]").map { it["data-action"] }).to eq(%w[banner-carousel#previous banner-carousel#next])
       expect(band.css("button").map { it["aria-label"] }).to eq([ "Banner anterior", "Próximo banner" ])
+    end
+
+    it "ends in a torn paper edge: the band masked to its outline, the white strip behind it" do
+      Banners.create
+
+      get root_path
+
+      section = band
+      expect(section["class"]).to include("torn-edge__paper")
+      strip = section.parent.at_css("> .torn-edge__strip")
+      expect(strip["aria-hidden"]).to eq("true")
+      expect(strip.next_element).to eq(section) # painted under the band
+
+      %w[paper strip].each do |outline|
+        get "/assets/torn-edge/#{outline}.svg"
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("<path")
+      end
     end
 
     it "is left out with no active banner" do
