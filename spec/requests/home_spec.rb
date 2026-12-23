@@ -74,7 +74,7 @@ RSpec.describe 'Home page', type: :request do
       expect(band.css("button").map { it["aria-label"] }).to eq([ "Banner anterior", "Próximo banner" ])
     end
 
-    it "ends in a torn paper edge: the band masked to its outline, the white strip behind it" do
+    it "ends in a torn paper edge: the band masked to its outline, the fibre strip behind it" do
       Banners.create
 
       get root_path
