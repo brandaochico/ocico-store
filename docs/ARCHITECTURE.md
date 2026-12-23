@@ -360,7 +360,13 @@ the colour simply shows more around it. Served as WebP variants (transparency
 kept). The arrows are the product banner's, `banner_carousel_controller.js`,
 wrapping around, shown only with two or more; each slide's
 `data-banner-color` repaints the band and its `transition-colors` fades
-between colours. Managed only in solidus_admin — the owner never uses the
+between colours. With two or more there's also a dot per banner (the current
+one filled, each a button to its banner) that takes no room of its own — on
+phones between the arrows, from md over the bottom of the art — and the band
+moves on to the next banner by itself every 5 seconds, wrapping around; any
+change by hand starts that wait over (owner, 2026-12-22). Both are the
+controller's opt-in `dot` targets and `interval` value, which the product
+banner doesn't use. Managed only in solidus_admin — the owner never uses the
 classic admin (2026-12-19), so it has no screen there: a menu item after
 Products (`config/initializers/solidus_admin.rb`),
 `SolidusAdmin::BannersController` (routes drawn into solidus_admin's engine

@@ -15,6 +15,7 @@
         label: "Banners"
         previous: "Banner anterior"
         next: "Próximo banner"
+        go_to: "Ir para o banner %{number}"
       banner:
         label: "Produtos em destaque"
         previous: "Produto anterior"

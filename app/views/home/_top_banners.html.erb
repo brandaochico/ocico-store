@@ -16,7 +16,10 @@
   out in. On phones the art is
   the content width, at its own 1080×1030 shape.
 
-  All slides share one grid cell; hidden ones are invisible and inert.
+  All slides share one grid cell; hidden ones are invisible and inert. With
+  two or more, the band moves on to the next banner by itself every 5
+  seconds, wrapping around; paging by hand starts that wait over (owner,
+  2026-12-22).
 
   The band starts and ends in a torn paper edge across the whole page width
   (.torn-edge in application.tailwind.css), above and below the art. From md
@@ -34,7 +37,7 @@
            style="background-color: <%= banners.first.background_color %>"
            aria-roledescription="carousel"
            aria-label="<%= t("storefront.home.top_banners.label") %>"
-           <% if many %>data-controller="banner-carousel"<% end %>>
+           <% if many %>data-controller="banner-carousel" data-banner-carousel-interval-value="5000"<% end %>>
     <div class="wrapper py-5 md:h-[calc(min(480px,(min(100cqw,1386px)-10rem)/2)+8rem-2*var(--torn-edge-height))] md:py-0">
       <%# One row that's exactly the band's height (minmax(0,1fr)), not the art's
           own: a 2772px-wide image would otherwise make the row as tall as its
@@ -62,19 +65,43 @@
       </div>
 
       <% if many %>
-        <%# Below the art on phones; from md at the band's sides, outside the
-            art where the screen leaves room (wider than 1386px plus the
-            arrows), over its edges where it doesn't. %>
-        <div class="mt-5 flex justify-center gap-4 md:mt-0 md:contents">
-          <% [ [ :previous, "ri-arrow-left-s-line", "md:left-[max(1.25rem,calc(50%-693px-4.5rem))]" ], [ :next, "ri-arrow-right-s-line", "md:right-[max(1.25rem,calc(50%-693px-4.5rem))]" ] ].each do |direction, icon, side| %>
-            <button type="button"
-                    class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md transition-colors duration-200 hover:bg-gray-200 md:absolute md:top-1/2 md:-translate-y-1/2 <%= side %>"
-                    aria-label="<%= t("storefront.home.top_banners.#{direction}") %>"
-                    data-action="banner-carousel#<%= direction %>">
-              <svg class="h-7 w-7 fill-current" aria-hidden="true">
-                <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#<%= icon %>"></use>
-              </svg>
-            </button>
+        <%# Arrows: below the art on phones; from md at the band's sides,
+            outside the art where the screen leaves room (wider than 1386px
+            plus the arrows), over its edges where it doesn't.
+
+            Dots, one per banner (the current one filled), that take no room
+            of their own — the band's height is settled: on phones between
+            the arrows, in their row; from md over the bottom of the art,
+            just above the torn edge. Clicking one shows its banner. %>
+        <% arrows = {
+             previous: [ "ri-arrow-left-s-line", "md:left-[max(1.25rem,calc(50%-693px-4.5rem))]" ],
+             next: [ "ri-arrow-right-s-line", "md:right-[max(1.25rem,calc(50%-693px-4.5rem))]" ]
+           } %>
+        <div class="mt-5 flex items-center justify-center gap-4 md:mt-0 md:contents">
+          <% [ :previous, :dots, :next ].each do |item| %>
+            <% if item == :dots %>
+              <div class="banner-dots">
+                <% banners.each_index do |index| %>
+                  <button type="button"
+                          class="banner-dots__dot"
+                          aria-label="<%= t("storefront.home.top_banners.go_to", number: index + 1) %>"
+                          aria-current="<%= index.zero? %>"
+                          data-banner-carousel-target="dot"
+                          data-banner-carousel-index-param="<%= index %>"
+                          data-action="banner-carousel#go"></button>
+                <% end %>
+              </div>
+            <% else %>
+              <% icon, side = arrows[item] %>
+              <button type="button"
+                      class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md transition-colors duration-200 hover:bg-gray-200 md:absolute md:top-1/2 md:-translate-y-1/2 <%= side %>"
+                      aria-label="<%= t("storefront.home.top_banners.#{item}") %>"
+                      data-action="banner-carousel#<%= item %>">
+                <svg class="h-7 w-7 fill-current" aria-hidden="true">
+                  <use xlink:href="<%= image_path('remixicon.symbol.svg') %>#<%= icon %>"></use>
+                </svg>
+              </button>
+            <% end %>
           <% end %>
         </div>
       <% end %>

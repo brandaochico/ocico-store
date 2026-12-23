@@ -70,10 +70,27 @@ RSpec.describe 'Home page', type: :request do
       Banners.create
       get root_path
       expect(band["data-controller"]).to eq("banner-carousel")
-      expect(band.css("button[data-action]").map { it["data-action"] }).to eq(%w[banner-carousel#previous banner-carousel#next])
-      expect(band.css("button").map { it["aria-label"] }).to eq([ "Banner anterior", "Próximo banner" ])
+      expect(band.css("button[data-action]").map { it["data-action"] }).to eq(%w[banner-carousel#previous banner-carousel#go banner-carousel#go banner-carousel#next])
+      expect(band.css("button[data-action^='banner-carousel#previous'], button[data-action^='banner-carousel#next']").map { it["aria-label"] }).to eq([ "Banner anterior", "Próximo banner" ])
     end
 
+    it "has a dot per banner and moves on by itself every 5 seconds, only with more than one" do
+      Banners.create
+
+      get root_path
+      expect(band["data-banner-carousel-interval-value"]).to be_nil
+      expect(band.css(".banner-dots")).to be_empty
+
+      Banners.create
+      Banners.create
+      get root_path
+      expect(band["data-banner-carousel-interval-value"]).to eq("5000")
+      dots = band.css(".banner-dots button")
+      expect(dots.map { it["aria-label"] }).to eq([ "Ir para o banner 1", "Ir para o banner 2", "Ir para o banner 3" ])
+      expect(dots.map { it["aria-current"] }).to eq(%w[true false false])
+      expect(dots.map { it["data-banner-carousel-index-param"] }).to eq(%w[0 1 2])
+      expect(dots.map { it["data-action"] }).to all(eq("banner-carousel#go"))
+    end
 
     it "starts and ends in a torn paper edge: the band masked to its outlines, a fibre strip behind each" do
       Banners.create

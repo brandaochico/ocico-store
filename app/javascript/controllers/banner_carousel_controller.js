@@ -7,11 +7,26 @@ import { Controller } from "@hotwired/stimulus"
 // invisible and inert, so the banner keeps the tallest slide's height. A
 // slide with a data-banner-color paints the carousel that colour, and the
 // element's own CSS transition fades it from the last one's.
+//
+// Optional, both used by the top banners only:
+// - dot targets, one per slide, in order: the current one gets
+//   aria-current="true", and clicking one (go, with its index param) shows
+//   its slide.
+// - an interval value (ms): the carousel moves on to the next slide by
+//   itself that often, wrapping around. Every slide change — automatic or by
+//   hand — starts the wait over, so a slide picked by hand stays the full
+//   interval.
 export default class extends Controller {
-  static targets = ["slide"]
+  static targets = ["slide", "dot"]
+  static values = { interval: Number }
 
   connect() {
     this.index = 0
+    this.#schedule()
+  }
+
+  disconnect() {
+    clearTimeout(this.timer)
   }
 
   previous() {
@@ -20,6 +35,10 @@ export default class extends Controller {
 
   next() {
     this.#show(this.index + 1)
+  }
+
+  go(event) {
+    this.#show(event.params.index)
   }
 
   #show(index) {
@@ -40,5 +59,18 @@ export default class extends Controller {
         slide.removeAttribute("aria-hidden")
       }
     })
+
+    this.dotTargets.forEach((dot, position) => {
+      dot.setAttribute("aria-current", position === this.index)
+    })
+
+    this.#schedule()
+  }
+
+  #schedule() {
+    clearTimeout(this.timer)
+    if (this.intervalValue > 0) {
+      this.timer = setTimeout(() => this.next(), this.intervalValue)
+    }
   }
 }

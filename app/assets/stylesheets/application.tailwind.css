@@ -866,6 +866,32 @@
   .row-pager__arrow--next {
     right: 0;
   }
+  /* The top banners' dots (home/_top_banners), one per banner: white on the
+     band's colour, the current one filled, the others see-through. Each is
+     a button a little larger than the dot it draws, for a finger. They never
+     take room of their own: on phones they sit in the arrows' row, from md
+     over the bottom of the art, just above the torn edge. */
+  .banner-dots {
+    @apply flex items-center;
+
+    @variant md {
+      @apply absolute left-1/2 z-10 -translate-x-1/2;
+      bottom: calc(var(--torn-edge-height) + 0.5rem);
+    }
+  }
+  .banner-dots__dot {
+    @apply cursor-pointer p-1.5;
+  }
+  .banner-dots__dot::before {
+    @apply block h-2.5 w-2.5 rounded-full bg-white/50 shadow-sm transition-colors duration-300 content-[''];
+  }
+  .banner-dots__dot:hover::before {
+    @apply bg-white/80;
+  }
+  .banner-dots__dot[aria-current="true"]::before {
+    @apply bg-white;
+  }
+
   .product-card__dots {
     @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5;
   }
