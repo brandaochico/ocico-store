@@ -994,44 +994,50 @@
     filter: drop-shadow(0 4px 8px rgb(21 20 19 / 0.22));
   }
 
-  /* Torn paper bottom edge, the whole page width (home/_top_banners): the
-     band's colour ends in a ragged tear, with a strip of torn fibre in the
-     page's own background colour below it casting a soft shadow on the page. Both outlines were traced from
-     a torn-paper vector the owner supplied (images/torn-edge/: paper.svg is
-     the colour's edge, strip.svg the fibre's), each filled from the top of
-     the edge down to its outline.
+  /* Torn paper edges, top and bottom, the whole page width
+     (home/_top_banners): the band's colour starts and ends in a ragged tear,
+     each with a strip of torn fibre in the page's own background colour
+     beyond it casting a soft shadow on the page. Both outlines were traced
+     from a torn-paper vector the owner supplied (images/torn-edge/: paper.svg
+     is the colour's edge, strip.svg the fibre's, each filled from the top of
+     the edge down to its outline); the -top.svg copies are the same turned
+     180°, so the top edge isn't a mirror of the bottom one.
 
-     The edge is its own band, --torn-edge-height tall, added below the
-     banner's own content (the section's padding-bottom), so the art is never
-     cut into. The section is masked to its colour's outline — whatever
-     colour the carousel fades it to, the tear follows — and the fibre strip
-     sits behind it, masked to its own outline (on a ::before, so the
-     wrapper's drop-shadow follows that outline instead of being masked off).
-     On screens under 1200px the outline keeps 1200px of width and shows its
+     Each edge is its own band, --torn-edge-height tall, inside the section's
+     padding above and below the banner's content, so the art is never cut
+     into. The section is masked to its colour's outlines — whatever colour
+     the carousel fades it to, the tears follow — and each fibre strip sits
+     behind it, masked to its own outline (on a ::before, so the strip's
+     drop-shadow follows that outline instead of being masked off). On
+     screens under 1200px an outline keeps 1200px of width and shows its
      middle, rather than squeezing the tear's teeth together; wider, it
      stretches to the page width. */
   .torn-edge {
-    --torn-edge-height: 3rem;
+    --torn-edge-height: 2.5rem;
     --torn-edge-width: max(100%, 1200px);
     @apply relative;
 
     @variant md {
-      --torn-edge-height: 4.5rem;
+      --torn-edge-height: 3.5rem;
     }
   }
   .torn-edge__paper {
-    padding-bottom: var(--torn-edge-height);
-    mask-image: linear-gradient(#000 0 0), url("/assets/torn-edge/paper.svg");
-    /* The plain layer overlaps the edge's top by a pixel: meeting exactly,
-       the two layers left a hairline seam. */
-    mask-size: 100% calc(100% - var(--torn-edge-height) + 1px), var(--torn-edge-width) var(--torn-edge-height);
-    mask-position: top, bottom center;
+    padding-block: var(--torn-edge-height);
+    mask-image: url("/assets/torn-edge/paper-top.svg"), linear-gradient(#000 0 0), url("/assets/torn-edge/paper.svg");
+    /* The plain middle layer overlaps each edge by a pixel: meeting exactly,
+       the layers left a hairline seam. */
+    mask-size:
+      var(--torn-edge-width) var(--torn-edge-height),
+      100% calc(100% - 2 * var(--torn-edge-height) + 2px),
+      var(--torn-edge-width) var(--torn-edge-height);
+    mask-position: top center, 0 calc(var(--torn-edge-height) - 1px), bottom center;
     mask-repeat: no-repeat;
   }
   /* The fibre is the page's own background (body), sand or black in dark
-     mode: it reads as the page itself, set off from it only by its shadow.
-     Set here, not on the ::before — dark: on a pseudo-element compiles to a
-     selector that matches nothing. */
+     mode: it reads as the page itself, set off from it only by its shadow
+     (cast away from the band: down below it, up above it). Set here, not on
+     the ::before — dark: on a pseudo-element compiles to a selector that
+     matches nothing. */
   .torn-edge__strip {
     --torn-edge-fibre: var(--color-sand);
     @apply pointer-events-none absolute inset-x-0 bottom-0;
@@ -1039,10 +1045,17 @@
     height: var(--torn-edge-height);
     filter: drop-shadow(0 3px 3px rgb(21 20 19 / 0.28));
   }
+  .torn-edge__strip--top {
+    @apply top-0 bottom-auto;
+    filter: drop-shadow(0 -3px 3px rgb(21 20 19 / 0.28));
+  }
   .torn-edge__strip::before {
     @apply absolute inset-0 content-[''];
     background-color: var(--torn-edge-fibre);
     mask: url("/assets/torn-edge/strip.svg") top center / var(--torn-edge-width) 100% no-repeat;
+  }
+  .torn-edge__strip--top::before {
+    mask-image: url("/assets/torn-edge/strip-top.svg");
   }
 }
 

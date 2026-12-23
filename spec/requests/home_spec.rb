@@ -74,18 +74,20 @@ RSpec.describe 'Home page', type: :request do
       expect(band.css("button").map { it["aria-label"] }).to eq([ "Banner anterior", "Próximo banner" ])
     end
 
-    it "ends in a torn paper edge: the band masked to its outline, the fibre strip behind it" do
+
+    it "starts and ends in a torn paper edge: the band masked to its outlines, a fibre strip behind each" do
       Banners.create
 
       get root_path
 
       section = band
       expect(section["class"]).to include("torn-edge__paper")
-      strip = section.parent.at_css("> .torn-edge__strip")
-      expect(strip["aria-hidden"]).to eq("true")
-      expect(strip.next_element).to eq(section) # painted under the band
+      strips = section.parent.css("> .torn-edge__strip")
+      expect(strips.map { it["class"] }).to eq([ "torn-edge__strip torn-edge__strip--top", "torn-edge__strip" ])
+      expect(strips.map { it["aria-hidden"] }).to all(eq("true"))
+      expect(strips.last.next_element).to eq(section) # both painted under the band
 
-      %w[paper strip].each do |outline|
+      %w[paper strip paper-top strip-top].each do |outline|
         get "/assets/torn-edge/#{outline}.svg"
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("<path")

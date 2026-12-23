@@ -371,17 +371,20 @@ winning a tie) and `OcicoAdmin::BannerFormComponent` (name — also the
 image's alt text —, colour, active, and the two uploads, PNG or WebP). The
 admin's Tailwind build scans `app/components/ocico_admin` for these classes.
 
-The band ends in a torn paper edge across the whole page width (owner,
-2026-12-22): the colour tears off raggedly over a strip of torn fibre in the
-page's own background colour — sand, black in dark mode (owner, 2026-12-22)
-— that casts a soft shadow on the page (`.torn-edge` in
-`application.tailwind.css`). The two outlines — `images/torn-edge/paper.svg`
-for the colour, `strip.svg` for the fibre — were traced from a torn-paper
-vector (EPS) the owner supplied: rendered by Ghostscript, each column's edge
-found in the raster, simplified into one path apiece. The section is masked
-to the colour's outline, so the tear follows whatever colour the carousel
-fades to; the fibre is a separate element behind it. From md the edge comes
-out of the band's height, which stays the product banner's.
+The band starts and ends in a torn paper edge across the whole page width
+(owner, 2026-12-22): the colour tears off raggedly, above and below, over a
+strip of torn fibre in the page's own background colour — sand, black in dark
+mode (owner, 2026-12-22) — that casts a soft shadow on the page, away from
+the band (`.torn-edge` in `application.tailwind.css`). The two outlines —
+`images/torn-edge/paper.svg` for the colour, `strip.svg` for the fibre — were
+traced from a torn-paper vector (EPS) the owner supplied: rendered by
+Ghostscript, each column's edge found in the raster, simplified into one path
+apiece. The top edge uses the same outlines turned 180° (`paper-top.svg`,
+`strip-top.svg`), so it isn't a mirror of the bottom one. The section is
+masked to the colour's outlines, so the tears follow whatever colour the
+carousel fades to; each fibre strip is a separate element behind it. From md
+both edges come out of the band's height, which stays the product banner's;
+the art's box is that much shorter.
 
 The featured row is sized in the browser: `fill_viewport_controller.js`, on
 a wrapper around it and the top banners in `home/index`, measures what's left

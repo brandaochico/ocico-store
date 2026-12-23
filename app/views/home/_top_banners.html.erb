@@ -18,22 +18,24 @@
 
   All slides share one grid cell; hidden ones are invisible and inert.
 
-  The band ends in a torn paper edge across the whole page width (.torn-edge
-  in application.tailwind.css), below the art. From md the edge comes out of
-  the band's height rather than adding to it — the band stays exactly the
-  product banner's height, torn edge included, and the art's box is that
-  much shorter (the art scales down to fit, never cropped).
+  The band starts and ends in a torn paper edge across the whole page width
+  (.torn-edge in application.tailwind.css), above and below the art. From md
+  the edges come out of the band's height rather than adding to it — the
+  band stays exactly the product banner's height, torn edges included, and
+  the art's box is that much shorter (the art scales down to fit, never
+  cropped).
 %>
 <% many = banners.size > 1 %>
 
 <div class="torn-edge mb-6 lg:mb-9">
+  <div class="torn-edge__strip torn-edge__strip--top" aria-hidden="true"></div>
   <div class="torn-edge__strip" aria-hidden="true"></div>
   <section class="torn-edge__paper @container relative w-full transition-colors duration-500 md:overflow-hidden"
            style="background-color: <%= banners.first.background_color %>"
            aria-roledescription="carousel"
            aria-label="<%= t("storefront.home.top_banners.label") %>"
            <% if many %>data-controller="banner-carousel"<% end %>>
-    <div class="wrapper py-5 md:h-[calc(min(480px,(min(100cqw,1386px)-10rem)/2)+8rem-var(--torn-edge-height))] md:py-0">
+    <div class="wrapper py-5 md:h-[calc(min(480px,(min(100cqw,1386px)-10rem)/2)+8rem-2*var(--torn-edge-height))] md:py-0">
       <%# One row that's exactly the band's height (minmax(0,1fr)), not the art's
           own: a 2772px-wide image would otherwise make the row as tall as its
           natural shape. %>
@@ -62,12 +64,11 @@
       <% if many %>
         <%# Below the art on phones; from md at the band's sides, outside the
             art where the screen leaves room (wider than 1386px plus the
-            arrows), over its edges where it doesn't — centred on the art, not
-            on the torn edge below it. %>
+            arrows), over its edges where it doesn't. %>
         <div class="mt-5 flex justify-center gap-4 md:mt-0 md:contents">
           <% [ [ :previous, "ri-arrow-left-s-line", "md:left-[max(1.25rem,calc(50%-693px-4.5rem))]" ], [ :next, "ri-arrow-right-s-line", "md:right-[max(1.25rem,calc(50%-693px-4.5rem))]" ] ].each do |direction, icon, side| %>
             <button type="button"
-                    class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md transition-colors duration-200 hover:bg-gray-200 md:absolute md:top-[calc(50%-var(--torn-edge-height)/2)] md:-translate-y-1/2 <%= side %>"
+                    class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-md transition-colors duration-200 hover:bg-gray-200 md:absolute md:top-1/2 md:-translate-y-1/2 <%= side %>"
                     aria-label="<%= t("storefront.home.top_banners.#{direction}") %>"
                     data-action="banner-carousel#<%= direction %>">
               <svg class="h-7 w-7 fill-current" aria-hidden="true">
