@@ -133,6 +133,17 @@ RSpec.describe "Admin sign-in", type: :request do
     expect_signed_out_of_store
   end
 
+  it "keeps the admin in its own language after signing in" do
+    order = create(:completed_order_with_totals, store:)
+    get spree.admin_login_path
+    sign_in_to_admin(admin)
+
+    get spree.edit_admin_order_path(order)
+
+    expect(response).to have_http_status(:ok)
+    expect(session[:admin_locale].to_s).to eq("en")
+  end
+
   it "opens the admin's password recovery to someone signed in to the store" do
     sign_in_to_store(customer)
 

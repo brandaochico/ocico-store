@@ -18,6 +18,13 @@ module AdminAuthentication
     current_spree_admin
   end
 
+  # The admin's language, on the login page too. That page is a store
+  # controller underneath: without this it took the store's language and saved
+  # it in the session as the admin's.
+  def config_locale
+    Spree::Backend::Config[:locale]
+  end
+
   # solidus_admin's check. Its own sends a signed-out visitor to the store's
   # "unauthorized" page, which has no way in.
   def authenticate_solidus_backend_user!
