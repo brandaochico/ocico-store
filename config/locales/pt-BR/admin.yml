@@ -112,7 +112,7 @@
       panel:
         hold_title: "Sacolinha: compra guardada. NÃO envie este pedido."
         held_until: "Os itens ficam guardados até %{date}. Saem num envio da Sacolinha quando o cliente pagar o frete; o que sobrar depois disso volta ao estoque com reembolso automático."
-        awaiting_payment: "Aguardando o pagamento: os 45 dias começam quando ele for confirmado."
+        awaiting_payment: "Aguardando o pagamento: os 60 dias começam quando ele for confirmado."
         dispatch_title: "Envio da Sacolinha"
         dispatch_instructions: "Embale estes itens guardados (de cada pedido de origem) e envie neste pedido. Ao marcar este envio como enviado, os itens também ficam enviados nos pedidos de origem."
         item: "Item"
@@ -139,7 +139,7 @@
     order_paid_email:
       subject: "Pedido pago #%{number} (%{total})"
       subject_held: "Sacolinha: pedido pago #%{number} (%{total}) — guardar, não enviar"
-      held: "Compra para a Sacolinha: separe e guarde os itens, sem enviar. Eles saem num envio consolidado quando o cliente pedir e pagar o frete; se não pedir em 45 dias, voltam ao estoque e o cliente é reembolsado automaticamente."
+      held: "Compra para a Sacolinha: separe e guarde os itens, sem enviar. Eles saem num envio consolidado quando o cliente pedir e pagar o frete; se não pedir em 60 dias, voltam ao estoque e o cliente é reembolsado automaticamente."
       held_capture: "Cartão capturado automaticamente (compra para a Sacolinha)."
       subject_dispatch: "Envio da Sacolinha pago #%{number} (%{total})"
       dispatch: "Envio da Sacolinha: o cliente pagou o frete para receber itens guardados. Separe os itens abaixo (de cada pedido de origem) e envie todos juntos neste pedido."

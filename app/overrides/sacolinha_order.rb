@@ -36,7 +36,7 @@ module SacolinhaOrder
     sacolinha_dispatch? ? sacolinha_items.includes(:order, variant: [ :images, :product ]) : line_items
   end
 
-  # Starts the 45 days once the purchase is paid (a card once captured, a
+  # Starts the 60 days once the purchase is paid (a card once captured, a
   # Pix/Boleto once Mercado Pago confirms it). Called on every recalculation
   # and on completion (SacolinhaSubscriber); only the first paid one counts.
   def start_sacolinha_hold!

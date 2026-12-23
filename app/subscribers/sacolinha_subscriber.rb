@@ -5,8 +5,8 @@
 #
 # - A held purchase paid by card is captured straight away: the card is only
 #   authorized at checkout, the store normally captures when it ships, and
-#   Stripe drops an authorization after 7 days — a held purchase may wait 45.
-# - The 45 days start once the purchase is paid, which for a card is that
+#   Stripe drops an authorization after 7 days — a held purchase may wait 60.
+# - The 60 days start once the purchase is paid, which for a card is that
 #   capture and for Pix/Boleto Mercado Pago's confirmation: both recalculate
 #   the order.
 # - A dispatch shipped ships the held items in it, in their own orders.

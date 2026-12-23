@@ -30,7 +30,7 @@ RSpec.describe SacolinhaMailer do
 
     it "says which items went back to the store and how much is refunded" do
       expect(mail.subject).to eq("Sacolinha: itens do pedido ##{order.number} reembolsados")
-      expect(text).to include("prazo de 45 dias", "#{item.quantity} × #{item.name}", item.display_amount.to_s)
+      expect(text).to include("prazo de 60 dias", "#{item.quantity} × #{item.name}", item.display_amount.to_s)
     end
   end
 end

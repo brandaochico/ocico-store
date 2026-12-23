@@ -91,14 +91,14 @@ RSpec.describe "Holding a purchase in the Sacolinha" do
       expect(Spree::Order.sacolinha_holds).to be_empty
     end
 
-    it "starts the 45 days once the purchase is paid" do
+    it "starts the 60 days once the purchase is paid" do
       unpaid = create_held_order(user:, paid: false)
       expect(unpaid.sacolinha_held_until).to be_nil
 
       freeze_time do
         create(:payment, order: unpaid, amount: unpaid.total, state: "completed")
 
-        expect(unpaid.reload.sacolinha_held_until).to eq(45.days.from_now)
+        expect(unpaid.reload.sacolinha_held_until).to eq(60.days.from_now)
       end
     end
 

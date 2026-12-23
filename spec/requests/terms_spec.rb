@@ -19,6 +19,12 @@ RSpec.describe "Terms of service", type: :request do
     expect(response.body).to include("M (Mint):", "NM (Near Mint):", "SP (Slightly Played):", "MP (Moderately Played):", "HP (Heavily Played):", "D (Damaged):")
   end
 
+  it "explains the Sacolinha, with the time the store really holds items for" do
+    get "/termos-de-servico"
+
+    expect(response.body).to include("6. Sacolinha", "#{Sacolinha::HOLD_PERIOD.in_days.to_i} dias corridos")
+  end
+
   it "is linked from the footer" do
     get "/termos-de-servico"
 

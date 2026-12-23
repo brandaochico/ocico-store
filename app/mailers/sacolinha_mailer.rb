@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The Sacolinha's emails to the customer (Sacolinha::Expiry): a week before a
-# held purchase's 45 days are up, and when what was left has gone back to the
+# held purchase's 60 days are up, and when what was left has gone back to the
 # store, refunded. Takes ids (and the amount as a string): they're delivered
 # later, by a job.
 class SacolinhaMailer < Spree::BaseMailer

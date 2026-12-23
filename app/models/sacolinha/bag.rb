@@ -8,9 +8,9 @@ module Sacolinha
   #
   # - :available        — paid, in the bag, can go in a dispatch
   # - :awaiting_payment — its purchase isn't paid yet (a Pix or Boleto); the
-  #                       stock is taken, the 45 days haven't started
+  #                       stock is taken, the 60 days haven't started
   # - :dispatch_pending — already in a dispatch whose freight isn't paid yet
-  # - :expired          — past its 45 days, about to go back to stock
+  # - :expired          — past its 60 days, about to go back to stock
   #                       (Sacolinha::Expiry runs once a day)
   #
   # Items no longer in the bag aren't listed: shipped, in a paid dispatch

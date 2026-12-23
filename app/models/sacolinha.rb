@@ -15,7 +15,7 @@
 # - A *dispatch* is an order whose total is the freight for a set of held
 #   items (spree_orders.sacolinha_dispatch, Sacolinha::DispatchItem).
 module Sacolinha
-  HOLD_PERIOD = 45.days
+  HOLD_PERIOD = 60.days
   REMINDER_BEFORE = 7.days
 
   def self.table_name_prefix = "sacolinha_"

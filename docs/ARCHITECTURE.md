@@ -787,7 +787,7 @@ the Melhor Envio panel.
 Owner's spec, 2026-12-22. A customer can pay for a purchase's items only and
 leave them held in the store; later, on `/sacolinha`, they pick held items
 from any of their purchases and pay **one** freight to receive them together.
-Held items are kept 45 days from payment confirmation; whatever hasn't
+Held items are kept 60 days from payment confirmation; whatever hasn't
 shipped by then goes back to stock and is refunded in full, with an email a
 week before. Code: `app/models/sacolinha.rb` (start there) and
 `app/models/sacolinha/`. All of it maps onto Solidus's own orders, shipments,
@@ -800,7 +800,7 @@ never on a dispatch), found by calculator, not name. Completing the order
 takes the stock like any order; it just isn't shipped
 (`Spree::Order#sacolinha_hold?`, scope `sacolinha_holds`). Two ways in, both
 with a round "?" (`shared/sacolinha/_help`, `help_tooltip_controller.js`)
-explaining the 45 days, the refund and the reminder:
+explaining the 60 days, the refund and the reminder:
 
 - the cart's **"Adicionar itens à Sacolinha"** (guests are sent to log in):
   remembered per order in the session (`SacolinhaHoldRequest`), it hides the
@@ -814,7 +814,7 @@ explaining the 45 days, the refund and the reminder:
 Card payments are only authorized at checkout and captured by hand on
 shipping, and a Stripe authorization dies in 7 days, so **a held purchase's
 card is captured at once** (`SacolinhaSubscriber` on `order_finalized` →
-`Sacolinha::CapturePaymentsJob`; owner's call). The 45 days start when the
+`Sacolinha::CapturePaymentsJob`; owner's call). The 60 days start when the
 order becomes paid (`spree_orders.sacolinha_held_until`, set on
 `order_recalculated`): the capture for a card, Mercado Pago's confirmation for
 Pix/Boleto. The store's paid email says "guardar, não enviar".
@@ -872,7 +872,7 @@ number and no extra email (`Sacolinha::Dispatch.ship_held_items!`, on
 `carton_shipped`). The freight itself follows the normal card rule:
 authorized, captured by hand on shipping.
 
-**The 45 days** (`Sacolinha::Expiry`, `Sacolinha::ExpiryJob` daily at 9:00
+**The 60 days** (`Sacolinha::Expiry`, `Sacolinha::ExpiryJob` daily at 9:00
 São Paulo, `config/recurring.yml`; in development `bin/rails sacolinha:expire`):
 a reminder email 7 days before (once — `sacolinha_reminded_at`), and at the
 deadline what's still held from a purchase goes back: its units are moved to

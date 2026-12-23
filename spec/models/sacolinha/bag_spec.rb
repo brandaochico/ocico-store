@@ -39,7 +39,7 @@ RSpec.describe Sacolinha::Bag do
     expect(bag.available_entries).to be_empty
   end
 
-  it "shows items past their 45 days as expiring, not pickable" do
+  it "shows items past their 60 days as expiring, not pickable" do
     order = create_held_order(user:)
 
     travel_to(order.sacolinha_held_until + 1.minute) do

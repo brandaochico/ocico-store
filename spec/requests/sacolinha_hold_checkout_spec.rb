@@ -32,7 +32,7 @@ RSpec.describe "Holding a purchase in the Sacolinha at checkout", type: :request
       expect(button.text.strip).to eq("Adicionar itens à Sacolinha")
       expect(button["name"]).to eq("sacolinha")
       expect(html.at_css(".cart-footer__sacolinha .sacolinha-help [role=tooltip]").text)
-        .to include("45 dias", "reembolso integral", "Uma semana antes")
+        .to include("60 dias", "reembolso integral", "Uma semana antes")
     end
   end
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Sacolinha
-  # The Sacolinha's 45-day limit (owner's spec, 2026-12-22), run once a day by
+  # The Sacolinha's 60-day limit (owner's spec, 2026-12-23), run once a day by
   # Sacolinha::ExpiryJob:
   #
   # - A week before a held purchase's deadline, the customer is reminded of

@@ -59,7 +59,7 @@
       order_title: "Pedido %{number}"
       purchased_on: "Comprado em %{date}"
       held_until: "Guardado até %{date}"
-      awaiting_payment_dates: "Os 45 dias começam quando o pagamento for confirmado"
+      awaiting_payment_dates: "Os 60 dias começam quando o pagamento for confirmado"
       select_order: "Selecionar todos os itens do pedido %{number}"
       select_item: "Selecionar %{name}"
       columns:
@@ -95,14 +95,14 @@
         dispatch: "Envio da Sacolinha"
       order_notice:
         held: "Os itens deste pedido estão guardados na sua Sacolinha até %{date}. Peça o envio quando quiser, junto com outras compras."
-        awaiting_payment: "Assim que o pagamento for confirmado, os itens deste pedido ficam guardados na sua Sacolinha por 45 dias."
+        awaiting_payment: "Assim que o pagamento for confirmado, os itens deste pedido ficam guardados na sua Sacolinha por 60 dias."
         link: "Ver minha Sacolinha"
       help:
         label: "O que é a Sacolinha?"
         title: "O que é a Sacolinha?"
         paragraphs:
           - "Você paga só pelos itens agora, e eles ficam guardados para você. Quando quiser, junta itens de várias compras num envio só e paga um único frete, na página da Sacolinha (o ícone de sacola no topo do site)."
-          - "Os itens ficam guardados por até 45 dias a partir da confirmação do pagamento. Se o envio não for pago nesse prazo, eles voltam para a loja e você recebe o reembolso integral do que pagou por eles."
+          - "Os itens ficam guardados por até 60 dias a partir da confirmação do pagamento. Se o envio não for pago nesse prazo, eles voltam para a loja e você recebe o reembolso integral do que pagou por eles."
           - "Uma semana antes de o prazo acabar, avisamos você por e-mail."
     product_card:
       last_unit: "🔥 Última unidade!"
@@ -199,7 +199,7 @@
       view_order: "Ver pedido"
       questions: "Dúvidas? É só responder este e-mail."
 
-  # SacolinhaMailer (app/mailers/sacolinha_mailer.rb) — the 45-day limit.
+  # SacolinhaMailer (app/mailers/sacolinha_mailer.rb) — the 60-day limit.
   sacolinha_mailer:
     reminder_email:
       subject: "Sua Sacolinha: itens guardados até %{date}"
@@ -211,7 +211,7 @@
     expired_email:
       subject: "Sacolinha: itens do pedido #%{number} reembolsados"
       greeting: "Olá,"
-      intro: "O prazo de 45 dias da sua Sacolinha acabou sem o envio destes itens do pedido #%{number}, que voltaram para a loja:"
+      intro: "O prazo de 60 dias da sua Sacolinha acabou sem o envio destes itens do pedido #%{number}, que voltaram para a loja:"
       refund: "Pedimos o reembolso integral do que você pagou por eles, %{amount}, pela mesma forma de pagamento usada na compra."
       timing: "O prazo para o valor aparecer depende do seu banco ou da operadora do cartão."
       questions: "Dúvidas? É só responder este e-mail."
