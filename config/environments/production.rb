@@ -85,9 +85,10 @@ Rails.application.configure do
     config.action_mailer.perform_deliveries = false
   end
 
-  # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
-  # the I18n.default_locale when a translation cannot be found).
-  config.i18n.fallbacks = true
+  # No config.i18n.fallbacks here: config/application.rb sets pt-BR to fall back
+  # to English. Rails's generated `true` replaced that with "fall back to the
+  # default locale", pt-BR itself, so a string or date format only Solidus's
+  # English has was missing in production alone (a 500 on the admin's order page).
 
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
