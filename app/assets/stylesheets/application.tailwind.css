@@ -635,13 +635,14 @@
   }
 
   /* Terms of service (terms/_content.<locale>.html.erb), on its own page and
-     in a scrolling box at checkout's confirm step. */
+     in a scrolling box at checkout's confirm step. In the plain sans-serif
+     throughout, never the brand fonts: it's legal text (owner's call). */
   .terms {
-    @apply font-body text-body-sm leading-relaxed;
+    @apply font-sans text-body-sm leading-relaxed;
   }
 
   .terms h2 {
-    @apply font-heading text-h6 mt-8 mb-3 first:mt-0;
+    @apply font-semibold text-body-md mt-8 mb-3 first:mt-0;
   }
 
   .terms p,
@@ -657,13 +658,12 @@
     @apply mb-1;
   }
 
-  /* The body face's bold is a script cut, hard to read in legal text. */
   .terms strong {
-    @apply font-sans-md;
+    @apply font-semibold;
   }
 
   .terms .terms__updated {
-    @apply font-ui text-body-xs text-gray-500 dark:text-sand;
+    @apply text-body-xs text-gray-500 dark:text-sand;
   }
 
   .terms--embedded {

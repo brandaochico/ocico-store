@@ -22,9 +22,9 @@
           data-action="help-tooltip#toggle">?</button>
   <span id="<%= panel_id %>"
         role="tooltip"
-        class="sacolinha-help__panel hidden absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-lg border border-gray-mid bg-white p-4 text-left font-body text-body-xs font-normal leading-snug whitespace-normal text-black shadow-[0_4px_16px_-4px_rgb(21_20_19/0.25)] dark:bg-black dark:text-sand <%= align == :right ? 'right-0' : 'left-0' %>"
+        class="sacolinha-help__panel hidden absolute top-full z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-lg border border-gray-mid bg-white p-4 text-left font-sans text-body-xs font-normal leading-snug whitespace-normal text-black shadow-[0_4px_16px_-4px_rgb(21_20_19/0.25)] dark:bg-black dark:text-sand <%= align == :right ? 'right-0' : 'left-0' %>"
         data-help-tooltip-target="panel">
-    <strong class="mb-2 block font-sans-md"><%= t('storefront.sacolinha.help.title') %></strong>
+    <strong class="mb-2 block font-semibold"><%= t('storefront.sacolinha.help.title') %></strong>
     <% t('storefront.sacolinha.help.paragraphs').each do |paragraph| %>
       <span class="mb-2 block last:mb-0"><%= paragraph %></span>
     <% end %>
