@@ -2,7 +2,15 @@
 
 require "solidus_starter_frontend_spec_helper"
 
-RSpec.describe MercadoPago::TaxDocument do
+RSpec.describe TaxDocument do
+  describe ".format" do
+    it "punctuates a CPF and a CNPJ, and leaves anything else alone" do
+      expect(described_class.format("52998224725")).to eq("529.982.247-25")
+      expect(described_class.format("11222333000181")).to eq("11.222.333/0001-81")
+      expect(described_class.format("1234")).to eq("1234")
+    end
+  end
+
   describe ".valid?" do
     it "accepts a CPF with correct check digits, formatted or not" do
       expect(described_class.valid?("191.191.191-00")).to be(true)
