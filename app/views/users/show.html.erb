@@ -1,76 +1,57 @@
+<%#
+  The account page: two folder tabs (tabs_controller.js, .folder-tabs), the
+  order list and the form that edits the account. The form saves to this
+  same address (UsersController#update), which comes back here on the form's
+  tab — rendered again with its errors, or redirected with ?aba=editar.
+  @tab says which tab starts selected.
+%>
 <%
-  table_head_classes = 'p-3 pb-5'
-  table_cells_classes = 'py-5 px-3 leading-none min-w-[150px]'
+  tabs = [
+    { key: :orders, param: "pedidos", label: t('spree.my_orders'), partial: 'users/orders' },
+    { key: :edit, param: UsersController::EDIT_TAB, label: t('spree.edit'), partial: 'users/form' }
+  ]
 %>
 
 <div class="wrapper grid-container py-12 space-y-10 md:space-y-14">
   <div class="col-span-full space-y-4">
     <h1 class="font-heading text-h4 md:text-h3"><%= t('spree.my_account') %></h1>
     <div class="flex flex-wrap flex-auto gap-4">
-      <%= @user.email %>
+      <%# The signed-in account, not @user: after a failed save that holds the rejected e-mail. %>
+      <%= spree_current_user.email %>
       <%= form_with(url: logout_path, method: Devise.sign_out_via, local: true) do %>
         <%= button_tag(t("spree.logout"), class: 'transition-all duration-300 text-black hover:!text-primary dark:text-sand underline') %>
       <% end %>
     </div>
   </div>
 
-  <div class="col-span-full grid-container">
-    <%= render 'users/users_menu' %>
-
-    <div class="col-span-full md:col-span-10 md:col-start-3">
-      <h2 class="font-heading text-h4 md:text-h4 mb-6"><%= I18n.t('spree.my_orders') %></h2>
-      <% if @orders.present? %>
-        <div class="bg-white rounded-xl border border-gray-300 p-6 relative overflow-auto no-scrollbar dark:bg-black dark:border-gray-700">
-          <table class="border-collapse w-full table-auto">
-            <thead class="border-b border-gray-mid text-left dark:border-gray-400">
-              <tr>
-                <th class="<%= table_head_classes %>"><%= I18n.t(:number, scope: 'activerecord.attributes.spree/order') %></th>
-                <th class="<%= table_head_classes %>"><%= I18n.t('spree.date') %></th>
-                <th class="<%= table_head_classes %>"><%= I18n.t('spree.status') %></th>
-                <th class="<%= table_head_classes %>"><%= I18n.t('spree.payment_state') %></th>
-                <th class="<%= table_head_classes %>"><%= I18n.t('spree.shipment_state') %></th>
-                <th class="<%= table_head_classes %>"><%= I18n.t('spree.total') %></th>
-              </tr>
-            </thead>
-            <tbody class="[&>tr:not(:last-child)]:border-b [&>tr:not(:last-child)]:border-gray-mid">
-            <% @orders.each do |order| %>
-              <tr>
-                <td class="<%= table_cells_classes %>">
-                  <%= link_to order.number, order_url(order), class: 'hover:text-primary transition-colors duration-200' %>
-                  <% if order.sacolinha_dispatch? %>
-                    <span class="block text-body-xs text-gray-500 dark:text-sand"><%= t("storefront.sacolinha.account.dispatch") %></span>
-                  <% end %>
-                </td>
-                <td class="<%= table_cells_classes %>"><%= l order.completed_at.to_date %></td>
-                <td class="<%= table_cells_classes %>">
-                  <div class="badge badge-<%= order.state %>">
-                    <%= I18n.t("spree.order_state.#{order.state}") %>
-                  </div>
-                  <% if (refund_status = order.refund_status) %>
-                    <div class="badge badge-refunded mt-1"><%= t("storefront.order.#{refund_status}") %></div>
-                  <% end %>
-                </td>
-                <td class="<%= table_cells_classes %>"><%= I18n.t("spree.payment_states.#{order.payment_state}") if order.payment_state %></td>
-                <td class="<%= table_cells_classes %>">
-                  <%# Items still held aren't on their way: say where they are instead of "Pronto". %>
-                  <% if @sacolinha_order_ids.include?(order.id) %>
-                    <%= link_to t("storefront.sacolinha.account.held"), sacolinha_path, class: "badge badge-sacolinha" %>
-                  <% elsif order.shipment_state %>
-                    <div class="badge badge-<%= order.shipment_state %>">
-                      <%= I18n.t("spree.shipment_states.#{order.shipment_state}") %>
-                    </div>
-                  <% end %>
-                </td>
-                <td class="<%= table_cells_classes %>"><%= order.display_total %></td>
-              </tr>
-            <% end %>
-            </tbody>
-          </table>
-        </div>
-        <% else %>
-
-        <p class="rounded-lg bg-black text-white text-center p-4 mt-4 inline-block"><%= I18n.t('spree.you_have_no_orders_yet') %></p>
+  <div class="col-span-full" data-controller="tabs" data-tabs-param-value="aba">
+    <div class="folder-tabs" role="tablist" aria-label="<%= t('spree.my_account') %>">
+      <% tabs.each do |tab| %>
+        <% selected = tab[:key] == @tab %>
+        <button type="button"
+                role="tab"
+                class="folder-tabs__tab"
+                id="account-tab-<%= tab[:param] %>"
+                aria-controls="account-panel-<%= tab[:param] %>"
+                aria-selected="<%= selected %>"
+                tabindex="<%= selected ? 0 : -1 %>"
+                data-tabs-target="tab"
+                data-tab="<%= tab[:param] %>"
+                data-action="tabs#select keydown->tabs#navigate">
+          <%= tab[:label] %>
+        </button>
       <% end %>
     </div>
+
+    <% tabs.each do |tab| %>
+      <div class="folder-tabs__panel"
+           role="tabpanel"
+           id="account-panel-<%= tab[:param] %>"
+           aria-labelledby="account-tab-<%= tab[:param] %>"
+           data-tabs-target="panel"
+           <%= "hidden" unless tab[:key] == @tab %>>
+        <%= render tab[:partial] %>
+      </div>
+    <% end %>
   </div>
 </div>

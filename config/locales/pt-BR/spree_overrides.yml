@@ -27,7 +27,6 @@
     # spree.sign_up e o Rails vinha humanizando a chave em "Sign Up".
     sign_up: "Criar conta"
     guest_user_account: "Comprar sem cadastro"
-    editing_user: "Editando usuário"
     back_to_store: "Ver a loja"
     categories: "Categorias"
     products: "Produtos"

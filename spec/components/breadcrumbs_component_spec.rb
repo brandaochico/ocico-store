@@ -89,18 +89,6 @@ RSpec.describe BreadcrumbsComponent, type: :component do
       end
     end
 
-    context 'when the current page is account edit' do
-      include_context 'with no taxon and no order'
-      let(:request_url) { '/account/edit' }
-
-      it 'renders a breadcrumb for account edit page' do
-        expect(breadcrumb_items.size).to eq(3)
-        expect(breadcrumb_items[-3]).to eq(I18n.t("spree.home"))
-        expect(breadcrumb_items[-2]).to eq(I18n.t("spree.account"))
-        expect(breadcrumb_items[-1]).to eq(I18n.t("spree.actions.edit"))
-      end
-    end
-
     context 'when the current page is cart' do
       include_context 'with no taxon and no order'
       let(:request_url) { '/cart' }

@@ -31,7 +31,7 @@ RSpec.describe 'User update', type: :request do
 
         post '/login', params: "spree_user[email]=legit@mail.com&spree_user[password]=password"
         begin
-          put '/users/123456', params: 'user[email]=hacked@example.com'
+          patch '/account', params: 'user[email]=hacked@example.com'
         rescue
           # testing that the account is not compromised regardless of any raised
           # exception

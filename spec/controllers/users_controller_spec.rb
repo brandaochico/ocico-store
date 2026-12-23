@@ -14,13 +14,6 @@ RSpec.describe UsersController, type: :controller do
     end
   end
 
-  context '#create' do
-    it 'creates a new user' do
-      post :create, params: { user: { email: 'foobar@example.com', password: 'foobar123', password_confirmation: 'foobar123' } }
-      expect(assigns[:user].new_record?).to be false
-    end
-  end
-
   context '#update' do
     before { sign_in(user) }
 
@@ -36,8 +29,8 @@ RSpec.describe UsersController, type: :controller do
           expect(subject.spree_current_user.email).to eq 'mynew@email-address.com'
         end
 
-        it 'redirects to account url' do
-          expect(response).to redirect_to account_url(only_path: true)
+        it "redirects to the account page's form tab" do
+          expect(response).to redirect_to account_url(aba: 'editar', only_path: true)
         end
       end
 
@@ -46,6 +39,12 @@ RSpec.describe UsersController, type: :controller do
 
         it 'does not affect spree_current_user' do
           expect(subject.spree_current_user.email).to eq user.email
+        end
+
+        it "renders the account page again on the form's tab" do
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response).to render_template(:show)
+          expect(assigns[:tab]).to eq(:edit)
         end
       end
 
@@ -66,8 +65,8 @@ RSpec.describe UsersController, type: :controller do
         context 'when signout after password change is disabled' do
           let(:signout_after_change) { false }
 
-          it 'redirects to account url' do
-            expect(response).to redirect_to account_url(only_path: true)
+          it "redirects to the account page's form tab" do
+            expect(response).to redirect_to account_url(aba: 'editar', only_path: true)
           end
         end
       end

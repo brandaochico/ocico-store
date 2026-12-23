@@ -13,8 +13,6 @@ devise_for(:user, {
   path_names: { sign_out: "logout" }
 })
 
-resources :users, only: [ :edit, :update ]
-
 devise_scope :spree_user do
   get "/login", to: "user_sessions#new", as: :login
   post "/login", to: "user_sessions#create", as: :create_new_session
@@ -28,7 +26,9 @@ devise_scope :spree_user do
   get "/confirm", to: "user_confirmations#show", as: :confirmation if Spree::Auth::Config[:confirmable]
 end
 
-resource :account, controller: "users"
+# The account page: the order list and, on its other tab, the form that edits
+# the account, which saves to this same address (UsersController).
+resource :account, controller: "users", only: [ :show, :update ]
 
 # Products, in Portuguese. A product's page sits under its type —
 # /produtos/booster-box/<slug> — or, for a single card, under /cartas/<slug>,

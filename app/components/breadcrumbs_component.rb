@@ -90,10 +90,8 @@ class BreadcrumbsComponent < ViewComponent::Base
     {
       "users" => {
         "show" => [ { name: t("spree.account"), url: helpers.account_path } ],
-        "edit" => [
-          { name: t("spree.account"), url: helpers.account_path },
-          { name: t("spree.actions.edit"), url: helpers.edit_account_path }
-        ]
+        # A failed save re-renders the account page (UsersController#update).
+        "update" => [ { name: t("spree.account"), url: helpers.account_path } ]
       },
       "carts" => {
         "show" => [ { name: t("spree.cart"), url: helpers.cart_path } ]

@@ -1,0 +1,23 @@
+<%# The account page's form (users/show): saves to the page's own address, UsersController#update. %>
+<%= render 'shared/error_messages', target: @user %>
+
+<%= form_for @user, url: account_path, method: :patch, html: { class: "space-y-6 max-w-md" } do |f| %>
+  <div class="text-input">
+    <%= f.label :email, "#{t("spree.email")}:" %>
+    <%= f.email_field :email %>
+  </div>
+
+  <div class="text-input">
+    <%= f.label :password, "#{t("spree.password")}:" %>
+    <%= f.password_field :password, placeholder: t('storefront.password_placeholder') %>
+  </div>
+
+  <div class="text-input">
+    <%= f.label :password_confirmation, "#{t("spree.confirm_password")}:" %>
+    <%= f.password_field :password_confirmation, placeholder: t('storefront.password_placeholder') %>
+  </div>
+
+  <div>
+    <%= f.button t("spree.update"), name: :commit, class: 'button-primary' %>
+  </div>
+<% end %>
