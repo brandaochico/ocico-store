@@ -23,7 +23,7 @@ RSpec.describe "The set product property", type: :request do
   end
 
   context "in the classic admin" do
-    before { sign_in(create(:admin_user)) }
+    before { sign_in(create(:admin_user), scope: :spree_admin) }
 
     it "offers the collections, alphabetically, for the set property" do
       product.set_property("set", "Black Bolt (JP)")

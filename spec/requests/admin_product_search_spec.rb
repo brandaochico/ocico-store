@@ -14,7 +14,7 @@ RSpec.describe "Searching products in the admin", type: :request do
     create(:variant, product: glaceon, option_values: [ nm ], sku: "GLACEON-NM")
     create(:variant, product: glaceon, option_values: [ lp ], sku: "GLACEON-LP")
     create(:product, name: "Pikachu (39/99)")
-    sign_in(create(:admin_user))
+    sign_in(create(:admin_user), scope: :spree_admin)
   end
 
   def listed_names = Nokogiri::HTML(response.body).css("table tbody tr").map { it.text.squish[/Glaceon ex \(026\/131\)|Pikachu \(39\/99\)/] }

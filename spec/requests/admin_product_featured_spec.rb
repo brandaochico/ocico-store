@@ -7,7 +7,7 @@ RSpec.describe "Marking a product for the home page", type: :request do
   let!(:store) { create(:store) }
   let(:product) { create(:product) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   context "in the classic admin" do
     it "shows the checkbox on the product form" do

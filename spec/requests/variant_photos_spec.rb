@@ -27,7 +27,7 @@ RSpec.describe "Variant photos", type: :request do
   def page = Nokogiri::HTML(response.body)
 
   describe "in the classic admin" do
-    before { sign_in(create(:admin_user)) }
+    before { sign_in(create(:admin_user), scope: :spree_admin) }
 
     it "offers the upload on the variant form, as multipart" do
       get spree.edit_admin_product_variant_path(product, second), params: { solidus_admin: false }

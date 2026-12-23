@@ -11,7 +11,7 @@ RSpec.describe "Collections in the admin", type: :request do
       released_on: Date.new(2025, 8, 1), country_iso: "JP")
   end
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   it "lists them, with their flags, under Products in solidus_admin's menu" do
     get spree.admin_collections_path

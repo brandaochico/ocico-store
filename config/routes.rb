@@ -45,6 +45,25 @@ Rails.application.routes.draw do
   # ResourceController, layout and permissions, so they live in its engine).
   Spree::Core::Engine.routes.draw do
     namespace :admin do
+      # The admin's sign-in, on a Devise scope of its own (AdminAuthentication).
+      # solidus_auth_devise's routes, under the same names, are turned off in
+      # config/initializers/admin_session.rb.
+      devise_for :spree_admin, class_name: "Spree::User", singular: :spree_admin, skip: :all, router_name: :spree
+
+      devise_scope :spree_admin do
+        get "/authorization_failure", to: "user_sessions#authorization_failure", as: :unauthorized
+        get "/login", to: "user_sessions#new", as: :login
+        post "/login", to: "user_sessions#create", as: :create_new_session
+        match "/logout", to: "user_sessions#destroy", as: :logout, via: Devise.sign_out_via
+      end
+
+      devise_scope :spree_user do
+        get "/password/recover", to: "user_passwords#new", as: :recover_password
+        post "/password/recover", to: "user_passwords#create", as: :reset_password
+        get "/password/change", to: "user_passwords#edit", as: :edit_password
+        put "/password/change", to: "user_passwords#update", as: :update_password
+      end
+
       resources :shipping_profiles, except: :show
       resources :collections, except: :show
       resources :artists, except: :show

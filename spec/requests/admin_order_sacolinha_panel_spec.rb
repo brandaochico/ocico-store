@@ -11,7 +11,7 @@ RSpec.describe "The Sacolinha in the order's admin page", type: :request do
   let(:user) { create(:user) }
   let!(:held) { create_held_order(user:, line_items_count: 2) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   def panel(order)
     get spree.edit_admin_order_path(order)

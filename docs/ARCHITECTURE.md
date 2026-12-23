@@ -908,6 +908,33 @@ What the duty still affects is **cost**, hence margin:
 - `country_of_origin` on products stays: it documents where stock comes from,
   and a landed-cost helper (if one is ever wanted) would key on it.
 
+## Two sign-ins: the store and the admin
+
+Owner's call, 2026-12-23: being signed in to the store never signs anyone in
+to `/admin`, nor the other way round. Upstream shares one session, so a
+customer's account opened `/admin` already signed in, was refused every page
+and couldn't reach the admin's login form either.
+
+Accounts are still one table (`Spree::User`); what's separate is the Devise
+scope: `:spree_user` in the store, `:spree_admin` in both admins, each with
+its own session entry, "remember me" cookie, sign-out and page to return to.
+
+- `AdminAuthentication` (`app/controllers/concerns/`) makes
+  `spree_current_user` the admin's inside both admins;
+  `app/overrides/admin_session.rb` prepends it. The admin's login form posts
+  `spree_admin[...]` and refuses accounts without a role.
+- `config/initializers/admin_session.rb` turns off solidus_auth_devise's admin
+  routes (ours, same names, are in `config/routes.rb`) and limits its Warden
+  hooks, which hand the visitor's cart to whoever signs in, to the store. It
+  raises on boot if a gem update changes those hooks.
+- `app/overrides/user_devise_scope.rb`: both scopes use the same class, so the
+  record itself tells Devise which one it was loaded for.
+- In the store, products not on sale yet can be previewed with either
+  sign-in; seeing a customer's order page takes an admin account signed in to
+  the store.
+- In request specs: `sign_in(user)` for the store,
+  `sign_in(admin, scope: :spree_admin)` for the admin.
+
 ## Admin & monetary flow (Fase 4 — not started)
 
 **Native, build nothing:** order listing filtered by payment/shipment state,

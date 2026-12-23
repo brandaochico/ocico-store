@@ -11,7 +11,7 @@ RSpec.describe "Shipping profile dropdown on the product form", type: :system, j
   let!(:etb) { ShippingProfile.create!(name: "ETB", weight: 1.2, height: 12, width: 22, depth: 30) }
   let(:product) { create(:product) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   it "fills in the measurements, which then save with the product" do
     visit spree.edit_admin_product_path(product, solidus_admin: false)

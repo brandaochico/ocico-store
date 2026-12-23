@@ -94,7 +94,7 @@ RSpec.describe "Sale prices", type: :request do
   end
 
   context "in the admins" do
-    before { sign_in(create(:admin_user)) }
+    before { sign_in(create(:admin_user), scope: :spree_admin) }
 
     it "edits the master's on the classic product form" do
       get spree.edit_admin_product_path(product), params: { solidus_admin: false }

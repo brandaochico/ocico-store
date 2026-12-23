@@ -8,7 +8,7 @@ RSpec.describe "Setting a product's Pokémon in the admin", type: :request do
   let!(:store) { create(:store) }
   let(:product) { create(:product) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   it "shows the field on the classic product form" do
     get spree.edit_admin_product_path(product), params: { solidus_admin: false }

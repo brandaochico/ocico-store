@@ -14,7 +14,7 @@ RSpec.describe "Saving a product in the admin", type: :request do
   let(:collection) { create(:taxon, name: "Ascended Heroes") }
   let(:product) { create(:product, option_types: [ condition, language ]) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   # What the classic form posts: ids as comma-separated text.
   def save(**fields)

@@ -52,7 +52,9 @@ class ProductsController < StoreController
   end
 
   def load_product
-    if spree_current_user.try(:has_spree_role?, "admin")
+    # Signed in to the admin (its preview links come here) or to the store
+    # with an admin's account: two separate sign-ins (AdminAuthentication).
+    if [ current_spree_admin, spree_current_user ].any? { |user| user.try(:has_spree_role?, "admin") }
       @products = Spree::Product.with_discarded
     else
       @products = Spree::Product.available

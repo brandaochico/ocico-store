@@ -30,6 +30,15 @@ class UserSessionsController < Devise::SessionsController
     end
   end
 
+  # Leaves nothing of the customer's behind in the session, which stays alive
+  # for the admin's sign-in (AdminAuthentication).
+  def destroy
+    super { session.keys.grep_v(KEPT_ON_SIGN_OUT).each { |key| session.delete(key) } }
+  end
+
+  KEPT_ON_SIGN_OUT = /\A(warden\.user\.spree_admin\.|spree_admin_|admin_|session_id\z|_csrf_token\z|flash\z)/
+  private_constant :KEPT_ON_SIGN_OUT
+
   protected
 
   def translation_scope

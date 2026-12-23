@@ -8,7 +8,7 @@ require Rails.root.join("spec/support/banners")
 RSpec.describe "Banners in the admin", type: :request do
   let!(:store) { create(:store) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   def page = Nokogiri::HTML(response.body)
 
@@ -93,7 +93,7 @@ RSpec.describe "Banners in the admin", type: :request do
   end
 
   it "is for admins only" do
-    sign_in(create(:user))
+    sign_in(create(:user), scope: :spree_admin)
 
     get solidus_admin.banners_path
 

@@ -15,7 +15,7 @@ RSpec.describe "A variant's origin in the admin", type: :request do
   let(:product) { create(:product, option_types: [ language ]) }
   let!(:variant) { create(:variant, product:, option_values: [ jpn ]) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   it "follows the language picked on the variant form" do
     expect(product.reload.taxons).to eq([ japao ])

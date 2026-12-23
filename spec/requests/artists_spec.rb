@@ -27,7 +27,7 @@ RSpec.describe "Artists", type: :request do
   end
 
   context "in the classic admin" do
-    before { sign_in(create(:admin_user)) }
+    before { sign_in(create(:admin_user), scope: :spree_admin) }
 
     it "lists them alphabetically, under Products in both admins' menus" do
       get spree.admin_artists_path

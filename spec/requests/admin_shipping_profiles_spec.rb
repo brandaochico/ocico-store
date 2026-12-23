@@ -8,7 +8,7 @@ RSpec.describe "Shipping profiles in the admin", type: :request do
   let!(:store) { create(:store) }
   let!(:booster_box) { ShippingProfile.create!(name: "Booster Box", weight: 1, height: 12, width: 20, depth: 25) }
 
-  before { sign_in(create(:admin_user)) }
+  before { sign_in(create(:admin_user), scope: :spree_admin) }
 
   describe "managing them" do
     it "lists them, with a tab among the shipping settings" do
