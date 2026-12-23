@@ -22,6 +22,7 @@
       items_paid: "Já pagos"
       items_unavailable: "Algum item escolhido não está mais disponível na sua Sacolinha (pode ter entrado em outro envio ou passado do prazo). Confira e escolha de novo."
     address:
+      tax_document_hint: "Obrigatório para emitir a etiqueta de envio."
       cep_not_found: "CEP não encontrado. Confira o número ou preencha o endereço manualmente."
       complement_placeholder: "Apto, bloco, sala… (opcional)"
     confirm:

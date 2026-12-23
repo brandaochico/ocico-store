@@ -31,6 +31,13 @@ RSpec.describe MerchantMailer do
       expect(text).to include(order.email)
     end
 
+    it "gives the recipient's CPF, for the shipping label" do
+      order.update!(ship_address: create(:address, tax_document: "52998224725"))
+
+      expect(text).to include("CPF/CNPJ do destinatário: 529.982.247-25")
+      expect(mail.html_part.body.to_s).to include("CPF/CNPJ do destinatário: 529.982.247-25")
+    end
+
     it "links to the order in the admin" do
       expect(text).to include("/admin/orders/#{order.number}/edit")
     end

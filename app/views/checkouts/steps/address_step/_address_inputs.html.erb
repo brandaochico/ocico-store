@@ -4,16 +4,33 @@
   brazil = Spree::Country.find_by(iso: "BR")
 %>
 
-<%# Brazilian field order: CEP first, so the lookup can fill street,
+<%# CPF/CNPJ first: the shipping label can't be issued without it. Then the
+    Brazilian field order, CEP before the rest of the address, so the lookup can fill street,
     neighbourhood, city and state before the customer gets to them. %>
 <div class="address-inputs <%= classes %>"
      data-controller="address-lookup"
      data-address-lookup-brazil-id-value="<%= brazil&.id %>"
      data-address-lookup-states-value="<%= (brazil ? brazil.states.pluck(:abbr, :id).to_h : {}).to_json %>"
      data-address-lookup-not-found-value="<%= t("checkout.address.cep_not_found") %>">
+  <div class="text-input md:max-w-xs">
+    <%= form.label :tax_document, "#{Spree::Address.human_attribute_name(:tax_document)}:" %>
+    <%= form.text_field :tax_document,
+      value: TaxDocument.format(address.tax_document),
+      autofocus: true,
+      autocomplete: "off",
+      inputmode: "numeric",
+      maxlength: 18,
+      placeholder: "000.000.000-00",
+      "aria-describedby": "#{address_type}_tax_document_hint",
+      "data-address-lookup-target": "taxDocument",
+      "data-action": "input->address-lookup#taxDocumentChanged"
+    %>
+    <p class="text-body-xs" id="<%= address_type %>_tax_document_hint"><%= t("checkout.address.tax_document_hint") %></p>
+  </div>
+
   <div class="text-input">
     <%= form.label :name, "#{I18n.t("spree.name")}:" %>
-    <%= form.text_field :name, required: true, autofocus: true, autocomplete: "#{address_type} name" %>
+    <%= form.text_field :name, required: true, autocomplete: "#{address_type} name" %>
   </div>
 
   <% if Spree::Config[:company] %>

@@ -3,7 +3,8 @@
 # Brazilian addresses have a street number and a neighbourhood (bairro) as
 # fields of their own — Correios, Boleto and freight quotes all ask for them
 # separately — and an 8-digit CEP. address1 is the street, address2 the
-# optional complement.
+# optional complement. They also carry the person's CPF or CNPJ
+# (tax_document, stored as digits): no shipping label is issued without it.
 #
 # Only applied to BR addresses: the sample-data zones (North America/EU) and
 # Solidus' own US-based factories keep the stock rules.
@@ -30,11 +31,17 @@ module BrazilianAddress
     self.zipcode = "#{digits[0, 5]}-#{digits[5, 3]}" if digits.length == 8
     self.street_number = street_number.to_s.strip.presence
     self.neighborhood = neighborhood.to_s.strip.presence
+    self.tax_document = TaxDocument.normalize(tax_document).presence
   end
 
   def validate_brazilian_fields
     return unless brazilian?
 
+    if tax_document.blank?
+      errors.add(:tax_document, :blank)
+    elsif !TaxDocument.valid?(tax_document)
+      errors.add(:tax_document, :invalid)
+    end
     errors.add(:street_number, :blank) if street_number.blank?
     errors.add(:neighborhood, :blank) if neighborhood.blank?
     errors.add(:zipcode, :invalid) if zipcode.present? && !zipcode.match?(/\A\d{5}-\d{3}\z/)

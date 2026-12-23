@@ -1,0 +1,6 @@
+<%# The recipient's CPF/CNPJ in the order summary (app/overrides/admin_order_tax_document.rb). %>
+<% address = @order.ship_address || @order.bill_address %>
+<% if address&.tax_document.present? %>
+  <dt data-hook="admin_order_tax_document_title"><%= Spree::Address.human_attribute_name(:tax_document) %>:</dt>
+  <dd id="order_tax_document"><%= TaxDocument.format(address.tax_document) %></dd>
+<% end %>

@@ -150,6 +150,7 @@
       customer: "Cliente"
       items: "Itens"
       shipping: "Entrega"
+      tax_document: "CPF/CNPJ do destinatário"
       zipcode: "CEP"
       view_in_admin: "Ver pedido no admin"
   # The "Coleções" entry under Products, in both admins.

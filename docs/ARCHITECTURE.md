@@ -148,10 +148,12 @@ Solidus' address is two free-form lines; Brazilian addresses (and Correios,
 Boleto, Melhor Envio) want street, **number** and **neighbourhood (bairro)**
 separately, plus an 8-digit **CEP**. So `spree_addresses` gained
 `street_number` and `neighborhood`; `address1` is the street, `address2` the
-optional complement.
+optional complement. They also gained `tax_document`, the person's **CPF or
+CNPJ** (digits only): no shipping label is issued without the recipient's, so
+it is the form's first field. `TaxDocument` validates and formats it.
 
 - Rules live in `app/overrides/brazilian_address.rb` and apply to **BR
-  addresses only**: number and neighbourhood required, CEP normalised to
+  addresses only**: CPF/CNPJ, number and neighbourhood required, CEP normalised to
   `00000-000` and validated. Other countries keep Solidus' stock rules — the
   inherited spec suite (and Solidus' factories) build US addresses.
   Its callbacks are registered by method name on purpose: **deface loads every
@@ -161,7 +163,15 @@ optional complement.
   Brazilian order with CEP first; `address_lookup_controller.js` masks it and
   fills street/neighbourhood/city/state from ViaCEP (called from the browser;
   on failure the customer just types).
-- Both admins' address forms carry the two fields: the classic admin through
+- Addresses saved before the CPF/CNPJ existed are invalid, and Solidus won't
+  start a checkout from an invalid saved address. `CheckoutsController`
+  prefills the form from them anyway, so only the missing field is typed in.
+- The CPF/CNPJ shows in the admin order page's summary
+  (`app/overrides/admin_order_tax_document.rb`), next to the address and in
+  the store's paid email. The customer's order page leaves it out, since guest
+  order links carry a token. Boleto's payer field starts from it. Alphanumeric
+  CNPJs aren't accepted yet.
+- Both admins' address forms carry the three fields: the classic admin through
   copies of `spree/admin/shared/_address_form` / `_address` in `app/views`
   (re-check them when bumping solidus_backend). solidus_admin uses
   `OcicoAdmin::ContactAddressFieldsetComponent`, registered in

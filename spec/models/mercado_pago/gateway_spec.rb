@@ -78,6 +78,7 @@ RSpec.describe MercadoPago::Gateway do
       before do
         order.update!(bill_address: create(
           :address, country_iso_code: "BR", state_code: "SP", name: "Ana Maria Silva",
+                    tax_document: "52998224725",
                     address1: "Av. Paulista", street_number: "1000", address2: "Apto 5",
                     neighborhood: "Bela Vista", city: "São Paulo", zipcode: "01310100"
         ))

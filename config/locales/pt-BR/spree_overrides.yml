@@ -292,9 +292,10 @@
       solidus_stripe/payment_source: "Fonte de pagamento Stripe"
       solidus_stripe/payment_method: "Forma de pagamento Stripe"
     attributes:
-      # street_number/neighborhood are our own columns (app/overrides/brazilian_address.rb);
+      # tax_document/street_number/neighborhood are our own columns (app/overrides/brazilian_address.rb);
       # the rest are Solidus' — used in validation messages and both admins' labels.
       spree/address:
+        tax_document: "CPF ou CNPJ"
         name: "Nome"
         company: "Empresa"
         address1: "Rua / Avenida"
@@ -312,6 +313,7 @@
         number: "Número"
       # Errors from the order's nested addresses ("bill_address.street_number").
       spree/order/bill_address:
+        tax_document: "CPF ou CNPJ (endereço de cobrança)"
         name: "Nome (endereço de cobrança)"
         address1: "Rua / Avenida (endereço de cobrança)"
         street_number: "Número (endereço de cobrança)"
@@ -322,6 +324,7 @@
         country: "País (endereço de cobrança)"
         phone: "Telefone (endereço de cobrança)"
       spree/order/ship_address:
+        tax_document: "CPF ou CNPJ (endereço de entrega)"
         name: "Nome (endereço de entrega)"
         address1: "Rua / Avenida (endereço de entrega)"
         street_number: "Número (endereço de entrega)"

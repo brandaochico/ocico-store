@@ -1,7 +1,12 @@
-<%# Copied from solidus_backend 4.7.1 to add street number and neighbourhood (app/overrides/brazilian_address.rb). %>
+<%# Copied from solidus_backend 4.7.1 to add CPF/CNPJ, street number and neighbourhood (app/overrides/brazilian_address.rb). %>
 <% s_or_b = type.chars.first %>
 
 <div id="<%= type %>" data-hook="address_fields">
+  <div class="field <%= "#{type}-row" %>">
+    <%= f.label :tax_document %>
+    <%= f.text_field :tax_document, value: TaxDocument.format(f.object.tax_document), class: 'fullwidth' %>
+  </div>
+
   <div class="field <%= "#{type}-row" %>">
     <%= f.label :name %>
     <%= f.text_field :name, class: 'fullwidth' %>

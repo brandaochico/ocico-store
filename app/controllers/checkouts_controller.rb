@@ -166,11 +166,23 @@ class CheckoutsController < CheckoutBaseController
 
   def before_address
     @order.assign_default_user_addresses
+    prefill_outdated_user_addresses
     # If the user has a default address, the previous method call takes care
     # of setting that; but if he doesn't, we need to build an empty one here
     @order.bill_address ||= Spree::Address.build_default
     @order.ship_address ||= Spree::Address.build_default if @order.checkout_steps.include?("delivery")
     prefill_sacolinha_dispatch_cep
+  end
+
+  # Solidus ignores saved addresses that are no longer valid, such as those
+  # from before the CPF/CNPJ was asked for: start the form from them anyway,
+  # so the customer only fills in what's missing. Only to show the form —
+  # what's submitted is validated as any address.
+  def prefill_outdated_user_addresses
+    return unless request.get? && @order.user
+
+    @order.bill_address ||= @order.user.bill_address&.dup
+    @order.ship_address ||= @order.user.ship_address&.dup if @order.checkout_steps.include?("delivery")
   end
 
   # A dispatch ships to the CEP its freight was priced for on /sacolinha:

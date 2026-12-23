@@ -29,7 +29,7 @@ RSpec.describe "Checking out a Sacolinha dispatch", type: :request do
   end
 
   def address_params(zipcode: "90010-000")
-    build(:address, country: brazil, state: nil, state_name: "RS", zipcode:, street_number: "100", neighborhood: "Centro")
+    build(:address, country: brazil, state: nil, state_name: "RS", zipcode:, tax_document: "52998224725", street_number: "100", neighborhood: "Centro")
       .attributes.except("id", "created_at", "updated_at")
   end
 

@@ -23,6 +23,9 @@
 <% unless @held %>
 <%= t(".shipping") %>: <%= @order.shipments.filter_map { _1.shipping_method&.name }.uniq.join(", ") %> (<%= @order.display_ship_total %>)
 <% if @address %>
+<% if @address.tax_document.present? %>
+<%= t(".tax_document") %>: <%= TaxDocument.format(@address.tax_document) %>
+<% end %>
 <%= [ @address.address1, @address.street_number ].compact_blank.join(", ") %><%= " — #{@address.address2}" if @address.address2.present? %>
 <%= [ @address.neighborhood, @address.city, @address.state_text ].compact_blank.join(" - ") %>
 <%= t(".zipcode") %> <%= @address.zipcode %>

@@ -4,8 +4,8 @@
 # Use this to limit dissemination of sensitive information.
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 #
-# :document, :cpf and :cnpj cover the Boleto payer's CPF/CNPJ
-# (payment_source[N][payer_document]) — personal data under the LGPD, which has
+# :document, :cpf and :cnpj cover the CPF/CNPJ of addresses (tax_document) and
+# of the Boleto payer (payment_source[N][payer_document]) — personal data under the LGPD, which has
 # no business sitting in plain text in the request log.
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,

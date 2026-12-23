@@ -7,7 +7,7 @@
     <%= label_tag field_id, "#{t("checkout.mercado_pago.boleto.document_label")}:" %>
     <%= text_field_tag(
       "payment_source[#{payment_method.id}][payer_document]",
-      nil,
+      TaxDocument.format(@order.bill_address&.tax_document),
       id: field_id,
       required: true,
       inputmode: "numeric",

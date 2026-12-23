@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Brazilian address helpers for the checkout address form: CEP mask, CEP
-// lookup (ViaCEP) filling street/neighbourhood/city/state, and street number
-// + neighbourhood required only when the country is Brazil.
+// Brazilian address helpers for the checkout address form: CPF/CNPJ and CEP
+// masks, CEP lookup (ViaCEP) filling street/neighbourhood/city/state, and
+// CPF/CNPJ, street number + neighbourhood required only when the country is Brazil.
 export default class extends Controller {
-  static targets = [ "country", "zipcode", "street", "number", "neighborhood", "city", "state", "message" ]
+  static targets = [ "taxDocument", "country", "zipcode", "street", "number", "neighborhood", "city", "state", "message" ]
   static values = { brazilId: Number, states: Object, notFound: String }
 
   connect() {
@@ -17,10 +17,24 @@ export default class extends Controller {
 
   countryChanged() {
     const brazilian = this.isBrazil()
+    this.taxDocumentTarget.required = brazilian
     this.numberTarget.required = brazilian
     this.neighborhoodTarget.required = brazilian
     this.zipcodeTarget.maxLength = brazilian ? 9 : 524288
     if (!brazilian) this.hideMessage()
+  }
+
+  // 000.000.000-00 up to 11 digits (CPF), 00.000.000/0000-00 beyond (CNPJ).
+  // Only while typing at the end, so fixing a digit in the middle doesn't
+  // throw the cursor to the end; the server reads the digits either way.
+  taxDocumentChanged() {
+    const input = this.taxDocumentTarget
+    if (!this.isBrazil() || input.selectionStart !== input.value.length) return
+
+    const digits = input.value.replace(/\D/g, "").slice(0, 14)
+    input.value = digits.length > 11
+      ? digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d*)$/, (_, a, b, c, d, e) => `${a}.${b}.${c}/${d}${e && `-${e}`}`)
+      : digits.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3}\.\d{3})(\d)/, "$1.$2").replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, "$1-$2")
   }
 
   zipcodeChanged({ focus = true } = {}) {
