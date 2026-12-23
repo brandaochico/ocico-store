@@ -304,8 +304,12 @@ RSpec.describe 'Checkout', :js, type: :system do
       order.payments << create(:payment)
       visit checkout_state_path(:confirm)
 
-      # Test TOS not checked alert
-      accept_alert(I18n.t('checkout.confirm.terms_not_accepted')) { click_button I18n.t("spree.place_order") }
+      # Only enabled while the terms are accepted
+      expect(page).to have_button(I18n.t("spree.place_order"), disabled: true)
+      check I18n.t("spree.agree_to_terms_of_service")
+      expect(page).to have_button(I18n.t("spree.place_order"), disabled: false)
+      uncheck I18n.t("spree.agree_to_terms_of_service")
+      expect(page).to have_button(I18n.t("spree.place_order"), disabled: true)
 
       # prevent form submit to verify button is disabled
       page.execute_script("document.getElementById('checkout_form_confirm').onsubmit = function(){return false;}")

@@ -360,6 +360,7 @@
 
   .button-primary {
     @apply w-fit py-3 px-7 rounded-full text-body-sm font-sans-md tracking-wider leading-none uppercase whitespace-nowrap transition-colors duration-200 bg-primary text-black hover:bg-primary-dark;
+    @apply disabled:opacity-50 disabled:hover:bg-primary;
   }
 
   /* The price range's slider (shared/search/_price_range): two range inputs
