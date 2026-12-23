@@ -702,6 +702,11 @@ the same four.
   capture the payment in the admin, because `auto_capture` is off and
   `auto_capture_on_dispatch` isn't set, so shipping doesn't capture it. A
   Stripe authorization expires after 7 days.
+- **The customer's order confirmation waits for a Pix to be paid**
+  (`OrderConfirmationMailerSubscriber`, replacing Solidus's subscriber): it's
+  the only email that says the payment went through, so sending it at
+  checkout was confusing. `MercadoPago::PaymentSynchronizer` sends it. Cards
+  and Boleto still get it when the order completes.
 
 ## Freight (Fase 3 — Melhor Envio quotes in place)
 

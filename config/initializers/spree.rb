@@ -141,3 +141,8 @@ end
 # Emails the store's inbox when an order's payment is approved — see
 # app/subscribers/merchant_order_paid_mailer_subscriber.rb.
 Spree::Config.environment.subscribers << "MerchantOrderPaidMailerSubscriber"
+
+# The customer's order confirmation: for Pix, only once it's paid — see
+# app/subscribers/order_confirmation_mailer_subscriber.rb.
+Spree::Config.environment.subscribers.delete("Spree::OrderConfirmationMailerSubscriber")
+Spree::Config.environment.subscribers << "OrderConfirmationMailerSubscriber"

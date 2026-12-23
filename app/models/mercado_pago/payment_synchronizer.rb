@@ -33,7 +33,7 @@ module MercadoPago
       end
 
       refresh_open_order_pages if @payment.state != state_before
-      notify_store if @completed_here
+      notify_store_and_customer if @completed_here
     end
 
     private
@@ -76,9 +76,11 @@ module MercadoPago
 
     # Only when this call made the transition — `with_lock` reloads the
     # payment, so a concurrent sync that lost the race also sees it completed,
-    # and must not email the store a second time.
-    def notify_store
+    # and must not email anyone a second time. The customer's confirmation was
+    # waiting for this if they paid with Pix; with Boleto it went out already.
+    def notify_store_and_customer
       MerchantMailer.order_paid_email(@payment.order).deliver_later
+      OrderConfirmationMailerSubscriber.deliver(@payment.order)
     end
 
     def client

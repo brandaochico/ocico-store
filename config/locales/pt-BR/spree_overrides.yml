@@ -184,6 +184,7 @@
         subject: "Confirmação do pedido"
         dear_customer: "Olá,"
         instructions: "Recebemos o seu pedido. Confira abaixo os detalhes e guarde este e-mail."
+        instructions_paid: "Recebemos o seu pagamento e o seu pedido está confirmado. Confira abaixo os detalhes e guarde este e-mail."
         order_summary: "Resumo do pedido"
         subtotal: "Subtotal:"
         total: "Total do pedido:"

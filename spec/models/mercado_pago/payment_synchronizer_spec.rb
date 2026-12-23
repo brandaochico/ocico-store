@@ -49,6 +49,13 @@ RSpec.describe MercadoPago::PaymentSynchronizer do
       expect { sync }.to have_enqueued_mail(MerchantMailer, :order_paid_email).with(order)
     end
 
+    it "sends the customer the confirmation that was waiting for the payment, once" do
+      order.update_column(:confirmation_delivered, false)
+
+      expect { sync }.to have_enqueued_mail(Spree::OrderMailer, :confirm_email).with(order).once
+      expect { OrderConfirmationMailerSubscriber.deliver(order.reload) }.not_to have_enqueued_mail(Spree::OrderMailer, :confirm_email)
+    end
+
     it "does nothing the second time (duplicate webhook delivery)" do
       described_class.new(payment).call
 

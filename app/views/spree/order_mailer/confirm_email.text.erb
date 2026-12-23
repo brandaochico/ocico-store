@@ -1,7 +1,7 @@
 <%# solidus_core 4.7.5's confirm_email, copied for the Sacolinha (see the .html.erb). -%>
 <%= t('.dear_customer') %>
 
-<%= t('.instructions') %>
+<%= t(@order.paid? ? '.instructions_paid' : '.instructions') %>
 
 ============================================================
 <%= t('.order_summary') %>

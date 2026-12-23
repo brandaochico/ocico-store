@@ -1,6 +1,7 @@
 <%# solidus_core 4.7.5's confirm_email, copied for the Sacolinha: a dispatch
     lists the held items it ships (each paid in its own order) instead of
-    its placeholder line, and has no items subtotal. Re-copy when bumping
+    its placeholder line, and has no items subtotal. Also says the payment went
+    through when it has (Pix). Re-copy when bumping
     solidus_core. %>
 <table>
   <tr>
@@ -9,7 +10,7 @@
         <%= t('.dear_customer') %>
       </p>
       <p>
-        <%= t('.instructions') %>
+        <%= t(@order.paid? ? '.instructions_paid' : '.instructions') %>
       </p>
       <p>
         <%= t('.order_summary') %>
