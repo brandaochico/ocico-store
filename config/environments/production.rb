@@ -67,7 +67,8 @@ Rails.application.configure do
   #     password: ...
   #
   # Mail is sent from jobs, so a delivery error fails the job and leaves it in
-  # Solid Queue's failed executions rather than vanishing. Until the relay is
+  # Solid Queue's failed executions rather than vanishing (network errors are
+  # retried first — config/initializers/mail_delivery_retry.rb). Until the relay is
   # set up nothing is sent (the log still says "Delivered mail", but no mail
   # leaves the server) — the store runs, it just can't email anyone yet.
   if (smtp = Rails.application.credentials.smtp)

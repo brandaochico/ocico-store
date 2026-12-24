@@ -1111,6 +1111,14 @@ add if that ever changes), Brevo's `brevo-code` TXT and DKIM CNAMEs
 Before the domain existed the store sent as a gmail.com address through
 Gmail's SMTP, because relays can't send *as* gmail.com (DMARC).
 
+**Mail delivery is retried on network errors**
+(`config/initializers/mail_delivery_retry.rb`). Rails runs
+`ActionMailer::MailDeliveryJob` once, so on 2026-12-24 a single
+`Net::OpenTimeout` to Brevo lost a Pix order's confirmation and the store's
+paid email. Timeouts, refused/reset connections and SMTP 4xx now retry for
+about four hours (10 attempts, polynomial back-off). Other errors, such as bad
+credentials, still fail at once and stay in Solid Queue's failed executions.
+
 **Seeding production.** `bin/docker-entrypoint` runs `db:prepare`, which seeds
 on its own the first time it creates the database — with whatever the seed
 does by default. That's how the first deploy (2026-11-18) briefly got
